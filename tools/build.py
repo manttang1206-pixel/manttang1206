@@ -1,0 +1,32 @@
+"""prototype/src.html -> prototype/index.html (단일 파일) + docs/index.html (설치형 웹앱)"""
+import base64, pathlib
+root = pathlib.Path(__file__).resolve().parent.parent
+src = (root / 'prototype/src.html').read_text()
+def b64(name):
+    return 'data:image/webp;base64,' + base64.b64encode((root / 'prototype/assets' / name).read_bytes()).decode()
+html = src.replace('{{LOGO}}', b64('logo.webp')).replace('{{DOG}}', b64('dog.webp'))
+(root / 'prototype/index.html').write_text(html)
+head = '''<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F0E4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="맨슐랭">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}</style>
+'''
+tail = '''
+<script src="install.js"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+</body>
+</html>
+'''
+first, rest = html.split('\n', 1)
+(root / 'docs/index.html').write_text(head + first + '\n</head>\n<body>\n' + rest + tail)
+print('built')

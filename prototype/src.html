@@ -362,58 +362,88 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 :root[data-theme="dark"] .plan[aria-pressed="true"] .dot{border-color:var(--gold)}
 :root[data-theme="dark"] .plan .ship.free{color:var(--gold)}
 :root[data-theme="dark"] .plan em{color:#1D170C}
+.opt{font-style:normal;font-size:11px;color:var(--muted);margin-left:4px}
+.field input::placeholder{color:var(--faint)}
+.perkmini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--muted)}
+.perkmini li{display:flex;gap:10px;align-items:baseline}
+.perkmini li::before{content:"✓";color:var(--gold);font-weight:700}
+.stepdots i.on{background:var(--gold)}
+.addr{display:flex;gap:8px}
+.addr input{flex:1;min-width:0}
+.addr button{flex:none;border:1px solid var(--green);background:var(--surface);color:var(--green);border-radius:12px;padding:0 16px;font-weight:600;font-size:14px}
+.postwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;height:420px;position:relative}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;font-size:14px}
+.tags button[aria-pressed="true"]{border-color:var(--green);background:var(--green);color:var(--on-green);font-weight:600}
+.agree{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 16px}
+.chk{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.chk:first-child{border-top:0}
+.chk.all{font-weight:700;font-size:16px}
+.chk input{width:22px;height:22px;accent-color:var(--green);flex:none;margin:0}
+.chk span{flex:1}
+.chk small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.chk .see{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;padding:4px}
+.gift-mini{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 18px}
+.gift-mini b{font-family:var(--serif);font-size:24px;color:var(--gold-g);white-space:nowrap}
+.gift-mini span{font-size:13px;color:var(--on-green-2);line-height:1.5}
+.ptable{width:100%;border-collapse:collapse;font-size:13px}
+.ptable th,.ptable td{border-top:1px solid var(--line);padding:9px 4px;text-align:left;vertical-align:top}
+.ptable th{color:var(--muted);font-weight:500;width:76px}
+.empty{font-size:13px;color:var(--muted);text-align:center;padding:16px;background:var(--surface);border:1px dashed var(--line);border-radius:12px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
 
-<!-- ===== 초대 링크로 들어온 친구 ===== -->
-<div class="wrap onb" id="onb0" hidden>
+<!-- ===== 가입 0: 시작 ===== -->
+<div class="wrap onb" id="su0" hidden>
   <img class="brandimg" alt="맨슐랭" src="{{LOGO}}">
-  <h1>보리 보호자님이 맨슐랭을 추천했어요</h1>
-  <p class="sub">초대받은 분은 첫 주문을 10,000원 할인받아요</p>
-  <div class="giftcard greencard">
-    <div class="brand"><b>맨슐랭</b><span class="stars">★★★</span></div>
-    <div class="amt num">10,000<small>원</small></div>
-    <div class="note">초대 쿠폰 · 첫 주문에 자동 적용</div>
-  </div>
-  <div class="field"><label for="invCode">초대 코드 (자동 입력됨)</label><input class="code" id="invCode" value="BORI-7K2M" readonly></div>
-  <button class="primary" id="invStart">가입하고 10,000원 받기</button>
-  <div class="why">3봉을 주문하면 맨슐랭 회원이 되어 회원가 25,000원과 10가지 혜택이 열려요.</div>
+  <h1>우리 아이 맞춤 사료,<br>맨슐랭에 오신 걸 환영해요</h1>
+  <p class="sub">가입하면 우리 아이 몸무게에 딱 맞는 급여량과 배송 주기를 알려드려요</p>
+  <div id="su0Gift"></div>
+  <button class="primary" id="su0Go">회원가입하고 시작하기</button>
+  <ul class="perkmini">
+    <li>스탬프 3개를 모으면 회원가 25,000원</li>
+    <li>카드 한 번 등록하면 다음부터 버튼 한 번으로 주문</li>
+    <li>사료가 떨어지기 전에 알아서 알려드려요</li>
+  </ul>
 </div>
 
-<!-- ===== 가입 1: 명함 쿠폰 ===== -->
-<div class="wrap onb" id="onb1" hidden>
-  <img class="brandimg" alt="맨슐랭" src="{{LOGO}}">
-  <div class="stepdots"><i class="on"></i><i></i></div>
-  <h1>명함 뒷면의 번호를 입력하면 30,000원이 바로 들어와요</h1>
-  <div class="giftcard greencard">
-    <div class="brand"><b>맨슐랭</b><span class="stars">★★★</span></div>
-    <div class="amt num">30,000<small>원</small></div>
-    <div class="note">10,000원씩 3번 나눠 쓰는 쿠폰 · 60일 동안 사용 가능</div>
+<!-- ===== 가입 1: 보호자 정보 ===== -->
+<div class="wrap onb" id="su1" hidden>
+  <div class="stepdots" data-step="1"><i></i><i></i><i></i></div>
+  <h1 id="su1Title">보호자님 정보를 알려주세요</h1>
+  <p class="sub">주문하신 사료를 보내드릴 때 쓰여요</p>
+  <div class="field"><label for="oName">이름</label><input id="oName" autocomplete="name" placeholder="홍길동"></div>
+  <div class="field"><label for="oPhone">휴대폰 번호</label><input id="oPhone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
+  <div class="field"><label for="oEmail">이메일 <em class="opt">선택</em></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="example@email.com"></div>
+  <div class="field"><label for="oAddr">배송지 주소</label>
+    <div class="addr"><input id="oZip" placeholder="우편번호" readonly><button type="button" id="addrBtn">주소 검색</button></div>
+    <input id="oAddr" placeholder="주소 검색을 눌러주세요" autocomplete="street-address">
+    <input id="oAddr2" placeholder="상세 주소 (동, 호수)">
+    <div id="postWrap" class="postwrap" hidden></div>
   </div>
-  <div class="field"><label for="code">쿠폰 번호</label><input class="code" id="code" value="MJ-3F8K-2X7Q" autocomplete="off"></div>
-  <button class="primary" id="toStep2">다음</button>
+  <button class="primary" id="su1Next">다음</button>
 </div>
 
 <!-- ===== 가입 2: 우리 아이 ===== -->
-<div class="wrap onb" id="onb2" hidden>
-  <div class="stepdots"><i class="on"></i><i class="on"></i></div>
-  <h1>우리 아이를 소개해 주세요</h1>
+<div class="wrap onb" id="su2" hidden>
+  <div class="stepdots" data-step="2"><i></i><i></i><i></i></div>
+  <h1 id="su2Title">우리 아이를 소개해 주세요</h1>
   <p class="sub">하루 급여량을 계산해서 딱 맞는 정기배송 주기를 추천해 드려요</p>
   <div class="photo">
     <label class="pv" for="photo" id="pv" tabindex="0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
     <input type="file" id="photo" accept="image/*" hidden>
-    <p><b>사진 올리기</b>도자기 밥그릇에 이 사진이 새겨져요</p>
+    <p><b>사진 올리기</b>홈 화면에 우리 아이가 나오고,<br>회원 선물 도자기 밥그릇에 새겨져요</p>
   </div>
   <div class="two">
-    <div class="field"><label for="pName">이름</label><input id="pName" value="보리"></div>
-    <div class="field"><label for="pBreed">견종</label><input id="pBreed" list="breeds" value="시바견" autocomplete="off"></div>
+    <div class="field"><label for="pName">이름</label><input id="pName" placeholder="보리"></div>
+    <div class="field"><label for="pBreed">견종</label><input id="pBreed" list="breeds" autocomplete="off" placeholder="말티즈"></div>
   </div>
   <datalist id="breeds"></datalist>
   <div class="two">
-    <div class="field"><label for="pBirth">생일</label><input id="pBirth" type="date" value="2022-04-18"></div>
-    <div class="field"><label for="pKg">몸무게 (kg)</label><input id="pKg" inputmode="decimal" value="8.2"></div>
+    <div class="field"><label for="pBirth">생일</label><input id="pBirth" type="date"></div>
+    <div class="field"><label for="pKg">몸무게 (kg)</label><input id="pKg" inputmode="decimal" placeholder="3.5"></div>
   </div>
   <div class="field"><span class="flab">성별</span><div class="pick" data-k="sex"><button data-v="m">남아</button><button data-v="f">여아</button></div></div>
   <div class="field"><span class="flab">중성화</span><div class="pick" data-k="neut"><button data-v="1">했어요</button><button data-v="0">안 했어요</button></div></div>
@@ -421,9 +451,27 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
     <button data-v="thin">마른 편<small>갈비뼈가 보여요</small></button><button data-v="ok">적당해요<small>만지면 느껴져요</small></button><button data-v="chub">통통해요<small>잘 안 느껴져요</small></button></div></div>
   <div class="field"><span class="flab">하루 활동량</span><div class="pick three" data-k="act">
     <button data-v="low">적어요<small>산책 30분 미만</small></button><button data-v="mid">보통<small>산책 30분~1시간</small></button><button data-v="high">많아요<small>1시간 이상</small></button></div></div>
+  <div class="field"><span class="flab">요즘 고민 <em class="opt">여러 개 선택</em></span><div class="tags" data-k="worry"></div></div>
+  <div class="field"><span class="flab">못 먹는 재료 <em class="opt">선택</em></span><div class="tags" data-k="allergy"></div></div>
   <div class="feedbox" id="feedPrev" aria-live="polite"></div>
-  <div class="field"><label for="phone">보호자 휴대폰</label><input id="phone" inputmode="tel" value="010-1234-5678"></div>
-  <button class="primary" id="finish">가입하고 30,000원 받기</button>
+  <button class="primary" id="su2Next">다음</button>
+</div>
+
+<!-- ===== 가입 3: 쿠폰 · 동의 ===== -->
+<div class="wrap onb" id="su3" hidden>
+  <div class="stepdots" data-step="3"><i></i><i></i><i></i></div>
+  <h1>거의 다 됐어요</h1>
+  <p class="sub">받으신 쿠폰이나 초대 코드가 있으면 넣어주세요</p>
+  <div class="field"><label for="cCode">명함 쿠폰 번호 <em class="opt">있으면</em></label><input class="code" id="cCode" placeholder="MJ-0000-0000" autocomplete="off"></div>
+  <div class="field"><label for="rCode">친구 초대 코드 <em class="opt">있으면</em></label><input class="code" id="rCode" placeholder="MJ0000" autocomplete="off"></div>
+  <div class="agree">
+    <label class="chk all"><input type="checkbox" id="agAll"><span>전체 동의</span></label>
+    <label class="chk"><input type="checkbox" class="ag" data-req="1" id="agTerms"><span><b>[필수]</b> 이용약관 동의</span></label>
+    <label class="chk"><input type="checkbox" class="ag" data-req="1" id="agPriv"><span><b>[필수]</b> 개인정보 수집·이용 동의</span><button type="button" class="see" id="seePriv">보기</button></label>
+    <label class="chk"><input type="checkbox" class="ag" data-req="1" id="agAge"><span><b>[필수]</b> 만 14세 이상이에요</span></label>
+    <label class="chk"><input type="checkbox" class="ag" id="agMkt"><span>[선택] 혜택·이벤트 알림 받기 <small>카카오톡, 문자로 쿠폰과 사료 알림을 보내드려요</small></span></label>
+  </div>
+  <button class="primary" id="su3Done">가입 완료</button>
 </div>
 
 <!-- ===== 홈 ===== -->
@@ -482,14 +530,13 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
     <div class="friends" id="friends"></div>
   </section>
 
-  <div class="demo">
-    <span>시안 확인용 (실제 앱에는 없어요) · 이름, 친구 목록은 예시</span>
+  <div class="demo" id="demoBar" hidden>
+    <span>시안 확인용 (주소 끝에 ?demo 를 붙였을 때만 보여요)</span>
     <button id="reset">처음 상태로</button>
     <button id="toMember">회원 된 상태 보기</button>
     <button id="toSub">정기배송 중 상태 보기</button>
     <button id="toDormant">오래 주문 안 한 상태 보기</button>
-    <button id="showOnb">명함 쿠폰 가입 보기 (카페24 고객)</button>
-    <button id="showInv">초대 링크 가입 보기 (친구)</button>
+    <button id="demoFriends">초대한 친구 예시 넣기</button>
   </div>
 </div>
 
@@ -508,11 +555,25 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 <script>
 const PRICE=39000, MEMBER=25000, CPN=10000, GOAL=3, BAGS=10, SHIP=3500, FREE_SHIP=3, COMEBACK=10000;
 const PRODUCT='맨슐랭 전연령 1.2kg';
-const FIRST=new Date(2026,10,2);
-const FRIENDS=[{n:'지*',s:'첫 주문 완료',o:1,got:10000},{n:'민*',s:'회원 달성',o:3,got:30000},{n:'하*',s:'가입함 · 주문 전',o:0,got:0}];
-const init=()=>({bags:1,tickets:3,credit:40000,useCredit:false,qty:3,card:null,freeBags:0,stamped:['11.02',null,null],
-  pet:{name:'보리',breed:'시바견',photo:null,birth:'2022-04-18',kg:8.2,sex:'m',neut:'1',body:'ok',act:'mid'},dormant:false,reason:null,comeback:0,invited:false,friendDisc:0,mode:'once',weeks:6,sub:null});
+const STORE='manchelin.v1';
+const DEMO=/[?&]demo/.test(location.search);
+const QS=new URLSearchParams(location.search);
+// 서버 주소: 데이터베이스(Supabase 등)를 연결하면 여기에 넣어요. 비어 있으면 이 폰에만 저장돼요.
+const API=null;
+const init=()=>({owner:null,consent:null,source:{},first:null,orders:[],friends:[],myCode:null,
+  bags:0,tickets:0,credit:0,useCredit:false,qty:3,card:null,freeBags:0,stamped:[null,null,null],
+  pet:{name:'',breed:'',photo:null,birth:'',kg:'',sex:'',neut:'',body:'ok',act:'mid',worry:[],allergy:[]},
+  dormant:false,reason:null,comeback:0,friendDisc:0,mode:'once',weeks:6,sub:null});
 let S=init();
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
+function load(){try{const t=localStorage.getItem(STORE);if(!t)return;const d=JSON.parse(t);S=Object.assign(init(),d);
+  S.pet=Object.assign(init().pet,d.pet||{});if(S.sub&&S.sub.next)S.sub.next=new Date(S.sub.next)}catch(e){}}
+function firstDate(){return S.first?new Date(S.first):null}
+// 서버로 보낼 고객 정보 (DB 한 줄)
+function customerRecord(){const P=S.pet,F=P.kg>0?feed(P):null;return {
+  owner:S.owner, pet:{name:P.name,breed:P.breed,birth:P.birth,kg:P.kg,sex:P.sex,neutered:P.neut==='1',body:P.body,activity:P.act,worries:P.worry,allergies:P.allergy,dailyGrams:F&&F.g,hasPhoto:!!P.photo},
+  consent:S.consent, source:S.source, inviteCode:S.myCode, stamps:S.bags, member:S.bags>=GOAL, createdAt:S.consent&&S.consent.at}}
+function sync(){save();if(!API)return;try{fetch(API+'/customers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(customerRecord())}).catch(()=>{})}catch(e){}}
 const $=id=>document.getElementById(id);
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const member=()=>S.bags>=GOAL;
@@ -620,6 +681,7 @@ function subSheet(){
     $('keep').onclick=subSheet; $('stopYes').onclick=()=>{S.sub=null;close();render();toast('정기배송을 해지했어요')};
   };
 }
+function addrShort(){if(!S.owner||!S.owner.addr)return '-';const a=S.owner.addr.split(' ');return a.slice(0,3).join(' ')}
 function quote(){
   const unit=member()?MEMBER:PRICE, q=S.qty, sub=unit*q;
   const free=S.freeBags?unit:0;
@@ -647,13 +709,13 @@ function render(){
   // pet
   $('av').innerHTML=P.photo?'<img alt="" src="'+P.photo+'">':pawIco;
   const today=new Date(); today.setHours(0,0,0,0);
-  const dplus=Math.round((today-FIRST)/DAY);
+  const FD=firstDate(); const dplus=FD?Math.round((today-new Date(FD.getFullYear(),FD.getMonth(),FD.getDate()))/DAY)+1:0;
   $('petLine').textContent=P.breed+' · '+P.kg+'kg · 하루 '+feed(P).g+'g';
-  $('dday').innerHTML=S.bags===0?'첫 주문으로 <b>D+1</b>을 시작해요':P.name+josa(P.name,'과','와')+' 맨슐랭 <b class="num">D+'+dplus+'</b>';
-  const m6=new Date(FIRST);m6.setMonth(m6.getMonth()+6);
-  const y1=new Date(FIRST);y1.setFullYear(y1.getFullYear()+1);
+  $('dday').innerHTML=!FD?'첫 주문으로 <b>D+1</b>을 시작해요':P.name+josa(P.name,'과','와')+' 맨슐랭 <b class="num">D+'+dplus+'</b>';
+  const m6=new Date(FD||today);m6.setMonth(m6.getMonth()+6);
+  const y1=new Date(FD||today);y1.setFullYear(y1.getFullYear()+1);
   const nx=today<m6?['6개월차 선물',m6]:['1년차 선물',y1];
-  $('milestone').hidden=S.bags===0;
+  $('milestone').hidden=!FD;
   $('milestone').innerHTML='<span>'+nx[0]+(member()?'':' (회원 혜택)')+'</span><span><b class="num">D-'+Math.round((nx[1]-today)/DAY)+'</b> · '+md(nx[1])+'</span>';
 
   // stamp card
@@ -695,7 +757,8 @@ function render(){
 
   // friends
   $('creditTxt').textContent=won(S.credit);
-  $('friends').innerHTML=FRIENDS.map(f=>'<div class="fr"><div class="nm"><b>'+f.n+'님</b><span>'+f.s+'</span></div><div class="mini">'+[0,1,2].map(i=>'<i class="'+(i<f.o?'on':'')+'"></i>').join('')+'</div><div class="got">'+(f.got?'+'+won(f.got):'-')+'</div></div>').join('');
+  $('friends').innerHTML=S.friends.length?S.friends.map(f=>'<div class="fr"><div class="nm"><b>'+f.n+'님</b><span>'+f.s+'</span></div><div class="mini">'+[0,1,2].map(i=>'<i class="'+(i<f.o?'on':'')+'"></i>').join('')+'</div><div class="got">'+(f.got?'+'+won(f.got):'-')+'</div></div>').join(''):'<div class="empty">아직 초대한 친구가 없어요. 위의 버튼으로 첫 친구를 초대해 보세요.</div>';
+  save();
 
   renderBar();
 }
@@ -730,7 +793,7 @@ function confirmSheet(){
       '<div class="subnote">사료가 떨어지기 2~3일 전에 도착하도록 맞췄어요. 다음 배송은 <b>'+md(nxt)+' ('+dow(nxt)+')</b>에 자동으로 결제돼요. 결제 3일 전에 알려드리고, 언제든 건너뛰거나 해지할 수 있어요.</div></div>':'');
   sheet('<h3>이대로 주문할까요?</h3>'+subUi+'<div class="lines">'+
     '<div class="ln"><span>상품</span><span>'+PRODUCT+' × '+S.qty+'봉</span></div>'+
-    '<div class="ln"><span>배송지</span><span>서울 마포구 (집)</span></div>'+
+    '<div class="ln"><span>배송지</span><span>'+addrShort()+'</span></div>'+
     '<div class="ln"><span>'+(member()?'회원가':'정가')+' '+won(q.unit)+' × '+S.qty+'</span><span class="num">'+won(q.sub)+'</span></div>'+
     (q.free?'<div class="ln cp"><span>10봉 카드 무료 1봉</span><span class="num">-'+won(q.free)+'</span></div>':'')+
     (q.cpn?'<div class="ln cp"><span>명함 쿠폰 ('+S.tickets+'장 중 1장)</span><span class="num">-'+won(q.cpn)+'</span></div>':'')+
@@ -750,6 +813,8 @@ function pay(){
   const q=quote(), was=member(), before=S.bags;
   if(S.tickets)S.tickets--;
   if(q.free)S.freeBags--;
+  if(!S.first)S.first=new Date().toISOString();
+  S.orders.unshift({at:new Date().toISOString(),qty:S.qty,pay:q.pay,sub:S.mode==='sub'});
   S.credit-=q.credit; S.useCredit=false; S.comeback=0; S.friendDisc=0; S.dormant=false; S.reason=null;
   for(let i=0;i<S.qty;i++){ if(S.bags<GOAL)S.stamped[S.bags]=md(new Date()); S.bags++; if(S.bags>=GOAL&&S.bags%BAGS===0)S.freeBags++; }
   let subMsg='';
@@ -759,7 +824,7 @@ function pay(){
   const seal=member()?(became?'MEMBER':(S.bags%BAGS||BAGS)+' / 10<br>봉'):'STAMP<br>'+S.bags+' / '+GOAL;
   const msg=became?'잠겨 있던 혜택이 모두 열렸어요. 이제 10봉 카드가 시작돼요.':gotFree?'10봉을 채웠어요. 다음 주문에 1봉이 무료예요':member()?'무료 1봉까지 '+(BAGS-(S.bags%BAGS))+'봉 남았어요':'회원까지 '+(GOAL-S.bags)+'봉 남았어요';
   sheet('<div class="done"><div class="seal">'+seal+'</div><h3>'+(became?'맨슐랭 회원이 되었어요':'주문이 완료됐어요')+'</h3><p>스탬프 '+S.qty+'개가 찍혔어요. '+msg+subMsg+'</p></div><button class="primary" id="ok">확인</button>');
-  S.qty=FREE_SHIP;
+  S.qty=FREE_SHIP; sync();
   $('ok').onclick=()=>{close();render();window.scrollTo({top:0,behavior:'smooth'});
     if(!became){const idx=member()?((S.bags%BAGS)||BAGS)-1:S.bags-1;const el=$('slots').querySelectorAll('.slot')[idx];if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),600)}}};
 }
@@ -779,10 +844,12 @@ function inviteSheet(){
       '<div><b>쿠폰은 언제 들어오나요?</b><span>친구가 주문한 다음 날 자동으로 들어오고, 알림으로 알려드려요.</span></div>'+
       '<div><b>친구가 환불하면요?</b><span>그 주문으로 받은 쿠폰은 취소돼요.</span></div>'+
     '</div>'+
-    '<div class="codebox"><output id="myCode">BORI-7K2M</output><button id="copy">코드 복사</button></div>'+
-    '<button class="primary" id="share">카카오톡으로 초대하기</button>');
+    '<div class="codebox"><output id="myCode">'+S.myCode+'</output><button id="copy">코드 복사</button></div>'+
+    '<button class="primary" id="share">초대 링크 보내기</button>');
   $('copy').onclick=()=>{const c=$('myCode').textContent;try{navigator.clipboard.writeText(c).then(()=>toast('초대 코드를 복사했어요'),()=>toast('초대 코드: '+c))}catch(e){toast('초대 코드: '+c)}};
-  $('share').onclick=()=>toast('실제 앱에서는 카카오톡 공유 창이 열려요');
+  $('share').onclick=()=>{const link=location.origin+location.pathname+'?ref='+S.myCode, text=S.pet.name+' 보호자가 맨슐랭을 추천했어요. 첫 주문 10,000원 할인!';
+    if(navigator.share){navigator.share({title:'맨슐랭',text:text,url:link}).catch(()=>{})}
+    else{try{navigator.clipboard.writeText(text+' '+link).then(()=>toast('초대 링크를 복사했어요. 카카오톡에 붙여넣어 주세요'))}catch(e){toast(link)}}};
 }
 const IC={
   box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
@@ -797,14 +864,17 @@ function openMenu(){
   const P=S.pet, cpns=(S.tickets?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0);
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
   $('drawer').innerHTML='<div class="dr-top"><button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
-    '<div class="me greencard"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+P.name+' 보호자님</b><span>'+P.breed+' · 정보 수정</span></div><span class="badge">'+(member()?'MEMBER':'STAMP '+S.bags+'/3')+'</span></div>'+
-    '<div class="mlist">'+item('orders','box','주문 · 배송 조회','<b>배송 중 1</b>')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card','결제 카드 · 배송지','')+'</div>'+
+    '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님</b><span>'+P.name+' 보호자 · 정보 수정</span></div><span class="badge">'+(member()?'MEMBER':'STAMP '+S.bags+'/3')+'</span></div>'+
+    '<div class="mlist">'+item('orders','box','주문 · 배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card','결제 카드 · 배송지','')+'</div>'+
     '<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>'+
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
     '<div class="mlist">'+item('help','help','고객센터','')+'</div>'+
-    '<div class="dr-foot"><button>알림 설정</button><button>약관</button><button>로그아웃</button></div>';
+    '<div class="dr-foot"><button id="drPriv">개인정보 처리방침</button><button id="drOut">로그아웃</button></div>';
   $('dscrim').hidden=false;
   $('drClose').onclick=closeMenu;
+  $('meCard').onclick=()=>{closeMenu();editProfile()};
+  $('drPriv').onclick=()=>{closeMenu();privSheet()};
+  $('drOut').onclick=()=>{closeMenu();sheet('<h3>로그아웃할까요?</h3><p class="lead">이 폰에 저장된 정보가 지워지고 처음 화면으로 돌아가요.</p><button class="primary" id="outNo">취소</button><button class="danger" id="outYes">로그아웃</button>');$('outNo').onclick=close;$('outYes').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){};location.href=location.pathname}};
   $('drawer').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>menuGo(b.dataset.m));
 }
 function closeMenu(){$('dscrim').hidden=true}
@@ -814,10 +884,7 @@ function menuGo(m){
   if(m==='invite')return inviteSheet();
   if(m==='sub'){if(S.sub)return subSheet();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();return S.card?confirmSheet():cardSheet();}
   if(m==='room')return toast('실제 앱에서는 회원 전용 카카오톡 단톡방으로 연결돼요');
-  if(m==='orders')return sheet('<h3>주문 · 배송 조회</h3><div class="olist">'+
-    '<div class="oi"><div>'+PRODUCT+' × 1<span>11.02 주문 · CJ대한통운 6842-1190-3321</span></div><span class="st go">배송 중</span></div>'+
-    '<div class="oi"><div>맨슐랭 샘플 100g<span>10.21 신청</span></div><span class="st">배송 완료</span></div></div>'+
-    '<p class="lead" style="margin:0">주문을 누르면 배송 추적과 영수증을 볼 수 있어요</p>');
+  if(m==='orders')return sheet('<h3>주문 · 배송 조회</h3><div class="olist">'+(S.orders.length?S.orders.map(o=>{const d=new Date(o.at);return '<div class="oi"><div>'+PRODUCT+' × '+o.qty+'<span>'+md(d)+' 주문 · '+won(o.pay)+(o.sub?' · 정기배송':'')+'</span></div><span class="st go">배송 준비</span></div>'}).join(''):'<div class="empty">아직 주문이 없어요</div>')+'</div>');
   if(m==='coupons'){const r=[];
     if(S.tickets)r.push(['명함 쿠폰','10,000원 × '+S.tickets+'장 · 주문마다 1장','D-47']);
     if(S.credit)r.push(['친구 초대 쿠폰',won(S.credit)+' · 한 번에 모두 사용 가능','기한 없음']);
@@ -825,7 +892,8 @@ function menuGo(m){
     if(S.comeback)r.push(['다시 만나서 반가워요 쿠폰','10,000원','D-14']);
     return sheet('<h3>쿠폰함</h3><div class="olist">'+(r.length?r.map(x=>'<div class="oi"><div>'+x[0]+'<span>'+x[1]+'</span></div><span class="st">'+x[2]+'</span></div>').join(''):'<p class="lead" style="margin:0">지금 쓸 수 있는 쿠폰이 없어요</p>')+'</div>');}
   if(m==='pay')return sheet('<h3>결제 카드 · 배송지</h3><div class="cardrow"><div class="chipcard"></div><div class="tx">'+(S.card?S.card.name:'등록된 카드 없음')+'<span>'+(S.card?'간편결제에 쓰는 카드':'첫 주문 때 한 번만 등록해요')+'</span></div><button>'+(S.card?'변경':'등록')+'</button></div>'+
-    '<div class="cardrow"><div class="tx">서울 마포구 (집)<span>기본 배송지</span></div><button>변경</button></div>');
+    '<div class="cardrow"><div class="tx">'+(S.owner?S.owner.addr+' '+S.owner.addr2:'-')+'<span>기본 배송지 · '+(S.owner?S.owner.name+' · '+S.owner.phone:'')+'</span></div><button id="addrEdit">변경</button></div>');
+  if($('addrEdit'))$('addrEdit').onclick=()=>{close();editProfile()};
   if(m==='help'){sheet('<h3>고객센터</h3><p class="lead">맨땅이가 직접 상담해 드려요 · 평일 10:00 - 18:00</p>'+
     '<button class="primary" id="kakao">카카오톡으로 상담하기</button>'+
     '<div class="cardrow"><div class="tx">전화 상담<span class="num">010-0000-0000</span></div><button id="call">전화 걸기</button></div>');
@@ -833,19 +901,53 @@ function menuGo(m){
     $('call').onclick=()=>toast('실제 앱에서는 바로 전화가 연결돼요');}
 }
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2000)}
-function show(id){if(id==='onb2')setTimeout(renderFeedPrev);['onb0','onb1','onb2'].forEach(x=>$(x).hidden=x!==id);const h=id==='home';$('home').hidden=!h;$('bar').hidden=!h;window.scrollTo(0,0)}
-
-$('invStart').onclick=()=>{S.invited=true;show('onb2')};
-$('toStep2').onclick=()=>{S.invited=false;if(!$('code').value.trim()){toast('쿠폰 번호를 입력해 주세요');return}show('onb2')};
+const SCREENS=['su0','su1','su2','su3'];
+function show(id){SCREENS.forEach(x=>$(x).hidden=x!==id);const hm=id==='home';$('home').hidden=!hm;$('bar').hidden=!hm;
+  document.querySelectorAll('.stepdots').forEach(d=>[...d.children].forEach((i,k)=>i.classList.toggle('on',k<+d.dataset.step)));
+  if(id==='su2')setTimeout(renderFeedPrev);window.scrollTo(0,0)}
+const WORRY=['눈물 자국','피부 · 가려움','알레르기','소화 · 변 상태','입이 짧아요','체중 관리','털 빠짐','없어요'];
+const ALLERGY=['닭고기','소고기','돼지고기','연어','양고기','밀 · 글루텐','옥수수','잘 모르겠어요'];
+function fillTags(){[['worry',WORRY],['allergy',ALLERGY]].forEach(([k,list])=>{const g=document.querySelector('.tags[data-k="'+k+'"]');
+  g.innerHTML=list.map(v=>'<button type="button" data-v="'+v+'" aria-pressed="'+S.pet[k].includes(v)+'">'+v+'</button>').join('');
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=S.pet[k],v=b.dataset.v,none=(v==='없어요'||v==='잘 모르겠어요');
+    if(a.includes(v))a.splice(a.indexOf(v),1);else{if(none)a.length=0;else{const i=a.findIndex(x=>x==='없어요'||x==='잘 모르겠어요');if(i>=0)a.splice(i,1)}a.push(v)}fillTags()})})}
+let EDIT=false;
+function su0(){
+  const c=QS.get('c'), r=QS.get('ref');
+  $('su0Gift').innerHTML=c?'<div class="gift-mini greencard"><b>30,000원</b><span>명함 쿠폰이 준비됐어요<br>가입하면 바로 들어와요</span></div>'
+    :r?'<div class="gift-mini greencard"><b>10,000원</b><span>친구가 맨슐랭을 추천했어요<br>첫 주문이 10,000원 할인돼요</span></div>':'';
+  show('su0');
+}
+$('su0Go').onclick=()=>{EDIT=false;$('su1Title').textContent='보호자님 정보를 알려주세요';$('su2Title').textContent='우리 아이를 소개해 주세요';$('su2Next').textContent='다음';show('su1')};
+function phoneFmt(v){const d=v.replace(/\D/g,'').slice(0,11);return d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)}
+$('oPhone').addEventListener('input',e=>{e.target.value=phoneFmt(e.target.value)});
+// 주소 검색 (다음 우편번호 서비스, 무료)
+$('addrBtn').onclick=()=>{
+  const open=()=>{const w=$('postWrap');w.hidden=false;new daum.Postcode({oncomplete:d=>{$('oZip').value=d.zonecode;$('oAddr').value=d.roadAddress||d.jibunAddress;w.hidden=true;$('oAddr2').focus()},width:'100%',height:'100%'}).embed(w)};
+  if(window.daum&&daum.Postcode)return open();
+  const sc=document.createElement('script');sc.src='https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';sc.onload=open;
+  sc.onerror=()=>{toast('주소 검색을 불러오지 못했어요. 주소를 직접 입력해 주세요');$('oAddr').focus()};document.head.appendChild(sc)};
+$('su1Next').onclick=()=>{
+  const o={name:$('oName').value.trim(),phone:$('oPhone').value.trim(),email:$('oEmail').value.trim(),zip:$('oZip').value.trim(),addr:$('oAddr').value.trim(),addr2:$('oAddr2').value.trim()};
+  if(!o.name){toast('이름을 입력해 주세요');return $('oName').focus()}
+  if(!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(o.phone)){toast('휴대폰 번호를 확인해 주세요');return $('oPhone').focus()}
+  if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email)){toast('이메일 주소를 확인해 주세요');return $('oEmail').focus()}
+  if(!o.addr){toast('배송지 주소를 입력해 주세요');return $('oAddr').focus()}
+  S.ownerDraft=o; fillTags(); show('su2');
+};
 $('pv').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('photo').click()}};
-$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.pet.photo=r.result;$('pv').innerHTML='<img alt="" src="'+r.result+'">'};r.readAsDataURL(f)};
-function readPet(){const P=S.pet;P.name=$('pName').value.trim()||'우리 아이';P.breed=$('pBreed').value.trim()||'믹스견';P.birth=$('pBirth').value;P.kg=Math.round((parseFloat($('pKg').value)||0)*10)/10;return P}
+// 사진은 400px 정사각형으로 줄여서 저장 (용량 절약)
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const n=400,c=document.createElement('canvas');c.width=c.height=n;const s=Math.min(im.width,im.height),x=(im.width-s)/2,y=(im.height-s)/2;
+  c.getContext('2d').drawImage(im,x,y,s,s,0,0,n,n);S.pet.photo=c.toDataURL('image/jpeg',.82);$('pv').innerHTML='<img alt="" src="'+S.pet.photo+'">'};im.src=r.result};r.readAsDataURL(f)};
+function readPet(){const P=S.pet;P.name=$('pName').value.trim();P.breed=$('pBreed').value.trim();P.birth=$('pBirth').value;P.kg=Math.round((parseFloat($('pKg').value)||0)*10)/10;return P}
 function renderFeedPrev(){
   const P=readPet();
   document.querySelectorAll('.pick').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(P[g.dataset.k]===b.dataset.v))));
-  if(!(P.kg>0)){$('feedPrev').innerHTML='<div class="k">급여량 미리보기</div><div class="why2">몸무게를 입력하면 하루 급여량을 계산해 드려요</div>';return}
+  const nm=P.name||'우리 아이';
+  if(!(P.kg>0)||!P.birth){$('feedPrev').innerHTML='<div class="k">급여량 미리보기</div><div class="why2">생일과 몸무게를 넣으면 '+nm+'의 하루 급여량을 바로 계산해 드려요</div>';return}
   const F=feed(P), q=bestQty(P), pl=plan(q,P);
-  $('feedPrev').innerHTML='<div class="k">'+P.name+'의 급여량 미리보기</div>'+
+  $('feedPrev').innerHTML='<div class="k">'+nm+'의 급여량 미리보기</div>'+
     '<div class="g3"><div><b class="num">'+F.g+'g</b><span>하루 급여량</span></div><div><b class="num">'+F.kcal+'</b><span>하루 kcal</span></div><div><b class="num">'+Math.floor(F.dpb)+'일</b><span>1봉 먹는 기간</span></div></div>'+
     '<div class="rec">'+ageTxt(F.months)+' '+F.stage+' · '+P.kg+'kg 기준으로<br><b>'+q+'봉씩 '+pl.w+'주마다</b> 받으면 사료가 떨어지기 전에 도착해요</div>'+
     '<div class="why2">수의영양학 표준 공식(기초대사량 × 생애주기·중성화·활동량·체형)으로 계산했어요. 간식을 많이 먹으면 조금 줄여주세요.</div>';
@@ -853,11 +955,48 @@ function renderFeedPrev(){
 document.querySelectorAll('.pick').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pet[g.dataset.k]=b.dataset.v;renderFeedPrev()}));
 ['pName','pBreed','pBirth','pKg'].forEach(id=>$(id).addEventListener('input',renderFeedPrev));
 $('breeds').innerHTML=[].concat(BREEDS.small,BREEDS.medium,BREEDS.large,['믹스견']).map(b=>'<option value="'+b+'">').join('');
-$('finish').onclick=()=>{const n=$('pName').value.trim();if(!n){toast('아이 이름을 입력해 주세요');return}
-  if(!(parseFloat($('pKg').value)>0)){toast('몸무게를 입력해 주세요');return}
-  readPet();
-  if(S.invited){Object.assign(S,{bags:0,tickets:0,credit:0,friendDisc:10000,stamped:[null,null,null],dormant:false,comeback:0});show('home');render();toast('초대 쿠폰 10,000원이 들어왔어요');return}
-  Object.assign(S,{bags:1,tickets:3,friendDisc:0,stamped:['11.02',null,null]});show('home');render();toast('쿠폰 30,000원과 첫 주문 스탬프가 들어왔어요')};
+$('pBirth').max=new Date().toISOString().slice(0,10);
+$('su2Next').onclick=()=>{
+  const P=readPet();
+  if(!P.name){toast('아이 이름을 입력해 주세요');return $('pName').focus()}
+  if(!P.breed){toast('견종을 입력해 주세요 (모르면 믹스견)');return $('pBreed').focus()}
+  if(!P.birth){toast('생일을 입력해 주세요 (대략이어도 괜찮아요)');return $('pBirth').focus()}
+  if(!(P.kg>0&&P.kg<100)){toast('몸무게를 확인해 주세요');return $('pKg').focus()}
+  if(!P.sex)return toast('성별을 골라주세요');
+  if(!P.neut)return toast('중성화 여부를 골라주세요');
+  if(EDIT){S.owner=Object.assign(S.owner||{},S.ownerDraft);delete S.ownerDraft;EDIT=false;sync();show('home');render();return toast('정보를 저장했어요')}
+  $('cCode').value=QS.get('c')||'';$('rCode').value=QS.get('ref')||'';show('su3');
+};
+const ags=()=>[...document.querySelectorAll('.ag')];
+$('agAll').onchange=e=>ags().forEach(a=>a.checked=e.target.checked);
+ags().forEach(a=>a.onchange=()=>{$('agAll').checked=ags().every(x=>x.checked)});
+function privSheet(){sheet('<h3>개인정보 수집·이용 안내</h3><table class="ptable">'+
+  '<tr><th>수집 항목</th><td>보호자 이름, 휴대폰 번호, 이메일(선택), 배송지 주소 / 반려견 이름, 견종, 생일, 몸무게, 성별, 중성화, 체형, 활동량, 고민, 못 먹는 재료, 사진(선택)</td></tr>'+
+  '<tr><th>이용 목적</th><td>회원 관리, 주문·배송, 맞춤 급여량 계산과 배송 주기 추천, 회원 혜택(생일·기념일 선물) 제공, 고객 상담</td></tr>'+
+  '<tr><th>보유 기간</th><td>회원 탈퇴 시까지. 단, 전자상거래법에 따라 주문·결제 기록은 5년, 상담 기록은 3년 보관해요.</td></tr></table>'+
+  '<p class="lead" style="margin:0">동의하지 않을 수 있지만, 동의하지 않으면 가입과 주문을 할 수 없어요.</p><button class="primary" id="pOk">확인</button>');$('pOk').onclick=close}
+$('seePriv').onclick=e=>{e.preventDefault();privSheet()};
+$('su3Done').onclick=()=>{
+  if(!ags().filter(a=>a.dataset.req).every(a=>a.checked))return toast('필수 항목에 동의해 주세요');
+  const c=$('cCode').value.trim().toUpperCase(), r=$('rCode').value.trim().toUpperCase();
+  if(c&&!/^MJ-?[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(c)){toast('명함 쿠폰 번호를 확인해 주세요');return $('cCode').focus()}
+  S.owner=S.ownerDraft; delete S.ownerDraft;
+  S.consent={terms:true,privacy:true,age14:true,marketing:$('agMkt').checked,at:new Date().toISOString()};
+  S.source={coupon:c||null,ref:r||null};
+  S.myCode='MJ'+Math.random().toString(36).slice(2,6).toUpperCase();
+  if(c){Object.assign(S,{bags:1,tickets:3,stamped:[md(new Date()),null,null],first:new Date().toISOString()})}
+  if(r&&!c){S.friendDisc=10000}
+  sync(); show('home'); render();
+  toast(c?'가입 완료! 쿠폰 30,000원과 첫 주문 스탬프가 들어왔어요':r?'가입 완료! 첫 주문 10,000원 할인 쿠폰이 들어왔어요':'가입 완료! '+S.pet.name+josa(S.pet.name,'이','')+'를 위한 맨슐랭이 준비됐어요');
+};
+function editProfile(){
+  EDIT=true; const o=S.owner||{}, P=S.pet;
+  $('oName').value=o.name||'';$('oPhone').value=o.phone||'';$('oEmail').value=o.email||'';$('oZip').value=o.zip||'';$('oAddr').value=o.addr||'';$('oAddr2').value=o.addr2||'';
+  $('pName').value=P.name;$('pBreed').value=P.breed;$('pBirth').value=P.birth;$('pKg').value=P.kg;
+  if(P.photo)$('pv').innerHTML='<img alt="" src="'+P.photo+'">';
+  $('su1Title').textContent='보호자 정보 수정';$('su2Title').textContent=P.name+' 정보 수정';$('su2Next').textContent='저장하기';
+  show('su1');
+}
 $('minus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();if(S.qty===FREE_SHIP-1)toast('3봉 미만은 배송비 3,500원이 붙어요')}};
 $('plus').onclick=()=>{if(S.qty<10){S.qty++;renderBar()}};
 $('orderBtn').onclick=()=>{S.mode='once';S.card?confirmSheet():cardSheet()};
@@ -865,11 +1004,12 @@ $('inviteBtn').onclick=inviteSheet;
 $('menuBtn').onclick=openMenu;
 $('dscrim').onclick=e=>{if(e.target===$('dscrim'))closeMenu()};
 $('scrim').onclick=e=>{if(e.target===$('scrim'))close()};
-$('reset').onclick=()=>{const p=S.pet;S=init();S.pet=p;render();window.scrollTo(0,0)};
-$('toMember').onclick=()=>{Object.assign(S,{bags:3,tickets:1,stamped:['11.02','11.17','11.30'],dormant:false,comeback:0});render();window.scrollTo(0,0)};
+$('reset').onclick=()=>{const k={owner:S.owner,pet:S.pet,consent:S.consent,source:S.source,myCode:S.myCode};S=Object.assign(init(),k);sync();render();window.scrollTo(0,0)};
+$('toMember').onclick=()=>{Object.assign(S,{bags:3,tickets:1,stamped:['11.02','11.17','11.30'],first:S.first||addDays(new Date(),-40).toISOString(),dormant:false,comeback:0});sync();render();window.scrollTo(0,0)};
 $('toDormant').onclick=()=>{S.dormant=true;S.reason=null;S.comeback=COMEBACK;render();window.scrollTo(0,0)};
-$('showOnb').onclick=()=>show('onb1');
+$('demoFriends').onclick=()=>{S.friends=[{n:'지*',s:'첫 주문 완료',o:1,got:10000},{n:'민*',s:'회원 달성',o:3,got:30000},{n:'하*',s:'가입함 · 주문 전',o:0,got:0}];S.credit=40000;render()};
 $('toSub').onclick=()=>{if(!S.card)S.card={name:'현대카드 ••12'};S.sub={weeks:recWeeks(bestQty()),qty:bestQty(),next:addDays(new Date(),14)};render();window.scrollTo(0,0)};
-$('showInv').onclick=()=>show('onb0');
-render();
+$('demoBar').hidden=!DEMO;
+load();
+if(S.owner){show('home');render()}else su0();
 </script>

@@ -44,8 +44,15 @@
       source_coupon: st.source && st.source.coupon || null, source_ref: st.source && st.source.ref || null,
       invite_code: st.myCode
     };
-    var r = await sb.from('customers').upsert(c);
+    // 이미 있으면 수정할 수 있는 칸만 고치고, 없으면 새로 만들어요
+    var upd = { name: c.name, phone: c.phone, email: c.email, zip: c.zip, addr: c.addr, addr2: c.addr2,
+      marketing: c.marketing, consent: c.consent, invite_code: c.invite_code };
+    var r = await sb.from('customers').update(upd).eq('id', uid).select('id');
     if (r.error) throw r.error;
+    if (!r.data || !r.data.length) {
+      r = await sb.from('customers').insert(c);
+      if (r.error) throw r.error;
+    }
     if (st.source && st.source.ref && !st.refClaimed) {
       await sb.rpc('claim_referral', { code: st.source.ref });
       st.refClaimed = true;
@@ -67,6 +74,7 @@
       var pr = await sb.from('pets').upsert(pet).select('id').single();
       if (pr.error) throw pr.error;
       Q.dbId = pr.data.id;
+      window.App.save();   // 사진 올리기가 실패해도 같은 아이를 두 번 만들지 않게 바로 기록
       if (Q.photo && Q.photoSynced !== Q.photo.length) {
         var path = uid + '/' + Q.dbId + '.jpg';
         var up = await sb.storage.from('pet-photos').upload(path, dataUrlToBlob(Q.photo), { upsert: true, contentType: 'image/jpeg' });

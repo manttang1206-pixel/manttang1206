@@ -25,7 +25,18 @@ tail = '''
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+<script>
+/* 새 버전이 나오면 자동으로 새로고침 (가입·결제 중이면 다음에 앱을 펼칠 때) */
+if('serviceWorker' in navigator){
+  var hadSW=!!navigator.serviceWorker.controller, pending=false;
+  function busy(){return document.querySelector('.onb:not([hidden])')||!document.getElementById('scrim').hidden}
+  function maybeReload(){if(pending&&!busy())location.reload()}
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadSW){hadSW=true;return}pending=true;maybeReload()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){reg.update().catch(function(){});maybeReload()}});
+  }).catch(function(){});
+}
+</script>
 </body>
 </html>
 '''

@@ -1,4 +1,13 @@
-const C='manchelin-v9';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','install.js','config.js','db.js','icon-maskable-512.png'])));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)))});
+/* 맨슐랭 서비스 워커
+   - 우리 사이트 파일만 다뤄요 (서버·결제·글꼴 요청은 건드리지 않아요)
+   - 항상 서버에 최신본이 있는지 먼저 확인하고, 인터넷이 안 될 때만 저장본을 보여줘요 */
+const C='manchelin-v10';
+const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png','install.js','config.js','db.js'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  const req=e.request, url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==self.location.origin)return;
+  e.respondWith(fetch(req,{cache:'no-cache'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(req,cp))}return r})
+    .catch(()=>caches.match(req).then(m=>m||caches.match('index.html'))));
+});

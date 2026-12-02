@@ -4,6 +4,6 @@
    비워 두면 정보는 고객 폰에만 저장돼요.
    (anon key는 공개돼도 괜찮은 키예요. service_role key는 절대 넣지 마세요.) */
 window.MANCHELIN_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://ctmmbihxmbsjpecmxpal.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0bW1iaWh4bWJzanBlY214cGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzE1NTYsImV4cCI6MjExMTc0NzU1Nn0.YRCGKAtWAjOrtmkTARQWWRU0bbNkvCl2UyPn_Q4zvhM'
 };

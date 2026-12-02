@@ -51,22 +51,26 @@
       await sb.rpc('claim_referral', { code: st.source.ref });
       st.refClaimed = true;
     }
-    var F = window.App.feed && P.kg > 0 ? window.App.feed(P) : null;
-    var pet = {
-      customer_id: uid, name: P.name, breed: P.breed || null, birth: P.birth || null, kg: P.kg || null,
-      sex: P.sex || null, neutered: P.neut === '' ? null : P.neut === '1', body: P.body, activity: P.act,
-      worries: P.worry || [], allergies: P.allergy || [], daily_grams: F ? F.g : null
-    };
-    if (P.dbId) pet.id = P.dbId;
-    var pr = await sb.from('pets').upsert(pet).select('id').single();
-    if (pr.error) throw pr.error;
-    P.dbId = pr.data.id;
-    if (P.photo && P.photoSynced !== P.photo.length) {
-      var path = uid + '/' + P.dbId + '.jpg';
-      var up = await sb.storage.from('pet-photos').upload(path, dataUrlToBlob(P.photo), { upsert: true, contentType: 'image/jpeg' });
-      if (up.error) throw up.error;
-      await sb.from('pets').update({ photo_path: path }).eq('id', P.dbId);
-      P.photoSynced = P.photo.length;
+    var pets = st.pets && st.pets.length ? st.pets : [P];
+    for (var i = 0; i < pets.length; i++) {
+      var Q = pets[i];
+      var F = window.App.feed && Q.kg > 0 && Q.birth ? window.App.feed(Q) : null;
+      var pet = {
+        customer_id: uid, name: Q.name, breed: Q.breed || null, birth: Q.birth || null, kg: Q.kg || null,
+        sex: Q.sex || null, neutered: Q.neut === '' ? null : Q.neut === '1', body: Q.body, activity: Q.act,
+        worries: Q.worry || [], allergies: Q.allergy || [], daily_grams: F ? F.g : null, sort: i
+      };
+      if (Q.dbId) pet.id = Q.dbId;
+      var pr = await sb.from('pets').upsert(pet).select('id').single();
+      if (pr.error) throw pr.error;
+      Q.dbId = pr.data.id;
+      if (Q.photo && Q.photoSynced !== Q.photo.length) {
+        var path = uid + '/' + Q.dbId + '.jpg';
+        var up = await sb.storage.from('pet-photos').upload(path, dataUrlToBlob(Q.photo), { upsert: true, contentType: 'image/jpeg' });
+        if (up.error) throw up.error;
+        await sb.from('pets').update({ photo_path: path }).eq('id', Q.dbId);
+        Q.photoSynced = Q.photo.length;
+      }
     }
     if (st.sub) {
       await sb.from('subscriptions').upsert({ customer_id: uid, weeks: st.sub.weeks, qty: st.sub.qty,

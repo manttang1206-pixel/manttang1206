@@ -434,7 +434,7 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
   <div class="photo">
     <label class="pv" for="photo" id="pv" tabindex="0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
     <input type="file" id="photo" accept="image/*" hidden>
-    <p><b>사진 올리기</b>홈 화면에 우리 아이가 나오고,<br>회원 선물 도자기 밥그릇에 새겨져요</p>
+    <p><b>사진 올리기</b> <em class="opt">나중에 해도 돼요</em><br>홈 화면에 우리 아이가 나오고,<br>회원 선물 도자기 밥그릇에 새겨져요</p>
   </div>
   <div class="two">
     <div class="field"><label for="pName">이름</label><input id="pName" placeholder="보리"></div>
@@ -558,8 +558,6 @@ const PRODUCT='맨슐랭 전연령 1.2kg';
 const STORE='manchelin.v1';
 const DEMO=/[?&]demo/.test(location.search);
 const QS=new URLSearchParams(location.search);
-// 서버 주소: 데이터베이스(Supabase 등)를 연결하면 여기에 넣어요. 비어 있으면 이 폰에만 저장돼요.
-const API=null;
 const init=()=>({owner:null,consent:null,source:{},first:null,orders:[],friends:[],myCode:null,
   bags:0,tickets:0,credit:0,useCredit:false,qty:3,card:null,freeBags:0,stamped:[null,null,null],
   pet:{name:'',breed:'',photo:null,birth:'',kg:'',sex:'',neut:'',body:'ok',act:'mid',worry:[],allergy:[]},
@@ -573,7 +571,8 @@ function firstDate(){return S.first?new Date(S.first):null}
 function customerRecord(){const P=S.pet,F=P.kg>0?feed(P):null;return {
   owner:S.owner, pet:{name:P.name,breed:P.breed,birth:P.birth,kg:P.kg,sex:P.sex,neutered:P.neut==='1',body:P.body,activity:P.act,worries:P.worry,allergies:P.allergy,dailyGrams:F&&F.g,hasPhoto:!!P.photo},
   consent:S.consent, source:S.source, inviteCode:S.myCode, stamps:S.bags, member:S.bags>=GOAL, createdAt:S.consent&&S.consent.at}}
-function sync(){save();if(!API)return;try{fetch(API+'/customers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(customerRecord())}).catch(()=>{})}catch(e){}}
+// 이 폰에 저장하고, 서버(docs/db.js)가 연결돼 있으면 서버에도 저장해요
+function sync(){save();if(window.MDB)MDB.push()}
 const $=id=>document.getElementById(id);
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const member=()=>S.bags>=GOAL;
@@ -658,7 +657,7 @@ function renderSub(){
       '<div class="big">다음 배송 <b>'+md(S.sub.next)+' ('+dow(S.sub.next)+')</b></div>'+
       '<div class="meta2">D-'+dd+' · 결제 3일 전에 알려드려요 · '+(S.card?S.card.name:'')+'</div>'+
       '<div class="acts"><button id="skip">이번 한 번 건너뛰기</button><button id="subEdit">주기 · 수량 변경</button></div></div>';
-    $('skip').onclick=()=>{S.sub.next=addDays(S.sub.next,S.sub.weeks*7);render();toast('다음 배송을 '+md(S.sub.next)+'로 미뤘어요')};
+    $('skip').onclick=()=>{S.sub.next=addDays(S.sub.next,S.sub.weeks*7);sync();render();toast('다음 배송을 '+md(S.sub.next)+'로 미뤘어요')};
     $('subEdit').onclick=subSheet;
   }
   el.hidden=!S.sub; $('subPromoSec').hidden=!!S.sub;
@@ -674,11 +673,11 @@ function subSheet(){
     '<div class="lines"><div class="ln"><span>다음 배송</span><span>'+md(s.next)+' ('+dow(s.next)+')</span></div><div class="ln"><span>결제 카드</span><span>'+(S.card?S.card.name:'-')+'</span></div></div>'+
     '<button class="primary" id="subSave">저장하기</button><button class="danger" id="subStop">정기배송 해지</button>');
   bindPlans((q,w)=>{s.qty=q;s.weeks=w;subSheet()},()=>({q:s.qty,w:s.weeks}));
-  $('subSave').onclick=()=>{close();render();toast('정기배송을 '+s.weeks+'주마다 '+s.qty+'봉으로 바꿨어요')};
+  $('subSave').onclick=()=>{close();sync();render();toast('정기배송을 '+s.weeks+'주마다 '+s.qty+'봉으로 바꿨어요')};
   $('subStop').onclick=()=>{
     sheet('<h3>정기배송을 해지할까요?</h3><p class="lead">해지해도 스탬프와 쿠폰은 그대로 남아요. 언제든 다시 켤 수 있어요.</p>'+
       '<button class="primary" id="keep">계속 받을게요</button><button class="danger" id="stopYes">해지하기</button>');
-    $('keep').onclick=subSheet; $('stopYes').onclick=()=>{S.sub=null;close();render();toast('정기배송을 해지했어요')};
+    $('keep').onclick=subSheet; $('stopYes').onclick=()=>{S.sub=null;close();sync();render();toast('정기배송을 해지했어요')};
   };
 }
 function addrShort(){if(!S.owner||!S.owner.addr)return '-';const a=S.owner.addr.split(' ');return a.slice(0,3).join(' ')}
@@ -704,7 +703,7 @@ function render(){
     bk.innerHTML='<p>마지막 주문 38일 전</p><h3>'+P.name+' 사료가 떨어졌을 시기예요.<br>다시 오시면 <b>10,000원</b> 드려요</h3>'+
       '<p>혹시 주문을 쉬고 계신 이유가 있을까요?</p><div class="chips">'+REASONS.map(x=>'<button data-r="'+x[0]+'" aria-pressed="'+(S.reason===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
       (r?'<div class="reply">'+r[2]+'</div>':'');
-    bk.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.reason=b.dataset.r;render()});
+    bk.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.reason=b.dataset.r;if(window.MDB)MDB.reason(b.dataset.r);render()});
   }
   // pet
   $('av').innerHTML=P.photo?'<img alt="" src="'+P.photo+'">':pawIco;
@@ -815,6 +814,7 @@ function pay(){
   if(q.free)S.freeBags--;
   if(!S.first)S.first=new Date().toISOString();
   S.orders.unshift({at:new Date().toISOString(),qty:S.qty,pay:q.pay,sub:S.mode==='sub'});
+  if(window.MDB)MDB.order({qty:S.qty,unit:q.unit,ship:q.ship,pay:q.pay,sub:S.mode==='sub',discounts:{coupon:q.cpn,free_bag:q.free,comeback:S.comeback,friend:S.friendDisc,credit:q.credit}});
   S.credit-=q.credit; S.useCredit=false; S.comeback=0; S.friendDisc=0; S.dormant=false; S.reason=null;
   for(let i=0;i<S.qty;i++){ if(S.bags<GOAL)S.stamped[S.bags]=md(new Date()); S.bags++; if(S.bags>=GOAL&&S.bags%BAGS===0)S.freeBags++; }
   let subMsg='';
@@ -1009,6 +1009,7 @@ $('toMember').onclick=()=>{Object.assign(S,{bags:3,tickets:1,stamped:['11.02','1
 $('toDormant').onclick=()=>{S.dormant=true;S.reason=null;S.comeback=COMEBACK;render();window.scrollTo(0,0)};
 $('demoFriends').onclick=()=>{S.friends=[{n:'지*',s:'첫 주문 완료',o:1,got:10000},{n:'민*',s:'회원 달성',o:3,got:30000},{n:'하*',s:'가입함 · 주문 전',o:0,got:0}];S.credit=40000;render()};
 $('toSub').onclick=()=>{if(!S.card)S.card={name:'현대카드 ••12'};S.sub={weeks:recWeeks(bestQty()),qty:bestQty(),next:addDays(new Date(),14)};render();window.scrollTo(0,0)};
+window.App={get S(){return S},render:()=>{if(S.owner)render()},save,feed};
 $('demoBar').hidden=!DEMO;
 load();
 if(S.owner){show('home');render()}else su0();

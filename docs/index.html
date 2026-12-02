@@ -489,6 +489,124 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .me{border-radius:20px}
 .mi{font-weight:500}
 .toast{background:color-mix(in srgb,var(--ink) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:500}
+/* ===== toss-style layer: 여백, 가독성, 직관성 ===== */
+:root{
+  --bg:#F2F3F0; --surface:#FFFFFF; --raise:#F4F5F2; --ink:#1A1D1A; --muted:#6F756E; --faint:#B7BCB5; --line:#ECEEEA;
+  --sub:#4B524B;
+  --serif:var(--body); --word:var(--body); --latin:var(--body);
+  --shadow:none;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B0F0C; --surface:#161C18; --raise:#1E2520; --ink:#F1F3EF; --muted:#9AA29A; --faint:#46504A; --line:#232B25; --sub:#C6CCC5; --shadow:none }}
+:root[data-theme="dark"]{--bg:#0B0F0C; --surface:#161C18; --raise:#1E2520; --ink:#F1F3EF; --muted:#9AA29A; --faint:#46504A; --line:#232B25; --sub:#C6CCC5; --shadow:none}
+body{font-size:16px;line-height:1.6;letter-spacing:-.02em}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* 글씨 위계: 굵은 고딕 제목, 회색 보조 */
+h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .big,.onb h1,.sec h2,.sc-top .nm,.m-name{font-family:var(--body)!important;font-weight:700!important;letter-spacing:-.03em}
+.giftcard .amt,.gift-mini b,.pk .v.num,.pet .d b,.isum2 b,.invite .total b,.fs .r,.feedbox .g3 b,.pk .v{font-family:var(--body)!important;font-weight:700;letter-spacing:-.02em}
+.onb h1{font-size:26px;line-height:1.38}
+.onb .sub{font-size:16px;color:var(--sub);margin-top:-14px}
+.sec h2{font-size:20px;line-height:1.4;margin-bottom:6px}
+.sec .lead{font-size:15px;color:var(--muted);margin-bottom:20px}
+.eyebrow,.invite .ey{font-family:var(--body);font-style:normal;font-size:13px;font-weight:600;letter-spacing:0}
+
+/* 홈: 회색 바탕 위 흰 카드 쌓기 */
+#home{gap:12px;padding-top:8px}
+header{height:48px;margin-bottom:-4px!important}
+.blk,#subSec>*,.runout{background:var(--surface);border-radius:24px;padding:24px 20px}
+.blk.sec{padding:28px 20px 20px}
+.hero.blk{padding:20px;gap:20px}
+.pet{gap:14px}
+.av{width:56px;height:56px;box-shadow:none;border:0}
+.pet .a{font-size:14px;color:var(--muted)}
+.pet .d{font-size:22px;line-height:1.35}
+.pet .d b{font-size:1em;color:var(--gold)}
+#feedLeft{font-size:13px;margin-top:2px}
+.petsw{margin-top:16px}
+.pchip{box-shadow:none;background:var(--raise);padding:6px 14px 6px 6px;font-size:14px}
+.pchip.on{background:var(--btn);color:var(--btn-ink);box-shadow:none}
+.pchip.add{background:none;border:1px dashed var(--faint)}
+.milestone{margin-top:16px;background:var(--raise);box-shadow:none!important;border-radius:14px;padding:14px 16px;font-size:14px}
+
+/* 스탬프 카드 */
+.scard{border-radius:20px;padding:22px 18px 18px}
+.sc-top .nm{font-size:17px}
+.cue{gap:4px;padding:4px 0 2px}
+.cue p{font-size:19px;line-height:1.45}
+.cue p b{color:var(--gold)}
+
+/* 혜택 목록: 토스식 리스트 */
+.stack{gap:12px}
+.pk{background:var(--raise);box-shadow:none!important;border-radius:18px;padding:20px}
+.pk .n{font-size:14px;font-weight:600;color:var(--sub)}
+.pk .v{font-size:26px}
+.pk .v s{font-size:13px;margin-bottom:2px}
+.pk .save{font-size:14px;font-weight:600}
+.pk.lock,.pr.lock{opacity:.55}
+.plist{background:none;box-shadow:none!important;border:0}
+.pr{padding:14px 2px;border-top:0;gap:16px}
+.pr .ic{width:44px;height:44px;border-radius:14px}
+.pr .tx b{font-size:16px;font-weight:600;line-height:1.45}
+.pr .tx span{font-size:14px;margin-top:1px}
+
+/* 친구 초대 */
+.blk.sec .invite{margin:0}
+.invite{border-radius:20px;padding:24px 20px}
+.invite h3{font-size:21px;line-height:1.4}
+.fr-h{margin:18px 2px 10px;font-size:14px}
+.fr{box-shadow:none!important;background:var(--raise);border-radius:14px;padding:14px 16px}
+.empty{background:var(--raise);border:0;border-radius:14px;font-size:14px}
+.subpromo{background:var(--surface);border-radius:20px;padding:18px 20px;box-shadow:none!important}
+.subpromo .tx{font-size:15px;font-weight:600}
+.subpromo .tx span{font-size:13px;font-weight:400}
+
+/* 하단 주문 바: 흰 띠 + 큰 버튼 */
+.bar{background:var(--surface);border-top:1px solid var(--line);padding-top:10px}
+.bar .meta{font-size:13px;padding:0 4px}
+.qty{box-shadow:none;background:var(--raise);border-radius:16px}
+.qty button{width:44px}
+.order,.primary{box-shadow:none;border-radius:16px;font-size:17px;font-weight:600}
+.primary{padding:18px}
+#home{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+
+/* 가입 화면: 한 줄에 하나, 큰 입력칸 */
+.onb{gap:26px;padding-top:20px}
+.field{gap:10px}
+.field label,.flab{font-size:14px;color:var(--sub);font-weight:600}
+.field input{border:0;background:var(--raise);border-radius:14px;padding:17px 16px;font-size:17px;font-weight:500}
+.field input:focus{box-shadow:0 0 0 2px var(--btn)}
+.addr button{border:0;background:var(--raise);color:var(--ink);border-radius:14px;font-weight:600}
+.pick{gap:8px}
+.pick button,.tags button{border:0;background:var(--raise);font-size:15px;padding:14px 8px}
+.tags button{padding:10px 16px}
+.pick button small{font-size:12px}
+.photo .pv{border:0;background:var(--raise);color:var(--muted)}
+.agree{background:var(--raise);box-shadow:none!important}
+.chk{border-top-color:var(--line);padding:14px 0;font-size:15px}
+.stepdots i{width:24px;height:4px;border-radius:2px}
+.backbtn{font-size:15px;margin-bottom:-14px}
+.perkmini{font-size:15px;color:var(--sub);gap:12px}
+.gift-mini{border-radius:20px;padding:20px}
+.why{background:var(--raise);box-shadow:none!important;border:0;font-size:14px}
+
+/* 시트·메뉴 */
+.sheet{padding-top:14px;gap:20px}
+.sheet h3{font-size:22px}
+.ln{font-size:15px}
+.ln.tot{font-size:18px}
+.drawer{background:var(--bg)}
+.mlist{background:var(--surface);box-shadow:none!important;border-radius:20px}
+.mi{padding:18px;font-size:16px}
+.me{border-radius:22px;padding:20px}
+.toast{font-size:14px;padding:12px 18px}
+/* 가입 화면은 흰 바탕 (토스식) */
+html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surface)}
+.greencard{box-shadow:none}
+.gift-mini.greencard,.giftcard.greencard{box-shadow:0 10px 24px -18px rgba(21,33,25,.6)}
+.me .tx b{display:flex;align-items:center;gap:8px;font-size:18px}
+.me .tx span{white-space:nowrap}
+.me .tx b .badge{font-size:11px;font-weight:600;padding:2px 8px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -588,7 +706,7 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 
   <section id="subSec" aria-label="정기배송"></section>
 
-  <section aria-label="함께한 날">
+  <section class="blk" aria-label="함께한 날">
     <div class="pet">
       <div class="av" id="av"></div>
       <div class="tx"><div class="a" id="petLine"></div><div class="d" id="dday"></div></div>
@@ -597,7 +715,7 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
     <div class="milestone" id="milestone"></div>
   </section>
 
-  <section class="hero" aria-label="스탬프">
+  <section class="hero blk" aria-label="스탬프">
     <div class="scard greencard">
       <div class="sc-top"><span class="nm" id="cardTitle"></span><span class="stars">★★★</span></div>
       <div class="slots" id="slots"></div>
@@ -608,7 +726,7 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 
   <section id="subPromoSec" aria-label="정기배송 안내"></section>
 
-  <section class="sec">
+  <section class="sec blk">
     <h2 id="perkTitle"></h2>
     <p class="lead" id="perkLead"></p>
     <div class="stack" id="perks"></div>
@@ -999,7 +1117,7 @@ function openMenu(){
   const P=S.pet, cpns=(S.tickets?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0);
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
   $('drawer').innerHTML='<div class="dr-top"><button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
-    '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님</b><span>'+P.name+' 보호자 · 정보 수정</span></div><span class="badge">'+(member()?'MEMBER':'STAMP '+S.bags+'/3')+'</span></div>'+
+    '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정 ›</span></div></div>'+
     '<div class="mlist">'+item('orders','box','주문 · 배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card','결제 카드 · 배송지','')+'</div>'+
     '<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>'+
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+

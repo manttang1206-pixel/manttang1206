@@ -5,5 +5,7 @@
    (anon key는 공개돼도 괜찮은 키예요. service_role key는 절대 넣지 마세요.) */
 window.MANCHELIN_CONFIG = {
   supabaseUrl: 'https://ctmmbihxmbsjpecmxpal.supabase.co',
+  // 토스페이먼츠 'API 개별 연동 키'의 클라이언트 키 (test_ck_... 또는 live_ck_...). 비워 두면 결제는 연습 모드예요.
+  tossClientKey: '',
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0bW1iaWh4bWJzanBlY214cGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzE1NTYsImV4cCI6MjExMTc0NzU1Nn0.YRCGKAtWAjOrtmkTARQWWRU0bbNkvCl2UyPn_Q4zvhM'
 };

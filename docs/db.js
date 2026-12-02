@@ -42,14 +42,17 @@
       id: uid, name: o.name, phone: o.phone, email: o.email || null, zip: o.zip || null, addr: o.addr || null, addr2: o.addr2 || null,
       marketing: !!(st.consent && st.consent.marketing), consent: st.consent || {},
       source_coupon: st.source && st.source.coupon || null, source_ref: st.source && st.source.ref || null,
-      invite_code: st.myCode, stamps: st.bags, tickets: st.tickets, credit: st.credit,
-      first_order_at: st.first || null, last_order_at: st.orders && st.orders[0] ? st.orders[0].at : null
+      invite_code: st.myCode
     };
     var r = await sb.from('customers').upsert(c);
     if (r.error) throw r.error;
     if (st.source && st.source.ref && !st.refClaimed) {
       await sb.rpc('claim_referral', { code: st.source.ref });
       st.refClaimed = true;
+    }
+    if (st.source && st.source.coupon && !st.couponClaimed) {
+      var cc = await sb.rpc('claim_coupon', { code: st.source.coupon });
+      if (!cc.error) { st.couponClaimed = true; }
     }
     var pets = st.pets && st.pets.length ? st.pets : [P];
     for (var i = 0; i < pets.length; i++) {
@@ -90,18 +93,87 @@
       .then(function () { busy = false; if (again) { again = false; push(); } });
   }
 
-  async function order(o) {
+  async function order() { /* 주문은 결제 서버(pay 함수)가 저장해요 */ }
+
+  // ---------- 서버에서 최신 혜택 상태 불러오기 ----------
+  async function refresh() {
     try {
       await ready();
-      var st = S();
-      await sb.from('orders').insert({
-        customer_id: uid, qty: o.qty, unit_price: o.unit, shipping: o.ship, amount: o.pay,
-        discounts: o.discounts || {}, is_subscription: !!o.sub, status: 'paid',
-        addr_snapshot: st.owner ? { name: st.owner.name, phone: st.owner.phone, zip: st.owner.zip, addr: st.owner.addr, addr2: st.owner.addr2 } : null
-      });
-    } catch (e) { console.warn('[맨슐랭] 주문 저장 실패', e); }
-    push();
+      var st = S(); if (!st || !st.owner) return;
+      var r = await Promise.all([
+        sb.from('customers').select('stamps,tickets,credit,free_bags,first_order_at,last_order_at,coupon_expires_at').eq('id', uid).maybeSingle(),
+        sb.rpc('my_card'),
+        sb.from('subscriptions').select('weeks,qty,next_at,active').eq('customer_id', uid).maybeSingle(),
+        sb.from('orders').select('created_at,qty,amount,is_subscription,status,courier,tracking_no').eq('customer_id', uid).neq('status', 'pending').order('created_at', { ascending: false }).limit(30)
+      ]);
+      var c = r[0].data;
+      if (c) {
+        st.bags = c.stamps; st.tickets = c.tickets; st.credit = c.credit; st.freeBags = c.free_bags;
+        st.first = c.first_order_at || null; st.couponUntil = c.coupon_expires_at || null;
+        if (st.stamped) for (var i = 0; i < 3; i++) if (i < c.stamps && !st.stamped[i]) st.stamped[i] = '✓';
+      }
+      var card = r[1].data && r[1].data[0];
+      st.card = card ? { name: cardName(card) } : null;
+      var s = r[2].data;
+      st.sub = s && s.active ? { weeks: s.weeks, qty: s.qty, next: new Date(s.next_at) } : null;
+      if (r[3].data) st.orders = r[3].data.filter(function (o) { return o.status !== 'canceled'; })
+        .map(function (o) { return { at: o.created_at, qty: o.qty, pay: o.amount, sub: o.is_subscription, status: o.status, tracking: o.tracking_no, courier: o.courier }; });
+      window.App.save(); window.App.render();
+    } catch (e) { console.warn('[맨슐랭] 불러오기 실패', e); }
   }
+  function cardName(c) {
+    var n = String(c.card_number || ''), last = (n.match(/\d{2,4}(?=\D*$)/) || [''])[0];
+    var co = String(c.card_company || '카드');
+    if (!/카드$/.test(co)) co += '카드';
+    return co + (last ? ' ••' + last.slice(-2) : '');
+  }
+
+  // ---------- 결제 ----------
+  async function quote(qty, useCredit) {
+    await ready();
+    var r = await sb.rpc('my_quote', { qty: qty, use_credit: !!useCredit });
+    if (r.error) throw r.error;
+    return r.data;
+  }
+  async function callFn(name, body) {
+    await ready();
+    var r = await sb.functions.invoke(name, { body: body });
+    if (r.error) {
+      var msg = r.error.message;
+      try { var j = await r.error.context.json(); msg = j.error || msg; } catch (e) {}
+      throw new Error(msg);
+    }
+    return r.data;
+  }
+  async function pay(opt) {
+    var d = await callFn('pay', { qty: opt.qty, useCredit: !!opt.useCredit, subscribe: opt.weeks ? { weeks: opt.weeks } : null });
+    var st = S(), c = d.customer;
+    if (c) { st.bags = c.stamps; st.tickets = c.tickets; st.credit = c.credit; st.freeBags = c.free_bags; st.first = c.first_order_at; }
+    if (d.subscription) st.sub = { weeks: d.subscription.weeks, qty: d.subscription.qty, next: new Date(d.subscription.next_at) };
+    return d;
+  }
+  // 카드 등록: 토스 화면으로 갔다가 ?billing=ok 로 돌아와요
+  function loadToss() {
+    return new Promise(function (ok, no) {
+      if (window.TossPayments) return ok();
+      var s = document.createElement('script'); s.src = 'https://js.tosspayments.com/v2/standard'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  async function registerCard() {
+    await ready(); await loadToss();
+    var st = S(), base = location.origin + location.pathname;
+    var tp = window.TossPayments(cfg.tossClientKey);
+    await tp.payment({ customerKey: uid }).requestBillingAuth({
+      method: 'CARD', successUrl: base + '?billing=ok', failUrl: base + '?billing=fail',
+      customerName: st.owner && st.owner.name, customerEmail: st.owner && st.owner.email || undefined
+    });
+  }
+  async function finishCard(authKey, customerKey) {
+    var d = await callFn('billing-issue', { authKey: authKey, customerKey: customerKey });
+    var st = S(); st.card = { name: cardName(d) }; window.App.save();
+    return st.card;
+  }
+
   async function reason(r) {
     try { await ready(); await sb.from('dormant_reasons').insert({ customer_id: uid, reason: r }); } catch (e) {}
   }
@@ -117,7 +189,9 @@
     } catch (e) {}
   }
 
-  window.MDB = { push: push, order: order, reason: reason, friends: friends };
+  window.MDB = { push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+    registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
-  window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); } });
+  window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); } });
+  document.addEventListener('visibilitychange', function () { var st = S(); if (document.visibilityState === 'visible' && st && st.owner) refresh(); });
 })();

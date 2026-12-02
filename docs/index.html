@@ -607,6 +607,15 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .me .tx b{display:flex;align-items:center;gap:8px;font-size:18px}
 .me .tx span{white-space:nowrap}
 .me .tx b .badge{font-size:11px;font-weight:600;padding:2px 8px}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.steps3 div{background:var(--raise);border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.steps3 b{width:28px;height:28px;border-radius:50%;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;font-size:14px}
+.steps3 span{font-size:13px;line-height:1.45;color:var(--sub)}
+.loading{display:flex;align-items:center;gap:10px;justify-content:center;padding:36px 0;color:var(--muted);font-size:15px}
+.loading span,.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:rot .8s linear infinite;display:inline-block}
+.spin{border-color:rgba(255,255,255,.3);border-top-color:currentColor;vertical-align:-3px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.primary:disabled{opacity:.75}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -1027,59 +1036,107 @@ function renderBar(){
 
 function sheet(html){$('sheet').innerHTML='<div class="grab"></div>'+html;$('scrim').hidden=false}
 function close(){$('scrim').hidden=true}
+// 결제 서버(토스 자동결제)가 연결돼 있으면 true
+const LIVE=()=>!!(window.MDB&&MDB.live);
+const shieldIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
 function cardSheet(){
+  if(LIVE()){
+    sheet('<h3>카드를 한 번만 등록해 주세요</h3><p class="lead">등록해 두면 다음부터는 버튼 한 번으로 결제돼요</p>'+
+      '<div class="steps3"><div><b>1</b><span>토스 화면에서<br>카드 정보 입력</span></div><div><b>2</b><span>맨슐랭으로<br>자동으로 돌아와요</span></div><div><b>3</b><span>다음부턴<br>버튼 한 번 결제</span></div></div>'+
+      '<button class="primary" id="tossCard">카드 등록하기</button>'+
+      '<div class="secure">'+shieldIco+'카드 번호는 토스페이먼츠에만 안전하게 보관되고, 맨슐랭에는 남지 않아요</div>');
+    $('tossCard').onclick=async()=>{const b=$('tossCard');b.disabled=true;b.textContent='토스로 이동하고 있어요…';
+      try{await MDB.registerCard()}catch(e){b.disabled=false;b.textContent='카드 등록하기';if(!/취소|cancel/i.test(e.message||''))toast(e.message||'카드 등록 화면을 열지 못했어요')}};
+    return;
+  }
   sheet('<h3>카드를 한 번만 등록해 주세요</h3><p class="lead">다음 주문부터는 버튼 한 번이면 결제돼요</p>'+
   '<div class="field"><label for="cn">카드 번호</label><input id="cn" inputmode="numeric" value="5531 2201 4087 1212"></div>'+
   '<div class="two"><div class="field"><label for="ex">유효기간</label><input id="ex" value="08 / 29"></div>'+
   '<div class="field"><label for="pw">비밀번호 앞 2자리</label><input id="pw" type="password" value="12"></div></div>'+
   '<div class="field"><label for="bd">생년월일 6자리</label><input id="bd" inputmode="numeric" value="900101"></div>'+
   '<button class="primary" id="saveCard">등록하고 계속하기</button>'+
-  '<div class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>카드 정보는 결제대행사에 암호화되어 저장돼요</div>');
+  '<div class="secure">'+shieldIco+'연습 모드예요. 실제로 결제되지 않아요</div>');
   $('saveCard').onclick=()=>{const n=$('cn').value.replace(/\D/g,'');S.card={name:'현대카드 ••'+n.slice(-2)};confirmSheet()};
 }
-function confirmSheet(){
-  const q=quote();
+// 서버 견적을 화면용 모양으로
+function mapQ(q){return {unit:q.unit,sub:q.sub,free:q.free,cpn:q.coupon,friend:q.friend,comeback:q.comeback,cb:q.friend+q.comeback,credit:q.credit,ship:q.ship,pay:q.amount,balance:q.credit_balance,member:q.member}}
+function confirmSheet(sq){
+  if(LIVE()&&!sq){
+    sheet('<h3>이대로 주문할까요?</h3><div class="loading"><span></span>금액을 계산하고 있어요</div>');
+    MDB.quote(S.qty,S.useCredit).then(q=>{if(!$('scrim').hidden)confirmSheet(mapQ(q))}).catch(e=>{close();toast('금액을 불러오지 못했어요. 다시 눌러주세요')});
+    return;
+  }
+  const q=sq||quote(), isMem=sq?sq.member:member(), credBal=sq?sq.balance:S.credit;
   const sub=S.mode==='sub', rec=recWeeks(S.qty), first=addDays(new Date(),1), nxt=addDays(first,S.weeks*7);
   const subUi=S.sub?'':'<div class="seg"><button id="mOnce" aria-pressed="'+(!sub)+'">한 번만 받기</button><button id="mSub" aria-pressed="'+sub+'">정기배송<small>자동으로 계속 받기</small></button></div>'+
     (sub?'<div class="subbox"><div class="subnote">'+feedLine()+'</div><div class="h">얼마나 자주 받을까요?</div>'+plansHtml(S.qty,S.weeks)+
       '<div class="subnote">사료가 떨어지기 2~3일 전에 도착하도록 맞췄어요. 다음 배송은 <b>'+md(nxt)+' ('+dow(nxt)+')</b>에 자동으로 결제돼요. 결제 3일 전에 알려드리고, 언제든 건너뛰거나 해지할 수 있어요.</div></div>':'');
+  const cbLabel=sq?(q.friend?'친구 초대 첫 주문 쿠폰':'다시 만나서 반가워요 쿠폰'):(S.friendDisc?'친구 초대 첫 주문 쿠폰':'다시 만나서 반가워요 쿠폰');
   sheet('<h3>이대로 주문할까요?</h3>'+subUi+'<div class="lines">'+
     '<div class="ln"><span>상품</span><span>'+PRODUCT+' × '+S.qty+'봉</span></div>'+
     '<div class="ln"><span>배송지</span><span>'+addrShort()+'</span></div>'+
-    '<div class="ln"><span>'+(member()?'회원가':'정가')+' '+won(q.unit)+' × '+S.qty+'</span><span class="num">'+won(q.sub)+'</span></div>'+
+    '<div class="ln"><span>'+(isMem?'회원가':'정가')+' '+won(q.unit)+' × '+S.qty+'</span><span class="num">'+won(q.sub)+'</span></div>'+
     (q.free?'<div class="ln cp"><span>10봉 카드 무료 1봉</span><span class="num">-'+won(q.free)+'</span></div>':'')+
     (q.cpn?'<div class="ln cp"><span>명함 쿠폰 ('+S.tickets+'장 중 1장)</span><span class="num">-'+won(q.cpn)+'</span></div>':'')+
-    (q.cb?'<div class="ln cp"><span>'+(S.friendDisc?'친구 초대 첫 주문 쿠폰':'다시 만나서 반가워요 쿠폰')+'</span><span class="num">-'+won(q.cb)+'</span></div>':'')+
+    (q.cb?'<div class="ln cp"><span>'+cbLabel+'</span><span class="num">-'+won(q.cb)+'</span></div>':'')+
     (q.credit?'<div class="ln cp"><span>초대 쿠폰</span><span class="num">-'+won(q.credit)+'</span></div>':'')+
     '<div class="ln"><span>배송비'+(S.qty<FREE_SHIP?' (3봉부터 무료)':'')+'</span><span class="num">'+(q.ship?won(q.ship):'무료')+'</span></div>'+
     '<div class="ln tot"><span>결제 금액</span><span class="num">'+won(q.pay)+'</span></div></div>'+
-    (S.credit?'<label class="toggle"><input type="checkbox" id="useCredit"'+(S.useCredit?' checked':'')+'><div class="tx">초대 쿠폰 '+won(S.credit)+' 쓰기<span>나눠 쓸 필요 없이 한 번에 모두 쓸 수 있어요</span></div></label>':'')+
+    (credBal?'<label class="toggle"><input type="checkbox" id="useCredit"'+(S.useCredit?' checked':'')+'><div class="tx">초대 쿠폰 '+won(credBal)+' 쓰기<span>나눠 쓸 필요 없이 한 번에 모두 쓸 수 있어요</span></div></label>':'')+
     '<div class="cardrow"><div class="chipcard"></div><div class="tx">'+S.card.name+'<span>등록된 카드로 바로 결제</span></div><button id="chg">변경</button></div>'+
     '<button class="primary" id="pay">'+(sub&&!S.sub?'정기배송 시작 · ':'')+won(q.pay)+' 결제하기</button>');
-  $('pay').onclick=pay; $('chg').onclick=cardSheet;
+  $('pay').onclick=LIVE()?payLive:pay; $('chg').onclick=cardSheet;
   if($('mOnce')){$('mOnce').onclick=()=>{S.mode='once';confirmSheet()};$('mSub').onclick=()=>{S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();confirmSheet()};}
   if(sub&&!S.sub)bindPlans((q,w)=>{S.qty=q;S.weeks=w;renderBar();confirmSheet()},()=>({q:S.qty,w:S.weeks}));
   if($('useCredit'))$('useCredit').onchange=e=>{S.useCredit=e.target.checked;renderBar();confirmSheet()};
 }
+// 진짜 결제: 서버가 계산하고 토스로 결제해요
+async function payLive(){
+  const b=$('pay'); if(b.disabled)return; b.disabled=true; b.innerHTML='<span class="spin"></span>결제하고 있어요';
+  const was=member(), before=S.bags, qty=S.qty, isSub=S.mode==='sub'&&!S.sub;
+  try{
+    const d=await MDB.pay({qty,useCredit:S.useCredit,weeks:isSub?S.weeks:0});
+    S.orders.unshift({at:new Date().toISOString(),qty,pay:d.order.amount,sub:isSub,status:'paid'});
+    for(let i=before;i<Math.min(S.bags,GOAL);i++)S.stamped[i]=md(new Date());
+    S.useCredit=false;S.dormant=false;S.reason=null;S.comeback=0;S.friendDisc=0;
+    paidUI(was,before,qty,isSub&&S.sub?'<br>다음 배송은 '+md(S.sub.next)+'에 자동으로 보내드려요.':'');
+  }catch(e){
+    b.disabled=false;b.textContent='다시 결제하기';
+    if(/카드를 먼저/.test(e.message))return cardSheet();
+    toast(e.message||'결제에 실패했어요');
+  }
+}
 function pay(){
-  const q=quote(), was=member(), before=S.bags;
+  const q=quote(), was=member(), before=S.bags, qty=S.qty;
   if(S.tickets)S.tickets--;
   if(q.free)S.freeBags--;
   if(!S.first)S.first=new Date().toISOString();
   S.orders.unshift({at:new Date().toISOString(),qty:S.qty,pay:q.pay,sub:S.mode==='sub'});
-  if(window.MDB)MDB.order({qty:S.qty,unit:q.unit,ship:q.ship,pay:q.pay,sub:S.mode==='sub',discounts:{coupon:q.cpn,free_bag:q.free,comeback:S.comeback,friend:S.friendDisc,credit:q.credit}});
   S.credit-=q.credit; S.useCredit=false; S.comeback=0; S.friendDisc=0; S.dormant=false; S.reason=null;
   for(let i=0;i<S.qty;i++){ if(S.bags<GOAL)S.stamped[S.bags]=md(new Date()); S.bags++; if(S.bags>=GOAL&&S.bags%BAGS===0)S.freeBags++; }
   let subMsg='';
   if(S.mode==='sub'&&!S.sub){S.sub={weeks:S.weeks,qty:S.qty,next:addDays(addDays(new Date(),1),S.weeks*7)};subMsg='<br>다음 배송은 '+md(S.sub.next)+'에 자동으로 보내드려요.'}
+  paidUI(was,before,qty,subMsg);
+}
+function paidUI(was,before,qty,subMsg){
   S.mode='once';
   const became=!was&&member(), gotFree=Math.floor(S.bags/BAGS)>Math.floor(before/BAGS);
   const seal=member()?(became?'MEMBER':(S.bags%BAGS||BAGS)+' / 10<br>봉'):'STAMP<br>'+S.bags+' / '+GOAL;
   const msg=became?'잠겨 있던 혜택이 모두 열렸어요. 이제 10봉 카드가 시작돼요.':gotFree?'10봉을 채웠어요. 다음 주문에 1봉이 무료예요':member()?'무료 1봉까지 '+(BAGS-(S.bags%BAGS))+'봉 남았어요':'회원까지 '+(GOAL-S.bags)+'봉 남았어요';
-  sheet('<div class="done"><div class="seal">'+seal+'</div><h3>'+(became?'맨슐랭 회원이 되었어요':'주문이 완료됐어요')+'</h3><p>스탬프 '+S.qty+'개가 찍혔어요. '+msg+subMsg+'</p></div><button class="primary" id="ok">확인</button>');
+  sheet('<div class="done"><div class="seal">'+seal+'</div><h3>'+(became?'맨슐랭 회원이 되었어요':'주문이 완료됐어요')+'</h3><p>스탬프 '+qty+'개가 찍혔어요. '+msg+subMsg+'</p></div><button class="primary" id="ok">확인</button>');
   S.qty=FREE_SHIP; sync();
   $('ok').onclick=()=>{close();render();window.scrollTo({top:0,behavior:'smooth'});
     if(!became){const idx=member()?((S.bags%BAGS)||BAGS)-1:S.bags-1;const el=$('slots').querySelectorAll('.slot')[idx];if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),600)}}};
+}
+// 토스 카드 등록 화면에서 돌아왔을 때
+async function billingReturn(){
+  const st=QS.get('billing'); if(!st)return;
+  history.replaceState(null,'',location.pathname);
+  if(st==='fail'){const m=QS.get('message');if(!/취소/.test(m||''))toast(m||'카드 등록이 취소됐어요');return}
+  if(!window.MDB)return;
+  sheet('<h3>카드를 등록하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>');
+  try{const c=await MDB.finishCard(QS.get('authKey'),QS.get('customerKey'));toast(c.name+' 등록 완료! 이제 버튼 한 번이면 결제돼요');confirmSheet()}
+  catch(e){close();toast(e.message||'카드 등록에 실패했어요')}
 }
 function inviteSheet(){
   sheet('<h3>친구 1명을 초대할 때마다<br><span class="gold">30,000원</span>을 드려요</h3>'+
@@ -1272,7 +1329,7 @@ $('toSub').onclick=()=>{if(!S.card)S.card={name:'현대카드 ••12'};S.sub={
 window.App={get S(){return S},render:()=>{if(S.owner)render()},save,feed};
 $('demoBar').hidden=!DEMO;
 load();
-if(S.owner){show('home');render()}else su0();
+if(S.owner){show('home');render();billingReturn()}else su0();
 </script>
 
 <script src="config.js"></script>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+    </application>
+
+    <!-- 결제 앱(카카오페이·네이버페이·토스·카드사 앱 등)을 열 수 있게 (Android 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="kakaotalk" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="supertoss" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="naversearchapp" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="ispmobile" /></intent>
+        <package android:name="com.kakao.talk" />
+        <package android:name="viva.republica.toss" />
+        <package android:name="com.nhn.android.search" />
+        <package android:name="kvp.jjy.MispAndroid320" />
+        <package android:name="com.kbcard.cxh.appcard" />
+        <package android:name="com.kbstar.liivbank" />
+        <package android:name="com.shcard.smartpay" />
+        <package android:name="com.shinhan.smartcaremgr" />
+        <package android:name="com.hyundaicard.appcard" />
+        <package android:name="kr.co.samsungcard.mpocket" />
+        <package android:name="com.lcacApp" />
+        <package android:name="com.hanaskcard.paycla" />
+        <package android:name="nh.smart.nhallonepay" />
+        <package android:name="com.wooricard.smartapp" />
+        <package android:name="com.lottemembers.android" />
+        <package android:name="com.samsung.android.spay" />
+        <package android:name="com.ssg.serviceapp.android.egiftcertificate" />
+        <package android:name="com.nhnent.payapp" />
+    </queries>
+
+    <!-- Permissions -->
+
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

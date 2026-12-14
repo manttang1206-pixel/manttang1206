@@ -1,0 +1,25 @@
+{
+  "appId": "kr.co.manchelin.app",
+  "appName": "맨슐랭",
+  "webDir": "www",
+  "server": {
+    "url": "https://manttang1206-pixel.github.io/manttang1206/",
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "manttang1206-pixel.github.io",
+      "manchelin.co.kr",
+      "*.manchelin.co.kr",
+      "*.tosspayments.com",
+      "*.toss.im",
+      "*.supabase.co",
+      "*.kakao.com",
+      "*.kakaopay.com",
+      "*.naver.com",
+      "*.pay.naver.com",
+      "t1.daumcdn.net",
+      "postcode.map.daum.net"
+    ]
+  },
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false }
+}

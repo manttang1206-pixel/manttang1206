@@ -1,0 +1,17 @@
+{
+  "name": "manchelin-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "맨슐랭 앱 (앱스토어·플레이스토어용). 화면은 웹앱을 그대로 불러와요.",
+  "scripts": {
+    "sync": "cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

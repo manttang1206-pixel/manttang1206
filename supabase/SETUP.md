@@ -44,3 +44,11 @@
 ## 참고
 - 무료 요금제: 데이터베이스 500MB, 사진 1GB, 월 활성 사용자 5만 명까지. 초기에는 충분해요.
 - 무료 요금제는 **1주일 동안 아무도 안 쓰면 일시 정지**돼요. 정식 운영을 시작하면 Pro 요금제(월 25달러)로 올리는 걸 권해요.
+
+## 결제 (토스페이먼츠 자동결제)
+- Edge Functions: `billing-issue`(카드 등록), `pay`(딸깍 결제), `charge-subscriptions`(정기배송 자동결제)
+- 비밀값: `TOSS_SECRET_KEY`(토스 시크릿 키), `CRON_SECRET`(자동결제 호출 확인용, 자동 생성)
+- 데이터베이스: `supabase/migrations/002_payments.sql`을 `schema.sql` 다음에 실행
+- 자동결제 예약: 매일 09:05(한국 시간) `pg_cron`이 `charge-subscriptions`를 호출해요.
+  다음 배송일이 된 정기배송을 등록 카드로 결제하고 다음 날짜로 넘겨요. 3번 연속 실패하면 정기배송을 멈춰요.
+- 토스 키는 '대한민국에서 온 요청만' 허용되므로 결제 함수는 서울 리전(`x-region: ap-northeast-2`)으로 호출해요.

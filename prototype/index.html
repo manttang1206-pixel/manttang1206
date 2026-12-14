@@ -604,6 +604,16 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .billdone h1{text-align:center}
 .billdone .sub{margin-top:-8px;line-height:1.7}
 .bd-ic{width:72px;height:72px;border-radius:50%;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;font-size:34px;font-weight:700}
+.altpay{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--sub);font-size:14px;font-weight:600;padding:6px}
+.altpay span{display:flex;gap:4px}
+.ep{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:-.02em}
+.ep.kakao{background:#FEE500;color:#191600}.ep.naver{background:#03C75A;color:#fff}.ep.toss{background:#0064FF;color:#fff}.ep.card{background:var(--raise);color:var(--ink)}
+.ep.big{min-width:52px;height:36px;border-radius:10px;font-size:13px}
+.altlist{display:flex;flex-direction:column;gap:8px}
+.altopt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--raise);border:0;border-radius:16px;padding:14px 16px;color:var(--ink)}
+.altopt:disabled{opacity:.6}
+.altopt b{display:block;font-size:16px}
+.altopt small{display:block;font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -1072,11 +1082,44 @@ function confirmSheet(sq){
     '<div class="ln tot"><span>결제 금액</span><span class="num">'+won(q.pay)+'</span></div></div>'+
     (credBal?'<label class="toggle"><input type="checkbox" id="useCredit"'+(S.useCredit?' checked':'')+'><div class="tx">초대 쿠폰 '+won(credBal)+' 쓰기<span>나눠 쓸 필요 없이 한 번에 모두 쓸 수 있어요</span></div></label>':'')+
     '<div class="cardrow"><div class="chipcard"></div><div class="tx">'+S.card.name+'<span>등록된 카드로 바로 결제</span></div><button id="chg">변경</button></div>'+
-    '<button class="primary" id="pay">'+(sub&&!S.sub?'정기배송 시작 · ':'')+won(q.pay)+' 결제하기</button>');
+    '<button class="primary" id="pay">'+(sub&&!S.sub?'정기배송 시작 · ':'')+won(q.pay)+' 결제하기</button>'+
+    (LIVE()&&!(sub&&!S.sub)?'<button class="altpay" id="altPay">다른 방법으로 결제<span><i class="ep kakao">kakao</i><i class="ep naver">N</i><i class="ep toss">toss</i></span></button>':''));
   $('pay').onclick=LIVE()?payLive:pay; $('chg').onclick=cardSheet;
+  if($('altPay'))$('altPay').onclick=altSheet;
   if($('mOnce')){$('mOnce').onclick=()=>{S.mode='once';confirmSheet()};$('mSub').onclick=()=>{S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();confirmSheet()};}
   if(sub&&!S.sub)bindPlans((q,w)=>{S.qty=q;S.weeks=w;renderBar();confirmSheet()},()=>({q:S.qty,w:S.weeks}));
   if($('useCredit'))$('useCredit').onchange=e=>{S.useCredit=e.target.checked;renderBar();confirmSheet()};
+}
+// 다른 방법으로 결제: 카카오페이·네이버페이·토스페이·카드 직접 입력 (한 번 결제)
+function altSheet(){
+  const opt=[['KAKAOPAY','카카오페이','kakao','카카오톡에서 바로 결제'],['NAVERPAY','네이버페이','naver','네이버 앱이나 비밀번호로 결제'],['TOSSPAY','토스페이','toss','토스 앱에서 바로 결제'],['CARD','카드 직접 입력','card','카드 번호를 이번만 입력해서 결제']];
+  sheet('<h3>다른 방법으로 결제</h3><p class="lead">이번 주문만 이 방법으로 결제해요. 스탬프와 쿠폰은 똑같이 적용돼요</p><div class="altlist">'+
+    opt.map(o=>'<button class="altopt" data-m="'+o[0]+'"><i class="ep big '+o[2]+'">'+(o[2]==='kakao'?'kakao':o[2]==='naver'?'N':o[2]==='toss'?'toss':'CARD')+'</i><span><b>'+o[1]+'</b><small>'+o[3]+'</small></span></button>').join('')+
+    '</div><button class="ghostbtn" id="altBack" style="padding:14px">돌아가기</button>');
+  $('altBack').onclick=()=>confirmSheet();
+  $('sheet').querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{
+    $('sheet').querySelectorAll('[data-m]').forEach(x=>x.disabled=true);b.querySelector('small').textContent='결제창을 여는 중…';
+    const was=member(),before=S.bags,qty=S.qty;
+    try{const d=await MDB.payOther(b.dataset.m,{qty,useCredit:S.useCredit});
+      if(d.done){S.orders.unshift({at:new Date().toISOString(),qty,pay:0,status:'paid'});for(let i=before;i<Math.min(S.bags,GOAL);i++)S.stamped[i]=md(new Date());S.useCredit=false;paidUI(was,before,qty,'')}
+    }catch(e){$('sheet').querySelectorAll('[data-m]').forEach(x=>x.disabled=false);if(!/취소|cancel/i.test(e.message||''))toast(e.message||'결제창을 열지 못했어요');altSheet()}
+  });
+}
+// 토스 결제창에서 돌아왔을 때 (카카오페이·네이버페이 등)
+async function payReturn(){
+  const st=QS.get('pay'), inApp=!!S.owner, oid=QS.get('orderId');
+  history.replaceState(null,'',location.pathname);
+  if(st==='fail'){if(window.MDB&&oid)MDB.abandon(oid);const m=QS.get('message')||'결제가 취소됐어요';
+    if(inApp){show('home');render();if(!/취소/.test(m))toast(m)}else billScreen('!','결제를 마치지 못했어요',m+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');return}
+  if(!window.MDB){inApp?(show('home'),render()):su0();return}
+  const was=member(),before=S.bags;
+  if(inApp){show('home');render();sheet('<h3>결제를 확인하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>')}
+  try{
+    const d=await MDB.confirmPay(QS.get('paymentKey'),oid,QS.get('amount'));
+    if(inApp){const qty=d.order.qty;S.orders.unshift({at:new Date().toISOString(),qty,pay:d.order.amount,status:'paid'});for(let i=before;i<Math.min(S.bags,GOAL);i++)S.stamped[i]=md(new Date());paidUI(was,before,qty,'')}
+    else billScreen('✓','결제가 완료됐어요',won(d.order.amount)+' 결제가 끝났어요. 스탬프 '+d.order.qty+'개가 찍혔어요.<br><b>이 창을 닫고 홈 화면의 맨슐랭 앱으로 돌아가 주세요.</b>',
+      '<button class="primary" onclick="window.close()">이 창 닫기</button><p class="sub" style="text-align:center;margin:0">창이 안 닫히면 위쪽의 <b>완료</b>나 <b>×</b>를 눌러주세요</p>');
+  }catch(e){if(inApp){close();toast(e.message||'결제 승인에 실패했어요')}else billScreen('!','결제를 마치지 못했어요',(e.message||'')+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.')}
 }
 // 진짜 결제: 서버가 계산하고 토스로 결제해요
 async function payLive(){
@@ -1336,7 +1379,7 @@ window.App={get S(){return S},render:()=>{if(S.owner)render()},save,feed};
 $('demoBar').hidden=!DEMO;
 load();
 // 토스에서 돌아왔으면: 결제 연결 모듈(db.js)이 다 불러와진 뒤에 마무리해요
-if(QS.get('billing')){if(S.owner){show('home');render()}else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
-  if(document.readyState==='complete')billingReturn();else window.addEventListener('load',billingReturn)}
+if(QS.get('billing')||QS.get('pay')){const fin=QS.get('pay')?payReturn:billingReturn;if(S.owner){show('home');render()}else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
+  if(document.readyState==='complete')fin();else window.addEventListener('load',fin)}
 else if(S.owner){show('home');render()}else su0();
 </script>

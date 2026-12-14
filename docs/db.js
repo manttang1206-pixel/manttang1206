@@ -207,7 +207,44 @@
     } catch (e) {}
   }
 
-  window.MDB = { push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  // ---------- 다른 방법으로 결제 (토스 결제창) ----------
+  var EASY = { KAKAOPAY: 'KAKAOPAY', NAVERPAY: 'NAVERPAY', TOSSPAY: 'TOSSPAY' };
+  async function payOther(method, opt) {
+    var d = await callFn('checkout', { action: 'create', qty: opt.qty, useCredit: !!opt.useCredit, method: method });
+    if (d.done) { var st0 = S(), c0 = d.customer; if (c0) { st0.bags = c0.stamps; st0.tickets = c0.tickets; st0.credit = c0.credit; st0.freeBags = c0.free_bags; st0.first = c0.first_order_at; } return d; }
+    await loadToss();
+    var base = location.origin + location.pathname;
+    var tp = window.TossPayments(cfg.tossClientKey);
+    var req = {
+      method: 'CARD', amount: { currency: 'KRW', value: d.amount }, orderId: d.orderId, orderName: d.orderName,
+      successUrl: base + '?pay=ok', failUrl: base + '?pay=fail&orderId=' + d.orderId,
+      customerName: d.customerName || undefined, customerEmail: d.customerEmail || undefined,
+      card: EASY[method] ? { flowMode: 'DIRECT', easyPay: EASY[method] } : { flowMode: 'DEFAULT' }
+    };
+    await tp.payment({ customerKey: uid }).requestPayment(req);
+    return { redirected: true };
+  }
+  // 토스에서 돌아온 창(아이폰은 앱 밖 사파리 창일 수 있어요)에서도 되도록 로그인 없이 승인해요
+  async function confirmPay(paymentKey, orderId, amount) {
+    var r = await fetch(cfg.supabaseUrl + '/functions/v1/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'x-region': 'ap-northeast-2' },
+      body: JSON.stringify({ action: 'confirm', paymentKey: paymentKey, orderId: orderId, amount: Number(amount) })
+    });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(d.error || '결제 승인에 실패했어요');
+    var st = S(), c = d.customer;
+    if (st && st.owner && c) { st.bags = c.stamps; st.tickets = c.tickets; st.credit = c.credit; st.freeBags = c.free_bags; st.first = c.first_order_at; window.App.save(); }
+    return d;
+  }
+  function abandon(orderId) {
+    return fetch(cfg.supabaseUrl + '/functions/v1/checkout', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'x-region': 'ap-northeast-2' },
+      body: JSON.stringify({ action: 'abandon', orderId: orderId })
+    }).catch(function () {});
+  }
+
+  window.MDB = { payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); } });

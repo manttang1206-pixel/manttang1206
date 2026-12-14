@@ -145,7 +145,8 @@
   }
   async function callFn(name, body) {
     await ready();
-    var r = await sb.functions.invoke(name, { body: body });
+    // 토스 키는 '대한민국에서 온 요청만' 허용해요 → 결제 서버를 서울에서 실행
+    var r = await sb.functions.invoke(name, { body: body, headers: { 'x-region': 'ap-northeast-2' } });
     if (r.error) {
       var msg = r.error.message;
       try { var j = await r.error.context.json(); msg = j.error || msg; } catch (e) {}

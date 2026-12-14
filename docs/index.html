@@ -287,7 +287,7 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .mi .rt{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .mi .rt b{color:var(--gold)}
 .mi.lock .lb{color:var(--muted)}
-.dr-foot{margin-top:auto;display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.dr-foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px 16px;font-size:12px;color:var(--muted)}
 .dr-foot button{background:none;border:0;color:var(--muted);font-size:12px;padding:0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mi .ic{color:var(--gold)}}
 :root[data-theme="dark"] .mi .ic{color:var(--gold)}
@@ -1243,11 +1243,20 @@ function openMenu(){
     '<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>'+
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
     '<div class="mlist">'+item('help','help','고객센터','')+'</div>'+
-    '<div class="dr-foot"><button id="drPriv">개인정보 처리방침</button><button id="drOut">로그아웃</button></div>';
+    '<div class="dr-foot"><button id="drTerms">이용약관</button><button id="drPriv">개인정보 처리방침</button><button id="drOut">로그아웃</button><button id="drDel">회원 탈퇴</button></div>';
   $('dscrim').hidden=false;
   $('drClose').onclick=closeMenu;
   $('meCard').onclick=()=>{closeMenu();editProfile()};
-  $('drPriv').onclick=()=>{closeMenu();privSheet()};
+  $('drPriv').onclick=()=>{closeMenu();location.href='privacy.html'};
+  $('drTerms').onclick=()=>{closeMenu();location.href='terms.html'};
+  $('drDel').onclick=()=>{closeMenu();sheet('<h3>정말 탈퇴할까요?</h3><p class="lead">탈퇴하면 아래 정보가 지워지고 되돌릴 수 없어요.</p>'+
+    '<ul class="rules"><li>보호자 정보와 우리 아이 정보, 사진</li><li>스탬프, 남은 쿠폰, 초대 쿠폰</li><li>등록한 카드와 정기배송</li></ul>'+
+    '<p class="lead" style="margin:0">주문·결제 기록은 전자상거래법에 따라 5년 동안 보관한 뒤 지워요.</p>'+
+    '<button class="primary" id="delNo">계속 이용할게요</button><button class="danger" id="delYes">탈퇴하기</button>');
+    $('delNo').onclick=close;
+    $('delYes').onclick=async()=>{const b=$('delYes');b.disabled=true;b.textContent='탈퇴하고 있어요…';
+      try{if(window.MDB)await MDB.deleteAccount();try{localStorage.removeItem(STORE)}catch(e){};location.href=location.pathname}
+      catch(e){b.disabled=false;b.textContent='탈퇴하기';toast('탈퇴하지 못했어요. 고객센터로 문의해 주세요')}}};
   $('drOut').onclick=()=>{closeMenu();sheet('<h3>로그아웃할까요?</h3><p class="lead">이 폰에 저장된 정보가 지워지고 처음 화면으로 돌아가요.</p><button class="primary" id="outNo">취소</button><button class="danger" id="outYes">로그아웃</button>');$('outNo').onclick=close;$('outYes').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){};location.href=location.pathname}};
   $('drawer').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>menuGo(b.dataset.m));
 }

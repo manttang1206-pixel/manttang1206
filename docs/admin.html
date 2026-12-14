@@ -253,7 +253,7 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginErr').textContent='
 let lastPaid=null, timer=null;
 function watch(){if(MOCK||timer)return;timer=setInterval(()=>{if(document.visibilityState==='visible')load(true)},30000)}
 async function load(quiet){
-  const [c,o]=await Promise.all([sb.from('admin_customer_list').select('*').order('created_at',{ascending:false}),
+  const [c,o]=await Promise.all([sb.from('admin_customer_list_active').select('*').order('created_at',{ascending:false}),
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000)]);
   if(c.error||o.error){toast('불러오지 못했어요: '+((c.error||o.error).message));return}
   C=c.data;O=o.data;

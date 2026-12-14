@@ -244,7 +244,20 @@
     }).catch(function () {});
   }
 
-  window.MDB = { payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  // ---------- 회원 탈퇴 ----------
+  async function deleteAccount() {
+    await ready();
+    try {
+      var ls = await sb.storage.from('pet-photos').list(uid);
+      if (ls.data && ls.data.length) await sb.storage.from('pet-photos').remove(ls.data.map(function (f) { return uid + '/' + f.name; }));
+    } catch (e) {}
+    var r = await sb.rpc('delete_my_account');
+    if (r.error) throw r.error;
+    await sb.auth.signOut();
+    try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
+  }
+
+  window.MDB = { deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); } });

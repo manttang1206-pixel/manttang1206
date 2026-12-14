@@ -177,11 +177,20 @@
       customerName: st.owner && st.owner.name, customerEmail: st.owner && st.owner.email || undefined
     });
   }
+  // 토스에서 돌아온 창(아이폰은 앱 밖 사파리 창일 수 있어요)에서도 되도록 로그인 없이 호출해요
   async function finishCard(authKey, customerKey) {
-    var d = await callFn('billing-issue', { authKey: authKey, customerKey: customerKey });
-    var st = S(); st.card = { name: cardName(d) }; window.App.save();
-    return st.card;
+    var r = await fetch(cfg.supabaseUrl + '/functions/v1/billing-issue', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey, 'x-region': 'ap-northeast-2' },
+      body: JSON.stringify({ authKey: authKey, customerKey: customerKey })
+    });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(d.error || '카드 등록에 실패했어요');
+    var st = S(), card = { name: cardName(d) };
+    if (st && st.owner) { st.card = card; window.App.save(); }
+    return card;
   }
+
 
   async function reason(r) {
     try { await ready(); await sb.from('dormant_reasons').insert({ customer_id: uid, reason: r }); } catch (e) {}

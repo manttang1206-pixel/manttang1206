@@ -19,12 +19,17 @@ Deno.serve(async (req) => {
     const secret = Deno.env.get("TOSS_SECRET_KEY");
     if (!secret) return json({ error: "결제 설정이 아직 안 됐어요 (TOSS_SECRET_KEY)" }, 500);
 
+    const db = createClient(url, service);
+    const { authKey, customerKey } = await req.json();
+    if (!authKey || !customerKey) return json({ error: "잘못된 요청이에요" }, 400);
+    // 아이폰 홈 화면 앱은 토스에서 돌아올 때 앱 밖(사파리 창)으로 와서 로그인 정보가 없어요.
+    // customerKey(=고객 id)로 회원을 찾고, 토스가 그 고객용으로 발급한 authKey로 확인해요.
     const userClient = createClient(url, anon, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
     const { data: { user } } = await userClient.auth.getUser();
-    if (!user) return json({ error: "로그인이 필요해요" }, 401);
-
-    const { authKey, customerKey } = await req.json();
-    if (!authKey || customerKey !== user.id) return json({ error: "잘못된 요청이에요" }, 400);
+    if (!(user && user.id === customerKey)) {
+      const { data: c } = await db.from("customers").select("id").eq("id", customerKey).maybeSingle();
+      if (!c) return json({ error: "회원 정보를 찾을 수 없어요" }, 400);
+    }
 
     const r = await fetch("https://api.tosspayments.com/v1/billing/authorizations/issue", {
       method: "POST",
@@ -34,10 +39,9 @@ Deno.serve(async (req) => {
     const t = await r.json();
     if (!r.ok) return json({ error: t.message || "카드 등록에 실패했어요", code: t.code }, 400);
 
-    const db = createClient(url, service);
     const card = { company: t.cardCompany ?? t.card?.issuerCode ?? null, number: t.cardNumber ?? t.card?.number ?? null };
     const up = await db.from("billing").upsert({
-      customer_id: user.id, customer_key: customerKey, billing_key: t.billingKey,
+      customer_id: customerKey, customer_key: customerKey, billing_key: t.billingKey,
       card_company: card.company, card_number: card.number, updated_at: new Date().toISOString(),
     });
     if (up.error) return json({ error: up.error.message }, 500);

@@ -616,6 +616,10 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .spin{border-color:rgba(255,255,255,.3);border-top-color:currentColor;vertical-align:-3px;margin-right:8px}
 @keyframes rot{to{transform:rotate(360deg)}}
 .primary:disabled{opacity:.75}
+.billdone{min-height:80vh;justify-content:center;text-align:center;align-items:center}
+.billdone h1{text-align:center}
+.billdone .sub{margin-top:-8px;line-height:1.7}
+.bd-ic{width:72px;height:72px;border-radius:50%;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;font-size:34px;font-weight:700}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -902,7 +906,7 @@ function renderSub(){
   el.hidden=!S.sub; $('subPromoSec').hidden=!!S.sub;
   if(!S.sub){
     $('subPromoSec').innerHTML='<button class="subpromo" id="subPromo">'+repeatIco+'<div class="tx">정기배송으로 사료 걱정 끝<span>정해진 날 자동으로 결제되고 배송돼요</span></div><span class="go">알아보기</span></button>';
-    $('subPromo').onclick=()=>{S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();S.card?confirmSheet():cardSheet()};
+    $('subPromo').onclick=()=>{S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();needCard(confirmSheet)};
   }
 }
 function subSheet(){
@@ -950,8 +954,8 @@ function renderRunout(){
   el.innerHTML='<div class="ro-h">'+(r.left>0?names+' 사료가 <b>'+r.left+'일 뒤</b> 떨어져요':names+' 사료가 <b>떨어졌을 시기</b>예요')+'</div>'+
     '<p>'+md(r.end)+'('+dow(r.end)+')쯤 · 오늘 주문하면 내일 도착해요</p>'+
     '<div class="ro-a"><button class="primary" id="roBuy">'+q+'봉 바로 주문하기</button><button class="ghostbtn" id="roSub">정기배송으로 받기</button></div>';
-  $('roBuy').onclick=()=>{S.mode='once';S.qty=q;renderBar();S.card?confirmSheet():cardSheet()};
-  $('roSub').onclick=()=>{S.mode='sub';S.qty=q;S.weeks=recWeeks(q);renderBar();S.card?confirmSheet():cardSheet()};
+  $('roBuy').onclick=()=>{S.mode='once';S.qty=q;renderBar();needCard(confirmSheet)};
+  $('roSub').onclick=()=>{S.mode='sub';S.qty=q;S.weeks=recWeeks(q);renderBar();needCard(confirmSheet)};
 }
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render(){
@@ -1129,14 +1133,31 @@ function paidUI(was,before,qty,subMsg){
     if(!became){const idx=member()?((S.bags%BAGS)||BAGS)-1:S.bags-1;const el=$('slots').querySelectorAll('.slot')[idx];if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),600)}}};
 }
 // 토스 카드 등록 화면에서 돌아왔을 때
+// 아이폰 홈 화면 앱은 앱 밖(사파리 창)으로 돌아올 수 있어서, 그때는 안내 화면을 보여줘요
+function billScreen(icon,title,body,btn){
+  ['su0','su1','su2','su3','home'].forEach(x=>$(x).hidden=true);$('bar').hidden=true;
+  let el=$('billDone');if(!el){document.body.insertAdjacentHTML('beforeend','<div class="wrap onb billdone" id="billDone"></div>');el=$('billDone')}
+  el.hidden=false;el.innerHTML='<div class="bd-ic">'+icon+'</div><h1>'+title+'</h1><p class="sub">'+body+'</p>'+(btn||'');
+}
 async function billingReturn(){
-  const st=QS.get('billing'); if(!st)return;
+  const st=QS.get('billing'), inApp=!!S.owner;
   history.replaceState(null,'',location.pathname);
-  if(st==='fail'){const m=QS.get('message');if(!/취소/.test(m||''))toast(m||'카드 등록이 취소됐어요');return}
-  if(!window.MDB)return;
-  sheet('<h3>카드를 등록하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>');
-  try{const c=await MDB.finishCard(QS.get('authKey'),QS.get('customerKey'));toast(c.name+' 등록 완료! 이제 버튼 한 번이면 결제돼요');confirmSheet()}
-  catch(e){close();toast(e.message||'카드 등록에 실패했어요')}
+  if(st==='fail'){const m=QS.get('message')||'카드 등록이 취소됐어요';
+    if(inApp){show('home');render();if(!/취소/.test(m))toast(m)}
+    else billScreen('!','카드 등록을 마치지 못했어요',m+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');
+    return}
+  if(!window.MDB){if(inApp){show('home');render()}else su0();return}
+  if(inApp){show('home');render();sheet('<h3>카드를 등록하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>')}
+  else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
+  try{
+    const c=await MDB.finishCard(QS.get('authKey'),QS.get('customerKey'));
+    if(inApp){toast(c.name+' 등록 완료! 이제 버튼 한 번이면 결제돼요');confirmSheet()}
+    else billScreen('✓','카드 등록이 끝났어요',c.name+'이(가) 등록됐어요.<br><b>이 창을 닫고 홈 화면의 맨슐랭 앱으로 돌아가 주세요.</b><br>앱에서 [주문하기]를 누르면 바로 결제돼요.',
+      '<button class="primary" onclick="window.close()">이 창 닫기</button><p class="sub" style="text-align:center;margin:0">창이 안 닫히면 위쪽의 <b>완료</b>나 <b>×</b>를 눌러주세요</p>');
+  }catch(e){
+    if(inApp){close();toast(e.message||'카드 등록에 실패했어요')}
+    else billScreen('!','카드 등록을 마치지 못했어요',(e.message||'')+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');
+  }
 }
 function inviteSheet(){
   sheet('<h3>친구 1명을 초대할 때마다<br><span class="gold">30,000원</span>을 드려요</h3>'+
@@ -1192,7 +1213,7 @@ function menuGo(m){
   if(m==='room'&&!member()){toast((GOAL-S.bags)+'봉만 더 주문하면 단톡방이 열려요');return}
   closeMenu();
   if(m==='invite')return inviteSheet();
-  if(m==='sub'){if(S.sub)return subSheet();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();return S.card?confirmSheet():cardSheet();}
+  if(m==='sub'){if(S.sub)return subSheet();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();return needCard(confirmSheet);}
   if(m==='room')return toast('실제 앱에서는 회원 전용 카카오톡 단톡방으로 연결돼요');
   if(m==='orders')return sheet('<h3>주문 · 배송 조회</h3><div class="olist">'+(S.orders.length?S.orders.map(o=>{const d=new Date(o.at);return '<div class="oi"><div>'+PRODUCT+' × '+o.qty+'<span>'+md(d)+' 주문 · '+won(o.pay)+(o.sub?' · 정기배송':'')+'</span></div><span class="st go">배송 준비</span></div>'}).join(''):'<div class="empty">아직 주문이 없어요</div>')+'</div>');
   if(m==='coupons'){const r=[];
@@ -1315,7 +1336,8 @@ function editProfile(){
 }
 $('minus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();if(S.qty===FREE_SHIP-1)toast('3봉 미만은 배송비 3,500원이 붙어요')}};
 $('plus').onclick=()=>{if(S.qty<10){S.qty++;renderBar()}};
-$('orderBtn').onclick=()=>{S.mode='once';S.card?confirmSheet():cardSheet()};
+async function needCard(next){if(S.card)return next();if(LIVE()){sheet('<div class="loading"><span></span>등록된 카드를 확인하고 있어요</div>');await MDB.refresh();if(S.card)return next()}cardSheet()}
+$('orderBtn').onclick=()=>{S.mode='once';needCard(confirmSheet)};
 $('inviteBtn').onclick=inviteSheet;
 $('menuBtn').onclick=openMenu;
 $('dscrim').onclick=e=>{if(e.target===$('dscrim'))closeMenu()};
@@ -1329,7 +1351,10 @@ $('toSub').onclick=()=>{if(!S.card)S.card={name:'현대카드 ••12'};S.sub={
 window.App={get S(){return S},render:()=>{if(S.owner)render()},save,feed};
 $('demoBar').hidden=!DEMO;
 load();
-if(S.owner){show('home');render();billingReturn()}else su0();
+// 토스에서 돌아왔으면: 결제 연결 모듈(db.js)이 다 불러와진 뒤에 마무리해요
+if(QS.get('billing')){if(S.owner){show('home');render()}else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
+  if(document.readyState==='complete')billingReturn();else window.addEventListener('load',billingReturn)}
+else if(S.owner){show('home');render()}else su0();
 </script>
 
 <script src="config.js"></script>

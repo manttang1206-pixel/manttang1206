@@ -208,6 +208,7 @@ const ymd=d=>d?(d=new Date(d),d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MOCK=/[?&]mock/.test(location.search);
 const cfg=window.MANCHELIN_CONFIG||{};
+const SHIPPABLE=['paid','preparing','shipped','delivered'];
 const STATUS={pending:'결제 대기',paid:'결제 완료',preparing:'배송 준비',shipped:'배송 중',delivered:'배송 완료',canceled:'취소',refunded:'환불'};
 const COURIERS=['CJ대한통운','우체국택배','롯데택배','한진택배','로젠택배'];
 const WORRY=['눈물 자국','피부 · 가려움','알레르기','소화 · 변 상태','입이 짧아요','체중 관리','털 빠짐'];
@@ -249,12 +250,18 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginErr').textContent='
   if(r.error)return $('loginErr').textContent='이메일이나 비밀번호를 확인해 주세요';
   if(!await isAdmin()){await sb.auth.signOut();return $('loginErr').textContent='관리자로 등록된 계정이 아니에요'}
   $('login').hidden=true;load()};
-async function load(){
+let lastPaid=null, timer=null;
+function watch(){if(MOCK||timer)return;timer=setInterval(()=>{if(document.visibilityState==='visible')load(true)},30000)}
+async function load(quiet){
   const [c,o]=await Promise.all([sb.from('admin_customer_list').select('*').order('created_at',{ascending:false}),
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000)]);
   if(c.error||o.error){toast('불러오지 못했어요: '+((c.error||o.error).message));return}
-  C=c.data;O=o.data;show();
+  C=c.data;O=o.data;
+  const paid=O.filter(x=>SHIPPABLE.includes(x.status)).length;
+  if(quiet&&lastPaid!==null&&paid>lastPaid){toast('🔔 새 주문 '+(paid-lastPaid)+'건이 들어왔어요');document.title='(새 주문) 맨슐랭 관리자'}
+  lastPaid=paid;show();watch();
 }
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')document.title='맨슐랭 관리자'});
 $('refresh').onclick=()=>MOCK?(mockData(),show(),toast('새로고침했어요')):load().then(()=>toast('새로고침했어요'));
 $('logout').onclick=async()=>{if(sb)await sb.auth.signOut();location.href=location.pathname};
 
@@ -322,15 +329,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dscrim').hidden=t
 
 function renderOrders(){
   const byId=Object.fromEntries(C.map(c=>[c.id,c]));
-  const L=O.filter(o=>!F.ostatus||o.status===F.ostatus);
+  // 결제 실패·처리 중인 시도는 기본으로 숨겨요 (상태 필터로 골라 볼 수 있어요)
+  const L=O.filter(o=>F.ostatus?o.status===F.ostatus:!['pending','canceled'].includes(o.status));
   $('oCnt').textContent=O.filter(o=>['paid','preparing'].includes(o.status)).length||'';
   $('oBody').innerHTML=L.length?L.map(o=>{const c=byId[o.customer_id]||{},a=o.addr_snapshot||c;return '<tr class="ordrow" data-id="'+o.id+'"><td class="num">'+ymd(o.created_at)+'</td><td><b>'+esc(a.name||c.name||'-')+'</b><br><span class="num" style="color:var(--muted);font-size:12px">'+esc(a.phone||'')+'</span></td><td class="num">'+o.qty+'봉</td><td class="num">'+won(o.amount)+'</td><td class="wrap2">'+esc((a.addr||'')+' '+(a.addr2||''))+'</td><td>'+(o.is_subscription?'<span class="pill ok">정기</span>':'일반')+'</td>'+
-    '<td><select data-k="status">'+Object.entries(STATUS).map(([k,v])=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+v+'</option>').join('')+'</select></td>'+
+    (SHIPPABLE.includes(o.status)?'<td><select data-k="status">'+SHIPPABLE.map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STATUS[k]+'</option>').join('')+'</select></td>'
+      :'<td><span class="pill '+(o.status==='refunded'?'warn':'')+'">'+STATUS[o.status]+'</span>'+(o.refund_reason?'<br><span style="font-size:12px;color:var(--muted)">'+esc(o.refund_reason)+'</span>':'')+'</td>')+
     '<td><select data-k="courier"><option value="">택배사</option>'+COURIERS.map(x=>'<option'+(o.courier===x?' selected':'')+'>'+x+'</option>').join('')+'</select> <input data-k="tracking_no" placeholder="송장번호" value="'+esc(o.tracking_no||'')+'" inputmode="numeric"></td>'+
-    '<td><button class="btn sm" data-save>저장</button></td></tr>'}).join(''):'<tr><td colspan="9" class="empty">주문이 없어요</td></tr>';
+    '<td style="white-space:nowrap">'+(SHIPPABLE.includes(o.status)?'<button class="btn sm" data-save>저장</button> <button class="btn ghost sm" data-refund style="color:var(--warn)">환불</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="9" class="empty">주문이 없어요</td></tr>';
   $('oBody').querySelectorAll('tr[data-id]').forEach(r=>{
     r.onclick=e=>{if(e.target.closest('select,input,button'))return;detail((O.find(o=>o.id===r.dataset.id)||{}).customer_id)};
-    r.querySelector('[data-save]').onclick=async()=>{const o=O.find(x=>x.id===r.dataset.id);const v={};r.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=el.value||null);
+    const rb=r.querySelector('[data-refund]');
+    if(rb)rb.onclick=async()=>{const o=O.find(x=>x.id===r.dataset.id);
+      const why=prompt(won(o.amount)+' 결제를 환불할까요?\n고객 카드로 돈이 돌아가고, 이 주문으로 받은 스탬프·쿠폰이 되돌려져요.\n\n환불 사유를 적어주세요','고객 요청');
+      if(why===null)return;rb.disabled=true;rb.textContent='환불 중…';
+      if(!MOCK){try{const s=(await sb.auth.getSession()).data.session;
+          const res=await fetch(cfg.supabaseUrl+'/functions/v1/admin-refund',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+s.access_token,'x-region':'ap-northeast-2'},body:JSON.stringify({orderId:o.id,reason:why})});
+          const d=await res.json();if(!res.ok)throw new Error(d.error||'환불하지 못했어요');await load();toast('환불했어요')}
+        catch(e){rb.disabled=false;rb.textContent='환불';toast(e.message)}}
+      else{o.status='refunded';o.refund_reason=why;renderOrders();toast('환불했어요 (미리보기)')}};
+    const sv=r.querySelector('[data-save]');
+    if(sv)sv.onclick=async()=>{const o=O.find(x=>x.id===r.dataset.id);const v={};r.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=el.value||null);
       if(v.tracking_no&&v.status!=='delivered')v.status='shipped';
       if(!MOCK){const res=await sb.from('orders').update(v).eq('id',o.id);if(res.error)return toast('저장하지 못했어요: '+res.error.message)}
       Object.assign(o,v);renderOrders();renderKpis();toast('저장했어요'+(v.tracking_no?' · 배송 중으로 바뀌었어요':''))}});

@@ -20,6 +20,12 @@
       "postcode.map.daum.net"
     ]
   },
-  "android": { "allowMixedContent": false },
-  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "appendUserAgent": "ManchelinApp"
 }

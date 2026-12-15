@@ -1,12 +1,14 @@
 /* 맨슐랭 설치 도우미
-   - 이미 홈 화면 앱으로 열렸으면 아무것도 안 띄움
+   - 이미 홈 화면 앱이나 스토어 앱(맨슐랭 앱) 안에서 열렸으면 아무것도 안 띄움
    - 안드로이드 크롬: "앱 설치하기" 버튼 → 시스템 설치 창
    - 아이폰 사파리: 공유 버튼 위치를 가리키는 화살표 + 3단계 그림 안내
    - 카카오톡·네이버·인스타 등 앱 안 브라우저: 사파리/크롬으로 열기 버튼 */
 (function () {
   var ua = navigator.userAgent || '';
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (standalone) return;
+  // 스토어 앱(맨슐랭 앱) 안에서 열렸으면 설치 안내를 띄우지 않아요
+  var nativeApp = /ManchelinApp/.test(ua) || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (standalone || nativeApp) return;
 
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/.test(ua);

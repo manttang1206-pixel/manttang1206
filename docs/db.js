@@ -112,7 +112,8 @@
         sb.from('customers').select('stamps,tickets,credit,free_bags,first_order_at,last_order_at,coupon_expires_at').eq('id', uid).maybeSingle(),
         sb.rpc('my_card'),
         sb.from('subscriptions').select('weeks,qty,next_at,active').eq('customer_id', uid).maybeSingle(),
-        sb.from('orders').select('created_at,qty,amount,is_subscription,status,courier,tracking_no').eq('customer_id', uid).neq('status', 'pending').order('created_at', { ascending: false }).limit(30)
+        sb.from('orders').select('id,created_at,updated_at,qty,unit_price,shipping,discounts,amount,is_subscription,status,courier,tracking_no,addr_snapshot,refund_reason,refunded_at').eq('customer_id', uid).neq('status', 'pending').order('created_at', { ascending: false }).limit(50),
+        sb.from('inquiries').select('id,category,order_id,body,answer,answered_at,created_at').eq('customer_id', uid).order('created_at', { ascending: false }).limit(30)
       ]);
       var c = r[0].data;
       if (c) {
@@ -125,7 +126,9 @@
       var s = r[2].data;
       st.sub = s && s.active ? { weeks: s.weeks, qty: s.qty, next: new Date(s.next_at) } : null;
       if (r[3].data) st.orders = r[3].data.filter(function (o) { return o.status !== 'canceled'; })
-        .map(function (o) { return { at: o.created_at, qty: o.qty, pay: o.amount, sub: o.is_subscription, status: o.status, tracking: o.tracking_no, courier: o.courier }; });
+        .map(function (o) { return { id: o.id, at: o.created_at, upd: o.updated_at, qty: o.qty, unit: o.unit_price, ship: o.shipping, disc: o.discounts || {}, pay: o.amount, sub: o.is_subscription,
+          status: o.status, tracking: o.tracking_no, courier: o.courier, addr: o.addr_snapshot, refund: o.refund_reason, refundedAt: o.refunded_at }; });
+      if (r[4].data) st.inquiries = r[4].data;
       window.App.save(); window.App.render();
     } catch (e) { console.warn('[맨슐랭] 불러오기 실패', e); }
   }
@@ -244,6 +247,42 @@
     }).catch(function () {});
   }
 
+  // ---------- 주문 셀프서비스 ----------
+  async function cancelOrder(id) {
+    var d = await callFn('my-order', { action: 'cancel', orderId: id });
+    var st = S(), c = d.customer;
+    if (c) { st.bags = c.stamps; st.tickets = c.tickets; st.credit = c.credit; st.freeBags = c.free_bags; st.first = c.first_order_at; }
+    await refresh();
+    return d;
+  }
+  async function receipt(id) { var d = await callFn('my-order', { action: 'receipt', orderId: id }); return d.url; }
+  async function changeAddr(id, a) {
+    await ready();
+    var r = await sb.rpc('change_order_addr', { oid: id, a: a });
+    if (r.error) throw new Error(r.error.message);
+    return r.data;
+  }
+  // ---------- 1:1 문의 ----------
+  async function ask(category, body, orderId) {
+    await ready();
+    var r = await sb.from('inquiries').insert({ customer_id: uid, category: category, body: body, order_id: orderId || null });
+    if (r.error) throw new Error(r.error.message);
+    await refresh();
+  }
+  // ---------- 체중 기록 ----------
+  async function weigh(pet, kg, day) {
+    await ready();
+    if (!pet.dbId) { push(); return; }
+    var r = await sb.from('pet_weights').upsert({ pet_id: pet.dbId, customer_id: uid, kg: kg, measured_on: day }, { onConflict: 'pet_id,measured_on' });
+    if (r.error) console.warn('[맨슐랭] 체중 저장 실패', r.error);
+  }
+  async function weights(pet) {
+    await ready();
+    if (!pet.dbId) return null;
+    var r = await sb.from('pet_weights').select('kg,measured_on').eq('pet_id', pet.dbId).order('measured_on', { ascending: true }).limit(60);
+    return r.error ? null : r.data.map(function (w) { return { d: w.measured_on, kg: +w.kg }; });
+  }
+
   // ---------- 회원 탈퇴 ----------
   async function deleteAccount() {
     await ready();
@@ -257,7 +296,7 @@
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); } });

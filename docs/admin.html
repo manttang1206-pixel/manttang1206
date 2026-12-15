@@ -108,6 +108,18 @@ td.wrap2{white-space:normal;min-width:160px}
 .bigpet b{font-size:18px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;z-index:30}
 .banner{background:#FFF4D6;color:#5A4410;border:1px solid #E9D28F;border-radius:12px;padding:10px 14px;font-size:13px}
+.qlist{display:flex;flex-direction:column;gap:10px}
+.qi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.qi .h{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.qi textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
+.qi .ans{background:var(--raise);border-radius:10px;padding:10px;font-size:14px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media (max-width:700px){.mgrid{grid-template-columns:repeat(2,1fr)}}
+.mh{font-size:14px;font-weight:700;margin:18px 0 8px}
+.mt{width:100%;border-collapse:collapse;min-width:0}
+.mt td,.mt th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}
+.mt td:first-child,.mt th:first-child{text-align:left}
+.mbar{display:inline-block;height:8px;border-radius:4px;background:var(--green);vertical-align:middle;margin-right:6px}
 </style>
 </head>
 <body>
@@ -153,6 +165,8 @@ td.wrap2{white-space:normal;min-width:160px}
       <button role="tab" data-tab="customers" aria-selected="true">고객<span class="cnt" id="cCnt"></span></button>
       <button role="tab" data-tab="orders" aria-selected="false">주문<span class="cnt" id="oCnt"></span></button>
       <button role="tab" data-tab="dormant" aria-selected="false">다시 불러올 고객<span class="cnt" id="dCnt"></span></button>
+      <button role="tab" data-tab="inq" aria-selected="false">1:1 문의<span class="cnt" id="qCnt"></span></button>
+      <button role="tab" data-tab="metrics" aria-selected="false">성장 지표</button>
     </nav>
 
     <section id="tab-customers" class="col">
@@ -193,6 +207,8 @@ td.wrap2{white-space:normal;min-width:160px}
         <thead><tr><th>보호자</th><th>휴대폰</th><th>아이</th><th>마지막 주문</th><th>지난 날</th><th>주문을 쉬는 이유</th><th>알림</th></tr></thead>
         <tbody id="dBody"></tbody></table></div>
     </section>
+    <section id="tab-inq" hidden><div id="qList" class="qlist"></div></section>
+    <section id="tab-metrics" hidden><div id="mBox"></div></section>
   </main>
 </div>
 
@@ -214,7 +230,7 @@ const SHIPPABLE=['paid','preparing','shipped','delivered'];
 const STATUS={pending:'결제 대기',paid:'결제 완료',preparing:'배송 준비',shipped:'배송 중',delivered:'배송 완료',canceled:'취소',refunded:'환불'};
 const COURIERS=['CJ대한통운','우체국택배','롯데택배','한진택배','로젠택배'];
 const WORRY=['눈물 자국','피부 · 가려움','알레르기','소화 · 변 상태','입이 짧아요','체중 관리','털 빠짐'];
-let sb=null, C=[], O=[], F={channel:'',stage:'',mkt:'',worry:'',ostatus:''}, photoCache={};
+let sb=null, Q=[], C=[], O=[], F={channel:'',stage:'',mkt:'',worry:'',ostatus:''}, photoCache={};
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
 
 // ---------- 예시 데이터 ----------
@@ -236,9 +252,10 @@ function mockData(){
     status:k?'delivered':['paid','preparing','shipped'][i%3],courier:k||i%3===2?'CJ대한통운':null,tracking_no:k||i%3===2?'6842'+(110000+i*7+k):null,addr_snapshot:{name:c.name,phone:c.phone,zip:c.zip,addr:c.addr,addr2:c.addr2}})));
 }
 
+function mockInq(){Q=[{id:'q1',customer_id:'c1',category:'delivery',body:'언제 도착하나요?',answer:null,created_at:new Date(Date.now()-3600e3)},{id:'q2',customer_id:'c3',category:'product',body:'7살인데 먹여도 되나요?',answer:'네! 전연령 사료라 괜찮아요.',answered_at:new Date(),created_at:new Date(Date.now()-86400e3)}]}
 // ---------- 서버 ----------
 async function boot(){
-  if(MOCK){$('mockBanner').hidden=false;$('who').textContent='미리보기';mockData();return show()}
+  if(MOCK){$('mockBanner').hidden=false;$('who').textContent='미리보기';mockData();mockInq();return show()}
   if(!cfg.supabaseUrl||!cfg.supabaseAnonKey){$('setup').hidden=false;return}
   await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   sb=supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,storageKey:'manchelin.admin'}});
@@ -259,6 +276,7 @@ async function load(quiet){
     sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000)]);
   if(c.error||o.error){toast('불러오지 못했어요: '+((c.error||o.error).message));return}
   C=c.data;O=o.data;
+  const q=await sb.from('inquiries').select('*').order('created_at',{ascending:false}).limit(300);Q=q.error?[]:q.data;
   const paid=O.filter(x=>SHIPPABLE.includes(x.status)).length;
   if(quiet&&lastPaid!==null&&paid>lastPaid){toast('🔔 새 주문 '+(paid-lastPaid)+'건이 들어왔어요');document.title='(새 주문) 맨슐랭 관리자'}
   lastPaid=paid;show();watch();
@@ -268,7 +286,7 @@ $('refresh').onclick=()=>MOCK?(mockData(),show(),toast('새로고침했어요'))
 $('logout').onclick=async()=>{if(sb)await sb.auth.signOut();location.href=location.pathname};
 
 // ---------- 화면 ----------
-function show(){$('app').hidden=false;$('login').hidden=true;renderKpis();renderChips();renderCustomers();renderOrders();renderDormant()}
+function show(){$('app').hidden=false;$('login').hidden=true;renderKpis();renderChips();renderCustomers();renderOrders();renderDormant();renderInq();renderMetrics()}
 function renderKpis(){
   const week=Date.now()-7*DAY, mem=C.filter(c=>c.stamps>=3).length, paid=O.filter(o=>!['canceled','refunded','pending'].includes(o.status));
   const k=[['전체 가입',C.length+'명','이번 주 +'+C.filter(c=>new Date(c.created_at)>week).length],
@@ -366,8 +384,49 @@ function renderDormant(){
   $('dBody').querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>detail(r.dataset.id));
   window._dormant=L;
 }
+// ---------- 1:1 문의 ----------
+const QCAT={order:'주문',delivery:'배송',return:'교환·반품',product:'상품·급여',pay:'결제·쿠폰',etc:'기타'};
+function renderInq(){
+  const open=Q.filter(q=>!q.answer).length;$('qCnt').textContent=open||'';
+  const cn=id=>{const c=C.find(x=>x.id===id);return c?esc(c.name)+' · '+esc(c.phone):'탈퇴 고객'};
+  const sorted=[...Q].sort((a,b)=>(!!a.answer-!!b.answer)||new Date(b.created_at)-new Date(a.created_at));
+  $('qList').innerHTML=sorted.length?sorted.map(q=>'<div class="qi"><div class="h"><span>'+(QCAT[q.category]||'기타')+' · '+cn(q.customer_id)+' · '+ymd(q.created_at)+'</span><span class="pill '+(q.answer?'ok':'warn')+'">'+(q.answer?'답변 완료':'답변 대기')+'</span></div><div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
+    (q.answer?'<div class="ans"><b>답변</b> '+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'<textarea data-q="'+q.id+'" placeholder="답변을 적어 주세요. 고객 앱의 [내 문의 내역]에 보여요"></textarea><div><button class="btn sm" data-qs="'+q.id+'">답변 보내기</button></div>')+'</div>').join('')
+    :'<p class="empty">아직 문의가 없어요</p>';
+  $('qList').querySelectorAll('[data-qs]').forEach(b=>b.onclick=async()=>{const id=b.dataset.qs,t=document.querySelector('textarea[data-q="'+id+'"]').value.trim();if(!t)return toast('답변을 적어 주세요');
+    const v={answer:t,answered_at:new Date().toISOString()};
+    if(!MOCK){const r=await sb.from('inquiries').update(v).eq('id',id);if(r.error)return toast('저장하지 못했어요: '+r.error.message)}
+    Object.assign(Q.find(x=>x.id===id),v);renderInq();toast('답변을 보냈어요')});
+}
+// ---------- 성장 지표 (매각·투자 때 보는 숫자) ----------
+function renderMetrics(){
+  const P=O.filter(o=>SHIPPABLE.includes(o.status)), by={};
+  P.forEach(o=>{const b=by[o.customer_id]||(by[o.customer_id]={n:0,rev:0,first:o.created_at,dates:[]});b.n++;b.rev+=o.amount;b.dates.push(new Date(o.created_at));if(new Date(o.created_at)<new Date(b.first))b.first=o.created_at});
+  const buyers=Object.keys(by), rep=buyers.filter(k=>by[k].n>=2).length, rev=P.reduce((a,o)=>a+o.amount,0);
+  const subs=C.filter(c=>c.subscription), subOn=subs.filter(c=>c.subscription.active).length;
+  const refC=C.filter(c=>c.source_ref), refB=refC.filter(c=>by[c.id]), refRev=refC.reduce((a,c)=>a+(by[c.id]?by[c.id].rev:0),0);
+  const pct=(a,b)=>b?Math.round(a*100/b)+'%':'-';
+  const tile=(k,v,sub)=>'<div class="kpi"><span>'+k+'</span><b class="num">'+v+'</b><small>'+sub+'</small></div>';
+  const mon={};P.forEach(o=>{const d=new Date(o.created_at),k=d.getFullYear()+'.'+pad(d.getMonth()+1);const m=mon[k]||(mon[k]={o:0,r:0,b:0,cs:new Set()});m.o++;m.r+=o.amount;m.b+=o.qty;m.cs.add(o.customer_id)});
+  const mk=Object.keys(mon).sort().slice(-12), mx=Math.max(1,...mk.map(k=>mon[k].r));
+  const coh={};buyers.forEach(k=>{const b=by[k],f=new Date(b.first),key=f.getFullYear()+'.'+pad(f.getMonth()+1);const c=coh[key]||(coh[key]={n:0,r60:0,r:0});c.n++;if(b.n>=2)c.r++;if(b.dates.some(d=>d-f>DAY&&d-f<=60*DAY))c.r60++});
+  $('mBox').innerHTML='<div class="mgrid">'+
+    tile('재구매율',pct(rep,buyers.length),'2번 이상 산 고객 '+rep+' / '+buyers.length+'명')+
+    tile('고객 1명당 누적 매출',buyers.length?won(Math.round(rev/buyers.length)):'-','구매 고객 기준 (LTV)')+
+    tile('평균 주문 금액',P.length?won(Math.round(rev/P.length)):'-','주문 '+P.length+'건')+
+    tile('정기배송 유지율',pct(subOn,subs.length),'유지 '+subOn+' / 시작 '+subs.length+'명')+
+    tile('구매 전환율',pct(buyers.length,C.length),'가입 '+C.length+'명 중 구매')+
+    tile('회원 달성률',pct(C.filter(c=>c.stamps>=3).length,buyers.length),'구매 고객 중 3봉 달성')+
+    tile('초대로 온 고객',refC.length+'명',pct(refB.length,refC.length)+' 구매 · 매출 '+won(refRev))+
+    tile('환불',O.filter(o=>o.status==='refunded').length+'건','전체 주문 대비 '+pct(O.filter(o=>o.status==='refunded').length,O.filter(o=>o.status!=='pending').length))+
+    '</div><div class="mh">월별 매출</div><div class="tblwrap"><table class="mt"><thead><tr><th>월</th><th>매출</th><th>주문</th><th>봉</th><th>구매 고객</th></tr></thead><tbody>'+
+    (mk.length?mk.map(k=>'<tr><td>'+k+'</td><td class="num"><span class="mbar" style="width:'+Math.round(mon[k].r/mx*120)+'px"></span>'+won(mon[k].r)+'</td><td class="num">'+mon[k].o+'</td><td class="num">'+mon[k].b+'</td><td class="num">'+mon[k].cs.size+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">아직 주문이 없어요</td></tr>')+'</tbody></table></div>'+
+    '<div class="mh">첫 구매 월별 재구매 (코호트)</div><div class="tblwrap"><table class="mt"><thead><tr><th>첫 구매 월</th><th>고객</th><th>60일 안에 재구매</th><th>지금까지 재구매</th></tr></thead><tbody>'+
+    (Object.keys(coh).length?Object.keys(coh).sort().map(k=>'<tr><td>'+k+'</td><td class="num">'+coh[k].n+'</td><td class="num">'+pct(coh[k].r60,coh[k].n)+'</td><td class="num">'+pct(coh[k].r,coh[k].n)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">아직 데이터가 없어요</td></tr>')+'</tbody></table></div>'+
+    '<p style="color:var(--muted);font-size:12px;margin-top:12px">회사를 팔거나 투자를 받을 때 가장 먼저 보는 숫자예요: 재구매율, 고객 1명당 매출, 정기배송 유지율, 코호트 재구매.</p>';
+}
 document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',String(x===t)));
-  ['customers','orders','dormant'].forEach(k=>$('tab-'+k).hidden=k!==t.dataset.tab)});
+  ['customers','orders','dormant','inq','metrics'].forEach(k=>$('tab-'+k).hidden=k!==t.dataset.tab)});
 
 // ---------- 엑셀(CSV) ----------
 function download(name,rows){const csv='﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');

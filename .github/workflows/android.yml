@@ -38,6 +38,21 @@ jobs:
           name: manchelin-android-apk
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+      - name: 설치 파일 검사 (결과를 공개 릴리스 설명에 적어요)
+        working-directory: app
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          {
+            echo "## 설치 파일 검사 결과"
+            echo '```'
+            ls -l $APK
+            $BT/aapt2 dump badging $APK | grep -E "^package|sdkVersion|targetSdkVersion|native-code|testOnly|application-debuggable" || true
+            $BT/aapt2 dump xmltree --file AndroidManifest.xml $APK | grep -iE "testOnly|minSdk|targetSdk|debuggable" || true
+            $BT/apksigner verify --verbose $APK 2>&1 | head -12 || true
+            echo '```'
+          } > diag.md
+          cat diag.md
       - name: 테스트용 다운로드 링크에 올리기
         working-directory: app
         env:
@@ -46,3 +61,4 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk manchelin-test.apk
           gh release view android-test >/dev/null 2>&1 || gh release create android-test --prerelease --title "맨슐랭 안드로이드 테스트 버전" --notes "갤럭시에서 설치해 보는 테스트용 앱이에요. 스토어 출시 전 확인용."
           gh release upload android-test manchelin-test.apk --clobber
+          gh release edit android-test --notes-file diag.md

@@ -22,10 +22,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // 테스트 설치용 고정 서명 (test-signing/README.md 참고). 스토어 출시용 아님.
+        testSideload {
+            storeFile file("../test-signing/manchelin-test.jks")
+            storePassword "manchelin-test"
+            keyAlias "test"
+            keyPassword "manchelin-test"
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.testSideload
         }
     }
 }

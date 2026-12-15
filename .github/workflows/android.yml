@@ -32,17 +32,17 @@ jobs:
         working-directory: app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: manchelin-android-apk
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
       - name: 설치 파일 검사 (결과를 공개 릴리스 설명에 적어요)
         working-directory: app
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          APK=android/app/build/outputs/apk/release/app-release.apk
           {
             echo "## 설치 파일 검사 결과"
             echo '```'
@@ -58,7 +58,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk manchelin-test.apk
+          cp android/app/build/outputs/apk/release/app-release.apk manchelin-test.apk
           gh release view android-test >/dev/null 2>&1 || gh release create android-test --prerelease --title "맨슐랭 안드로이드 테스트 버전" --notes "갤럭시에서 설치해 보는 테스트용 앱이에요. 스토어 출시 전 확인용."
           gh release upload android-test manchelin-test.apk --clobber
           gh release edit android-test --notes-file diag.md

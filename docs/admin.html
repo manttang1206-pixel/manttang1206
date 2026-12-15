@@ -182,7 +182,7 @@ td.wrap2{white-space:normal;min-width:160px}
         <button class="btn sm" id="ocsv">송장 등록용 엑셀</button>
       </div>
       <div class="tblwrap" style="margin-top:12px"><table>
-        <thead><tr><th>주문일</th><th>보호자</th><th>수량</th><th>결제</th><th>배송지</th><th>구분</th><th>상태</th><th>택배사 · 송장번호</th><th></th></tr></thead>
+        <thead><tr><th>주문일</th><th>보호자</th><th>수량</th><th>결제</th><th>배송지</th><th>구분 · 결제</th><th>상태</th><th>택배사 · 송장번호</th><th></th></tr></thead>
         <tbody id="oBody"></tbody></table></div>
     </section>
 
@@ -208,6 +208,8 @@ const ymd=d=>d?(d=new Date(d),d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MOCK=/[?&]mock/.test(location.search);
 const cfg=window.MANCHELIN_CONFIG||{};
+const PAYLABEL={SAVED_CARD:'등록 카드',SUBSCRIPTION:'정기 자동결제',KAKAOPAY:'카카오페이',NAVERPAY:'네이버페이',TOSSPAY:'토스페이',CARD:'카드'};
+const payLabel=o=>PAYLABEL[(o.discounts||{}).method]||(o.payment_key?'카드':'');
 const SHIPPABLE=['paid','preparing','shipped','delivered'];
 const STATUS={pending:'결제 대기',paid:'결제 완료',preparing:'배송 준비',shipped:'배송 중',delivered:'배송 완료',canceled:'취소',refunded:'환불'};
 const COURIERS=['CJ대한통운','우체국택배','롯데택배','한진택배','로젠택배'];
@@ -332,7 +334,7 @@ function renderOrders(){
   // 결제 실패·처리 중인 시도는 기본으로 숨겨요 (상태 필터로 골라 볼 수 있어요)
   const L=O.filter(o=>F.ostatus?o.status===F.ostatus:!['pending','canceled'].includes(o.status));
   $('oCnt').textContent=O.filter(o=>['paid','preparing'].includes(o.status)).length||'';
-  $('oBody').innerHTML=L.length?L.map(o=>{const c=byId[o.customer_id]||{},a=o.addr_snapshot||c;return '<tr class="ordrow" data-id="'+o.id+'"><td class="num">'+ymd(o.created_at)+'</td><td><b>'+esc(a.name||c.name||'-')+'</b><br><span class="num" style="color:var(--muted);font-size:12px">'+esc(a.phone||'')+'</span></td><td class="num">'+o.qty+'봉</td><td class="num">'+won(o.amount)+'</td><td class="wrap2">'+esc((a.addr||'')+' '+(a.addr2||''))+'</td><td>'+(o.is_subscription?'<span class="pill ok">정기</span>':'일반')+'</td>'+
+  $('oBody').innerHTML=L.length?L.map(o=>{const c=byId[o.customer_id]||{},a=o.addr_snapshot||c;return '<tr class="ordrow" data-id="'+o.id+'"><td class="num">'+ymd(o.created_at)+'</td><td><b>'+esc(a.name||c.name||'-')+'</b><br><span class="num" style="color:var(--muted);font-size:12px">'+esc(a.phone||'')+'</span></td><td class="num">'+o.qty+'봉</td><td class="num">'+won(o.amount)+'</td><td class="wrap2">'+esc((a.addr||'')+' '+(a.addr2||''))+'</td><td>'+(o.is_subscription?'<span class="pill ok">정기</span>':'일반')+'<br><span style="font-size:12px;color:var(--muted)">'+payLabel(o)+'</span></td>'+
     (SHIPPABLE.includes(o.status)?'<td><select data-k="status">'+SHIPPABLE.map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STATUS[k]+'</option>').join('')+'</select></td>'
       :'<td><span class="pill '+(o.status==='refunded'?'warn':'')+'">'+STATUS[o.status]+'</span>'+(o.refund_reason?'<br><span style="font-size:12px;color:var(--muted)">'+esc(o.refund_reason)+'</span>':'')+'</td>')+
     '<td><select data-k="courier"><option value="">택배사</option>'+COURIERS.map(x=>'<option'+(o.courier===x?' selected':'')+'>'+x+'</option>').join('')+'</select> <input data-k="tracking_no" placeholder="송장번호" value="'+esc(o.tracking_no||'')+'" inputmode="numeric"></td>'+

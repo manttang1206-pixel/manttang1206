@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
     const { data: q, error: qe } = await db.rpc("quote_for", { cid: user.id, qty, use_credit: useCredit });
     if (qe) return json({ error: qe.message }, 400);
 
-    const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit };
+    const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit, method: "SAVED_CARD" };
     const ins = await db.from("orders").insert({
       customer_id: user.id, qty, unit_price: q.unit, shipping: q.ship, amount: q.amount, discounts,
       is_subscription: weeks > 0, status: "pending",

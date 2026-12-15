@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       // 정기배송은 초대 쿠폰을 자동으로 쓰지 않아요 (고객이 직접 고르게)
       const { data: q, error: qe } = await db.rpc("quote_for", { cid: s.customer_id, qty: s.qty, use_credit: false });
       if (qe) throw new Error(qe.message);
-      const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit };
+      const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit, method: "SUBSCRIPTION" };
       const ins = await db.from("orders").insert({
         customer_id: s.customer_id, qty: s.qty, unit_price: q.unit, shipping: q.ship, amount: q.amount, discounts,
         is_subscription: true, status: "pending",

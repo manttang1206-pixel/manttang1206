@@ -716,6 +716,7 @@ html.big .milestone{flex-wrap:wrap}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.cele,.cele .seal2,.cele li{animation:none;opacity:1}.cele .cf{display:none}}
+.bizinfo{padding:4px 20px 28px;font-size:11px;line-height:1.7;color:var(--muted)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
@@ -1384,7 +1385,8 @@ function openMenu(){
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
     '<div class="mlist">'+item('help','help','고객센터',(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id))?'<b>새 답변</b>':'')+
       '<label class="mi swi"><span class="lb" style="flex:1">큰 글씨로 보기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">글자와 버튼을 크게 보여드려요</small></span><input type="checkbox" id="bigSw"'+(S.big?' checked':'')+'></label></div>'+
-    '<div class="dr-foot"><button id="drTerms">이용약관</button><button id="drPriv">개인정보 처리방침</button><button id="drOut">로그아웃</button><button id="drDel">회원 탈퇴</button></div>';
+    '<div class="dr-foot"><button id="drTerms">이용약관</button><button id="drPriv">개인정보 처리방침</button><button id="drOut">로그아웃</button><button id="drDel">회원 탈퇴</button></div>'+
+    '<div class="bizinfo">맨땅컴퍼니 · 대표 손영성 · 사업자등록번호 205-40-27819<br>통신판매업 제2026-수원영통-1251호<br>경기도 수원시 영통구 광교중앙로248번길 40, 3층 3116호<br>고객센터 010-2650-9367 · manttang1206@gmail.com</div>';
   $('dscrim').hidden=false;
   $('drClose').onclick=closeMenu;
   $('bigSw').onchange=e=>{S.big=e.target.checked;applyBig();save();toast(S.big?'큰 글씨로 바꿨어요':'기본 글씨로 바꿨어요')};

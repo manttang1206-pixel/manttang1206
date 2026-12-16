@@ -283,6 +283,12 @@
     return r.error ? null : r.data.map(function (w) { return { d: w.measured_on, kg: +w.kg }; });
   }
 
+  // ---------- 푸시 알림: 이 폰의 알림 주소 등록 ----------
+  async function registerPush(token, platform) {
+    try { await ready(); var r = await sb.rpc('register_push', { tok: token, plat: platform }); if (r.error) console.warn('[맨슐랭] 알림 등록 실패', r.error); }
+    catch (e) { console.warn('[맨슐랭] 알림 등록 실패', e); }
+  }
+
   // ---------- 회원 탈퇴 ----------
   async function deleteAccount() {
     await ready();
@@ -296,7 +302,7 @@
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); } });

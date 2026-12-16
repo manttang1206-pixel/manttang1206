@@ -1629,6 +1629,32 @@ function celebrate(){
   el.hidden=false;document.body.style.overflow='hidden';
   $('celeOk').onclick=()=>{el.hidden=true;el.innerHTML='';document.body.style.overflow='';render();const pk=$('perks');if(pk)pk.scrollIntoView({behavior:'smooth',block:'start'})};
 }
+// =====================================================================
+// 푸시 알림 (안드로이드 앱) · 알림을 누르면 해당 화면으로
+// =====================================================================
+async function setupPush(){
+  const C=window.Capacitor;
+  if(setupPush.done||!S.owner||!C||!C.isNativePlatform||!C.isNativePlatform()||C.getPlatform()!=='android'||!C.Plugins||!C.Plugins.PushNotifications)return;
+  setupPush.done=true;const P=C.Plugins.PushNotifications;
+  try{
+    P.addListener('registration',t=>{S.pushOn=true;save();if(window.MDB)MDB.registerPush(t.value,'android')});
+    P.addListener('pushNotificationReceived',n=>{toast(n.title||'새 알림이 왔어요');if(window.MDB)MDB.refresh()});
+    P.addListener('pushNotificationActionPerformed',a=>{const u=a.notification&&a.notification.data&&a.notification.data.url;if(u)openDeep(u)});
+    try{await P.createChannel({id:'manchelin',name:'맨슐랭 알림',description:'배송 출발, 정기배송 결제 예정, 사료 떨어짐, 문의 답변',importance:4})}catch(e){}
+    let p=await P.checkPermissions();
+    if(p.receive!=='granted'&&p.receive!=='denied')p=await P.requestPermissions();
+    if(p.receive==='granted')await P.register();
+  }catch(e){console.warn('[맨슐랭] 알림 설정 실패',e)}
+}
+async function openDeep(u){
+  const q=new URLSearchParams(String(u).replace(/^[^?]*\?/,'')), k=q.get('open');
+  if(!k||!S.owner)return;
+  show('home');render();
+  if(k==='inquiries'){if(LIVE())await MDB.refresh();return myInquiries()}
+  if(k==='order'){if(LIVE())await MDB.refresh();const i=S.orders.findIndex(o=>o.id===q.get('id'));return i>=0?orderSheet(i):ordersSheet()}
+  if(k==='sub'){if(LIVE())await MDB.refresh();return S.sub?subDateSheet():null}
+  if(k==='order-now'){S.mode='once';return LIVE()?confirmSheet():needCard(confirmSheet)}
+}
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2000)}
 const SCREENS=['su0','su1','su2','su3'];
 function show(id){SCREENS.forEach(x=>$(x).hidden=x!==id);const hm=id==='home';$('home').hidden=!hm;$('bar').hidden=!hm;
@@ -1718,7 +1744,7 @@ $('su3Done').onclick=()=>{
   S.myCode='MJ'+Math.random().toString(36).slice(2,6).toUpperCase();
   if(c){Object.assign(S,{bags:1,tickets:3,stamped:[md(new Date()),null,null],first:new Date().toISOString()})}
   if(r&&!c){S.friendDisc=10000}
-  sync(); show('home'); render();
+  sync(); show('home'); render(); setTimeout(setupPush,2500);
   toast(c?'가입 완료! 쿠폰 30,000원과 첫 주문 스탬프가 들어왔어요':r?'가입 완료! 첫 주문 10,000원 할인 쿠폰이 들어왔어요':'가입 완료! '+S.pet.name+josa(S.pet.name,'이','')+'를 위한 맨슐랭이 준비됐어요');
 };
 function editProfile(){
@@ -1748,5 +1774,5 @@ load();applyBig();
 // 토스에서 돌아왔으면: 결제 연결 모듈(db.js)이 다 불러와진 뒤에 마무리해요
 if(QS.get('billing')||QS.get('pay')){const fin=QS.get('pay')?payReturn:billingReturn;if(S.owner){show('home');render()}else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
   if(document.readyState==='complete')fin();else window.addEventListener('load',fin)}
-else if(S.owner){show('home');render()}else su0();
+else if(S.owner){show('home');render();if(QS.get('open'))openDeep(location.search);setTimeout(setupPush,1500)}else su0();
 </script>

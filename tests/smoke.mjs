@@ -223,6 +223,10 @@ console.log('\n[4] 공개 파일 점검');
 {
   const files = fs.readdirSync(path.join(root, 'docs')).filter((f) => /\.(html|js|json|webmanifest)$/.test(f));
   const all = files.map((f) => [f, fs.readFileSync(path.join(root, 'docs', f), 'utf8')]);
+  await step('칼럼 권한이 있는 표에 upsert를 쓰지 않아요 (권한 오류로 저장 안 됨)', () => {
+    const db = fs.readFileSync(path.join(root, 'docs', 'db.js'), 'utf8');
+    for (const t of ['subscriptions', 'customers', 'orders', 'billing']) must(!new RegExp("from\\('" + t + "'\\)\\s*\\.upsert").test(db), t + ' upsert 발견');
+  });
   await step('비밀 키가 공개 파일에 없어요', () => {
     const bad = [/\b(test|live)_sk_[A-Za-z0-9]/, /\b(test|live)_gsk_/, /-----BEGIN [A-Z ]*PRIVATE KEY/, /sb_secret_[A-Za-z0-9]/];
     for (const [f, t] of all) {

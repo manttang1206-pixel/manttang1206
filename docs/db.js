@@ -93,15 +93,27 @@
       st.removedPets = (st.removedPets || []).filter(function (id) { return rm.indexOf(id) < 0; });
       window.App.save();
     }
-    if (st.sub) {
-      await sb.from('subscriptions').upsert({ customer_id: uid, weeks: st.sub.weeks, qty: st.sub.qty,
-        next_at: new Date(st.sub.next).toISOString().slice(0, 10), active: true });
-    } else if (st.subWasOn) {
-      await sb.from('subscriptions').update({ active: false }).eq('customer_id', uid);
+    // 고객이 이 폰에서 바꾼 경우에만 저장해요
+    // (서버가 결제 실패로 멈춘 정기배송을 옛 화면이 다시 켜지 않게)
+    // upsert는 칼럼 권한 때문에 막혀요 → 있으면 고치고, 없으면 새로 만들어요
+    if (st.sub && subKey(st.sub) !== st.subSynced) {
+      var sv = { weeks: st.sub.weeks, qty: st.sub.qty, next_at: new Date(st.sub.next).toISOString().slice(0, 10), active: true };
+      var su = await sb.from('subscriptions').update(sv).eq('customer_id', uid).select('customer_id');
+      if (su.error) throw su.error;
+      if (!su.data || !su.data.length) {
+        sv.customer_id = uid;
+        su = await sb.from('subscriptions').insert(sv);
+        if (su.error) throw su.error;
+      }
+    } else if (!st.sub && st.subWasOn) {
+      var so = await sb.from('subscriptions').update({ active: false }).eq('customer_id', uid);
+      if (so.error) throw so.error;
     }
-    st.subWasOn = !!st.sub;
+    st.subWasOn = !!st.sub; st.subSynced = st.sub ? subKey(st.sub) : null;
     window.App.save();
   }
+
+  function subKey(x) { return x.weeks + '/' + x.qty + '/' + new Date(x.next).toISOString().slice(0, 10); }
 
   // 여러 번 불려도 한 번에 하나씩, 끝나고 한 번 더
   function push() {
@@ -135,6 +147,7 @@
       st.card = card ? { name: cardName(card) } : null;
       var s = r[2].data;
       st.sub = s && s.active ? { weeks: s.weeks, qty: s.qty, next: new Date(s.next_at) } : null;
+      st.subWasOn = !!st.sub; st.subSynced = st.sub ? subKey(st.sub) : null;
       // 정기배송 결제 실패: 1~2번이면 다시 시도 중, 3번이면 멈춤
       st.subFail = s && s.fail_count > 0 ? { n: s.fail_count, stopped: !s.active && s.fail_count >= 3 } : null;
       // 멈춘 지 2주가 지나면 더 이상 경고하지 않아요 (고객이 일부러 안 켠 것으로 봐요)
@@ -175,7 +188,7 @@
     var d = await callFn('pay', { qty: opt.qty, useCredit: !!opt.useCredit, subscribe: opt.weeks ? { weeks: opt.weeks } : null });
     var st = S(), c = d.customer;
     if (c) { st.bags = c.stamps; st.tickets = c.tickets; st.credit = c.credit; st.freeBags = c.free_bags; st.first = c.first_order_at; }
-    if (d.subscription) st.sub = { weeks: d.subscription.weeks, qty: d.subscription.qty, next: new Date(d.subscription.next_at) };
+    if (d.subscription) st.sub = { weeks: d.subscription.weeks, qty: d.subscription.qty, next: new Date(d.subscription.next_at) }; if (d.subscription) { st.subWasOn = true; st.subSynced = subKey(st.sub); }
     return d;
   }
   // 카드 등록: 토스 화면으로 갔다가 ?billing=ok 로 돌아와요

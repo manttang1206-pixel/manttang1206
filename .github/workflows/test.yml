@@ -1,0 +1,41 @@
+name: 앱 자동 점검
+
+on:
+  push:
+    branches: [add-app-prototype, main]
+    paths: ['docs/**', 'prototype/**', 'tools/**', 'tests/**', '.github/workflows/test.yml']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 원본(prototype)과 배포본(docs)이 같은지 확인
+        run: |
+          cp docs/index.html /tmp/before.html
+          python3 tools/build.py
+          # 빌드 시각 한 줄만 빼고 비교해요
+          if ! diff <(grep -v MANCHELIN_BUILD /tmp/before.html) <(grep -v MANCHELIN_BUILD docs/index.html) > /dev/null; then
+            echo "::error::prototype/src.html을 고친 뒤 tools/build.py를 실행하지 않았어요"; exit 1
+          fi
+      - name: 브라우저 준비
+        run: |
+          npm i --no-save --prefix /tmp/pw playwright@1.63.0
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
+      - name: 화면 점검
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+          SMOKE_SHOTS: smoke-shots
+        run: node tests/smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-screenshots
+          path: smoke-shots
+          retention-days: 14

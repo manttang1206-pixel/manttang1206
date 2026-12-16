@@ -425,6 +425,11 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .runout .ro-h b{color:var(--gold)}
 .runout p{margin:0;font-size:13px;color:var(--muted)}
 .care{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.care.bday{background:linear-gradient(150deg,var(--green),var(--green-deep));color:var(--on-green);border:1px solid rgba(216,188,105,.4)}
+.care.bday .ct b,.care.bday .tag{color:var(--gold)}
+.care.bday p{color:rgba(255,255,255,.75)}
+.care.bday p b{color:#fff}
+.care.bday .lnk{color:var(--gold)}
 .care .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .care .tag{font-size:11.5px;font-weight:700;color:var(--gold);letter-spacing:.02em}
 .care .x{background:none;border:0;padding:4px 0;color:var(--muted);font-size:12px}
@@ -862,6 +867,8 @@ html.big .milestone{flex-wrap:wrap}
 
   <section class="back greencard" id="back" hidden aria-label="다시 만나요"></section>
 
+  <section id="bdaySec" hidden aria-label="생일"></section>
+
   <section class="runout" id="runout" hidden aria-label="사료 알림"></section>
 
   <section id="careSec" hidden aria-label="첫 2주 케어"></section>
@@ -1138,6 +1145,19 @@ function careInfo(){const FD=firstDate();if(!FD||S.dormant)return null;
   if(!S.orders.some(o=>o.status!=='refunded'&&o.status!=='canceled'))return null;
   const t=new Date();t.setHours(0,0,0,0);const d=Math.round((t-new Date(FD.getFullYear(),FD.getMonth(),FD.getDate()))/DAY);
   return {d,k:d-1}} // d: 주문한 날=0, k: 받은 날(다음날)=0
+// ---- 생일: 오늘이 생일인 아이가 있으면 축하 카드 (2월 29일생은 평년엔 2월 28일)
+function bdayPets(){const t=new Date(),y=t.getFullYear(),leap=(y%4===0&&y%100!==0)||y%400===0,mm=t.getMonth()+1,dd=t.getDate();
+  return S.pets.filter(p=>{if(!p.birth)return false;const [by,bm,bd]=p.birth.split('-').map(Number);if(by>=y)return false;
+    return (bm===mm&&bd===dd)||(!leap&&bm===2&&bd===29&&mm===2&&dd===28)}).map(p=>({p,age:y-+p.birth.slice(0,4)}))}
+function renderBday(){
+  const el=$('bdaySec'), L=bdayPets();el.hidden=!L.length;if(!L.length)return;
+  const nm=L.map(x=>esc(x.p.name)).join('·'), one=L[0];
+  el.innerHTML='<div class="care bday"><div class="ch"><span class="tag">HAPPY BIRTHDAY 🎂</span></div>'+
+    '<div class="ct">오늘은 <b>'+nm+'</b>'+(L.length>1?'의 생일이에요!':josa(one.p.name,'이','')+'의 '+one.age+'번째 생일이에요!')+'</div>'+
+    (member()?'<p>맨슐랭 회원 <b>생일 선물</b>을 준비하고 있어요. 받을 주소가 맞는지 확인해 주세요.</p><button class="lnk" id="bdAddr">받을 주소 확인하기 ›</button>'
+      :'<p>맨땅이가 진심으로 축하해요. 3봉을 채워 회원이 되면 <b>내년 생일부터 선물</b>이 도착해요.</p>')+'</div>';
+  if($('bdAddr'))$('bdAddr').onclick=editProfile;
+}
 function renderCare(){
   const el=$('careSec'), c=careInfo(), P=S.pet;
   let h='';
@@ -1192,7 +1212,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function render(){
   const P=S.pet, left=Math.max(0,GOAL-S.bags);
   renderSub();
-  renderPets(); renderRunout(); renderCare();
+  renderPets(); renderRunout(); renderBday(); renderCare();
   // comeback
   const bk=$('back'); bk.hidden=!S.dormant;
   if(S.dormant){
@@ -1789,12 +1809,13 @@ async function openDeep(u){
   if(k==='inquiries'){if(LIVE())await MDB.refresh();return myInquiries()}
   if(k==='order'){if(LIVE())await MDB.refresh();const i=S.orders.findIndex(o=>o.id===q.get('id'));return i>=0?orderSheet(i):ordersSheet()}
   if(k==='sub'){if(LIVE())await MDB.refresh();return S.sub?subDateSheet():null}
+  if(k==='bday'){window.scrollTo(0,0);return}
   if(k==='order-now'){S.mode='once';return LIVE()?confirmSheet():needCard(confirmSheet)}
 }
 // =====================================================================
 // 설정: 알림 · 화면 · 앱 정보
 // =====================================================================
-const NOTI=[['delivery','배송 알림','상품이 출발하면 알려드려요'],['sub','정기배송 결제 알림','결제 3일 전에 알려드려요'],['runout','사료 떨어짐 알림','사료가 5일분 남으면 알려드려요'],['answer','문의 답변 알림','1:1 문의에 답이 오면 알려드려요']];
+const NOTI=[['delivery','배송 알림','상품이 출발하면 알려드려요'],['sub','정기배송 결제 알림','결제 3일 전에 알려드려요'],['runout','사료 떨어짐 알림','사료가 5일분 남으면 알려드려요'],['answer','문의 답변 알림','1:1 문의에 답이 오면 알려드려요'],['bday','생일 축하 알림','우리 아이 생일 아침에 축하해 드려요']];
 async function settingsSheet(){
   const n=S.notify||{}, mk=!!(S.consent&&S.consent.marketing), P=pushPlugin();
   let perm='';
@@ -1946,7 +1967,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1216.2257"</script>
+<script>window.MANCHELIN_BUILD="1216.2300"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

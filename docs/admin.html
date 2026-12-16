@@ -51,6 +51,10 @@ button{cursor:pointer}
 .top .who{font-size:12px;color:var(--muted)}
 
 main{padding-block:20px 60px;display:flex;flex-direction:column;gap:20px}
+.bdbox{background:var(--surface);border:1px solid var(--line);border-left:3px solid #C9A65E;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.bdrow{display:grid;grid-template-columns:52px 1.2fr 1fr 2fr;gap:10px;align-items:baseline}
+.bdrow .ad{color:var(--muted)}
+@media(max-width:700px){.bdrow{grid-template-columns:52px 1fr}.bdrow .ad{grid-column:2}}
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
 .kpi span{display:block;font-size:12px;color:var(--muted)}
@@ -190,6 +194,7 @@ td.wrap2{white-space:normal;min-width:160px}
     </section>
 
     <section id="tab-orders" hidden>
+      <div id="bdayBox"></div>
       <div class="tools">
         <span class="flabel">상태</span><div class="chips" data-f="ostatus"></div>
         <span class="sp" style="flex:1"></span>
@@ -249,6 +254,7 @@ function mockData(){
       subscription:i%4===1?{weeks:3,qty:3,next_at:new Date(now+9*DAY),active:true}:null,
       last_dormant_reason:[null,'아직 사료가 남았어요',null,null,'가격이 부담돼요',null,null,null,null,null,'아이가 잘 안 먹어요',null][i],
       feedback:stamps?{v:['good','good','meh','good','bad','good','good'][i%7]}:null}});
+  {const t=new Date(now+5*DAY);C[3].pets[0].birth='2021-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
   O=C.filter(c=>c.stamps).flatMap((c,i)=>Array.from({length:c.order_count},(_,k)=>({id:c.id+'o'+k,customer_id:c.id,created_at:new Date(new Date(c.last_order_at).getTime()-k*14*DAY),qty:k?2:3,unit_price:c.is_member&&k===0?25000:39000,shipping:k?3500:0,amount:k?71500:107000,is_subscription:!!c.subscription&&k===0,
     status:k?'delivered':['paid','preparing','shipped'][i%3],courier:k||i%3===2?'CJ대한통운':null,tracking_no:k||i%3===2?'6842'+(110000+i*7+k):null,addr_snapshot:{name:c.name,phone:c.phone,zip:c.zip,addr:c.addr,addr2:c.addr2}})));
 }
@@ -348,7 +354,16 @@ function detail(id){
 $('dscrim').onclick=e=>{if(e.target===$('dscrim'))$('dscrim').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dscrim').hidden=true});
 
-function renderOrders(){
+// 다가오는 회원 강아지 생일 (선물 발송용, 21일 안)
+function renderBdays(){
+  const t=new Date();t.setHours(0,0,0,0);const L=[];
+  C.filter(c=>c.is_member).forEach(c=>(c.pets||[]).forEach(p=>{if(!p.birth)return;const b=new Date(p.birth);
+    let n=new Date(t.getFullYear(),b.getMonth(),b.getDate());if(n<t)n=new Date(t.getFullYear()+1,b.getMonth(),b.getDate());
+    const d=Math.round((n-t)/DAY);if(d<=21)L.push({c,p,n,d,age:n.getFullYear()-b.getFullYear()})}));
+  L.sort((a,b)=>a.d-b.d);
+  $('bdayBox').innerHTML=L.length?'<div class="bdbox"><b>🎂 다가오는 회원 강아지 생일 · 선물 보낼 곳</b>'+L.map(x=>'<div class="bdrow"><span class="num">'+(x.d?'D-'+x.d:'오늘')+'</span><span>'+pad(x.n.getMonth()+1)+'.'+pad(x.n.getDate())+' · <b>'+esc(x.p.name)+'</b> '+x.age+'살 ('+esc(x.p.breed||'')+')</span><span>'+esc(x.c.name)+' · '+esc(x.c.phone||'')+'</span><span class="ad">'+esc([x.c.zip,x.c.addr,x.c.addr2].filter(Boolean).join(' '))+'</span></div>').join('')+'</div>':'';
+}
+function renderOrders(){renderBdays();
   const byId=Object.fromEntries(C.map(c=>[c.id,c]));
   // 결제 실패·처리 중인 시도는 기본으로 숨겨요 (상태 필터로 골라 볼 수 있어요)
   const L=O.filter(o=>F.ostatus?o.status===F.ostatus:!['pending','canceled'].includes(o.status));

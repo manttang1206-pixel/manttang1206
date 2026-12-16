@@ -1,7 +1,7 @@
--- 맨슐랭 데이터베이스 전체 구조 스냅샷 (자동 생성: 2026-12-16 22:28 KST)
+-- 맨슐랭 데이터베이스 전체 구조 스냅샷 (자동 생성: 2026-12-16 23:24 KST)
 -- 실제 운영 DB(Supabase, 서울)에서 뽑은 현재 상태예요. 고객 데이터는 들어 있지 않아요.
 -- 새 Supabase 프로젝트에 옮길 때: 확장(pg_cron, pg_net, supabase_vault)을 켠 뒤 이 파일을 실행하고,
--- vault 비밀값(cron_secret, fcm_service_account)과 Edge Function 비밀값을 다시 넣어요. (docs: 운영_인수인계.md)
+-- vault 비밀값(cron_secret, fcm_service_account, apns_key)과 Edge Function 비밀값을 다시 넣어요. (docs: 운영_인수인계.md)
 -- 이 스냅샷 다시 뽑기: tools/schema_snapshot.sql 을 SQL 편집기에서 실행 → 결과를 이 파일에 저장
 -- 주의: 새 빈 DB에서 그대로 실행해 검증한 적은 아직 없어요. 옮길 때 오류가 나면 해당 줄만 고치면 돼요.
 
@@ -32,6 +32,16 @@ create table if not exists public.client_logs (
   constraint client_logs_pkey PRIMARY KEY (id)
 );
 
+create table if not exists public.coupon_codes (
+  code text not null,
+  batch text,
+  created_at timestamp with time zone not null default now(),
+  used_by uuid,
+  used_at timestamp with time zone,
+  constraint coupon_codes_pkey PRIMARY KEY (code),
+  constraint coupon_codes_code_check CHECK ((code ~ '^MJ-[A-Z0-9]{4}-[A-Z0-9]{4}$'::text))
+);
+
 create table if not exists public.customers (
   id uuid not null,
   name text not null,
@@ -58,6 +68,7 @@ create table if not exists public.customers (
   friend_discount_used boolean not null default false,
   deleted_at timestamp with time zone,
   notify jsonb not null default '{}'::jsonb,
+  feedback jsonb,
   constraint customers_invite_code_key UNIQUE (invite_code),
   constraint customers_pkey PRIMARY KEY (id)
 );
@@ -194,9 +205,25 @@ create table if not exists public.subscriptions (
   constraint subscriptions_weeks_check CHECK (((weeks >= 1) AND (weeks <= 16)))
 );
 
+create table if not exists public.transfer_attempts (
+  ip text not null,
+  at timestamp with time zone not null default now()
+);
+
+create table if not exists public.transfer_codes (
+  code text not null,
+  customer_id uuid not null,
+  created_by text not null default 'self'::text,
+  created_at timestamp with time zone not null default now(),
+  expires_at timestamp with time zone not null,
+  constraint transfer_codes_pkey PRIMARY KEY (code)
+);
+
 alter table admins add constraint admins_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 alter table billing add constraint billing_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE;
+
+alter table coupon_codes add constraint coupon_codes_used_by_fkey FOREIGN KEY (used_by) REFERENCES customers(id) ON DELETE SET NULL;
 
 alter table customers add constraint customers_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
@@ -226,6 +253,8 @@ alter table referrals add constraint referrals_inviter_id_fkey FOREIGN KEY (invi
 
 alter table subscriptions add constraint subscriptions_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE;
 
+alter table transfer_codes add constraint transfer_codes_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE;
+
 CREATE INDEX client_logs_created_idx ON public.client_logs USING btree (created_at DESC);
 
 CREATE INDEX customers_created_idx ON public.customers USING btree (created_at DESC);
@@ -246,11 +275,17 @@ CREATE INDEX pets_customer_idx ON public.pets USING btree (customer_id);
 
 CREATE INDEX push_tokens_customer_idx ON public.push_tokens USING btree (customer_id);
 
+CREATE INDEX transfer_attempts_ip ON public.transfer_attempts USING btree (ip, at);
+
+CREATE INDEX transfer_codes_customer ON public.transfer_codes USING btree (customer_id);
+
 alter table public.admins enable row level security;
 
 alter table public.billing enable row level security;
 
 alter table public.client_logs enable row level security;
+
+alter table public.coupon_codes enable row level security;
 
 alter table public.customers enable row level security;
 
@@ -274,11 +309,17 @@ alter table public.referrals enable row level security;
 
 alter table public.subscriptions enable row level security;
 
+alter table public.transfer_attempts enable row level security;
+
+alter table public.transfer_codes enable row level security;
+
 create policy admins_self on public.admins as PERMISSIVE for SELECT to public using ((user_id = auth.uid()));
 
 create policy client_logs_admin on public.client_logs as PERMISSIVE for SELECT to public using (is_admin());
 
 create policy client_logs_insert on public.client_logs as PERMISSIVE for INSERT to authenticated with check ((customer_id = auth.uid()));
+
+create policy coupon_codes_admin on public.coupon_codes as PERMISSIVE for SELECT to public using (is_admin());
 
 create policy customers_own on public.customers as PERMISSIVE for ALL to public using (((id = auth.uid()) OR is_admin())) with check (((id = auth.uid()) OR is_admin()));
 
@@ -352,8 +393,10 @@ create or replace view public.admin_customer_list as
          LIMIT 1) AS last_dormant_reason,
     (EXISTS ( SELECT 1
            FROM billing b
-          WHERE (b.customer_id = c.id))) AS has_card
-   FROM customers c;
+          WHERE (b.customer_id = c.id))) AS has_card,
+    feedback
+   FROM customers c
+  WHERE is_admin();
 
 create or replace view public.admin_customer_list_active as
  SELECT id,
@@ -381,11 +424,34 @@ create or replace view public.admin_customer_list_active as
     pets,
     subscription,
     last_dormant_reason,
-    has_card
+    has_card,
+    feedback
    FROM admin_customer_list
   WHERE (NOT (id IN ( SELECT customers.id
            FROM customers
           WHERE (customers.deleted_at IS NOT NULL))));
+
+CREATE OR REPLACE FUNCTION public.admin_make_coupons(n integer, batch text)
+ RETURNS SETOF text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare a text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; k text; made int := 0;
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  if n < 1 or n > 2000 then raise exception '1~2000개까지 만들 수 있어요'; end if;
+  while made < n loop
+    k := 'MJ-' || (select string_agg(substr(a, 1 + floor(random()*32)::int, 1), '') from generate_series(1,4))
+         || '-' || (select string_agg(substr(a, 1 + floor(random()*32)::int, 1), '') from generate_series(1,4));
+    begin
+      insert into public.coupon_codes(code, batch) values (k, nullif(trim(admin_make_coupons.batch),''));
+      made := made + 1; return next k;
+    exception when unique_violation then null;
+    end;
+  end loop;
+end $function$
+;
 
 CREATE OR REPLACE FUNCTION public.admin_metrics()
  RETURNS json
@@ -436,6 +502,16 @@ begin
   ) into res;
   return res;
 end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.apns_key()
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'vault'
+AS $function$
+  select decrypted_secret from vault.decrypted_secrets where name = 'apns_key';
+$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.apply_paid_order(oid uuid)
@@ -509,22 +585,34 @@ begin
 end $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.check_coupon(code text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select exists (select 1 from public.coupon_codes k where k.code = public.norm_coupon(check_coupon.code) and k.used_by is null)
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.claim_coupon(code text)
  RETURNS json
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-declare c public.customers;
+declare c public.customers; n text := public.norm_coupon(claim_coupon.code);
 begin
   select * into c from public.customers where id = auth.uid() for update;
   if c.id is null then raise exception 'no customer'; end if;
   if c.coupon_expires_at is not null then
     return json_build_object('stamps', c.stamps, 'tickets', c.tickets, 'coupon_expires_at', c.coupon_expires_at);
   end if;
-  if upper(code) !~ '^MJ-?[A-Z0-9]{4}-?[A-Z0-9]{4}$' then raise exception 'invalid coupon'; end if;
+  if n is null then raise exception 'invalid coupon'; end if;
+  update public.coupon_codes k set used_by = c.id, used_at = now() where k.code = n and k.used_by is null;
+  if not found then raise exception 'coupon not available'; end if;
   update public.customers
-     set source_coupon = upper(code), tickets = 3, stamps = greatest(stamps, 1),
+     set source_coupon = n, tickets = 3, stamps = greatest(stamps, 1),
          first_order_at = coalesce(first_order_at, now()), coupon_expires_at = now() + interval '60 days'
    where id = auth.uid() returning * into c;
   return json_build_object('stamps', c.stamps, 'tickets', c.tickets, 'coupon_expires_at', c.coupon_expires_at);
@@ -543,6 +631,26 @@ begin
   if inviter is null or inviter = auth.uid() then return; end if;
   update public.customers set referred_by = inviter where id = auth.uid() and referred_by is null;
   insert into public.referrals(inviter_id, invitee_id) values (inviter, auth.uid()) on conflict (invitee_id) do nothing;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.cleanup_daily()
+ RETURNS json
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'auth'
+AS $function$
+declare a int; o int;
+begin
+  delete from auth.users u where u.is_anonymous and u.created_at < now() - interval '30 days'
+    and not exists (select 1 from public.customers c where c.id = u.id);
+  get diagnostics a = row_count;
+  update public.orders set status = 'canceled', updated_at = now()
+    where status = 'pending' and created_at < now() - interval '7 days';
+  get diagnostics o = row_count;
+  delete from public.transfer_codes where expires_at < now();
+  delete from public.transfer_attempts where at < now() - interval '1 day';
+  return json_build_object('anon_deleted', a, 'pending_canceled', o);
 end $function$
 ;
 
@@ -620,6 +728,16 @@ AS $function$
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.norm_coupon(code text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  select case when upper(coalesce(code,'')) ~ '^MJ-?[A-Z0-9]{4}-?[A-Z0-9]{4}$'
+    then 'MJ-' || substr(replace(upper(code),'-',''),3,4) || '-' || substr(replace(upper(code),'-',''),7,4) end
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.push_daily()
  RETURNS integer
  LANGUAGE plpgsql
@@ -650,6 +768,22 @@ begin
     if r.runout = today + 5 then
       perform public.push_send(r.customer_id, 'runout5', r.runout::text, r.pet||' 사료가 5일 뒤 떨어져요',
         '지금 주문하면 넉넉하게 도착해요. 버튼 한 번이면 끝!', '?open=order-now');
+      n := n + 1;
+    end if;
+  end loop;
+  -- 강아지 생일 (2월 29일생은 평년엔 2월 28일)
+  for r in select p.id, p.customer_id, p.name, p.birth, c.stamps,
+      extract(year from today)::int - extract(year from p.birth)::int age
+    from public.pets p join public.customers c on c.id = p.customer_id and c.deleted_at is null
+    where p.birth is not null and p.birth < today
+      and (to_char(p.birth,'MM-DD') = to_char(today,'MM-DD')
+        or (to_char(p.birth,'MM-DD') = '02-29' and to_char(today,'MM-DD') = '02-28'
+            and not (extract(year from today)::int % 4 = 0 and (extract(year from today)::int % 100 <> 0 or extract(year from today)::int % 400 = 0)))) loop
+    if r.age >= 1 then
+      perform public.push_send(r.customer_id, 'bday', r.id::text || '-' || extract(year from today)::int,
+        '🎂 오늘은 ' || r.name || ' 생일이에요!',
+        r.name || '의 ' || r.age || '번째 생일을 맨땅이가 축하해요.' ||
+          case when r.stamps >= 3 then ' 맨슐랭 회원 생일 선물도 준비하고 있어요 🎁' else '' end, '?open=bday');
       n := n + 1;
     end if;
   end loop;
@@ -773,14 +907,40 @@ begin
         update public.referrals set member_reward = 0 where id = r.id;
       end if;
     end if;
-    -- 마지막 주문일 다시 계산
-    update public.customers set last_order_at = (select max(created_at) from public.orders
-      where customer_id = c.id and id <> o.id and status in ('paid','preparing','shipped','delivered'))
+    -- 첫 주문일·마지막 주문일 다시 계산 (남은 주문이 없으면 다시 첫 주문 전 상태)
+    update public.customers set
+      last_order_at = (select max(created_at) from public.orders
+        where customer_id = c.id and id <> o.id and status in ('paid','preparing','shipped','delivered')),
+      first_order_at = (select min(created_at) from public.orders
+        where customer_id = c.id and id <> o.id and status in ('paid','preparing','shipped','delivered'))
     where id = c.id;
   end if;
   update public.orders set status = 'refunded', refunded_at = now(), refund_reason = reason,
     discounts = d || '{"applied":false}'::jsonb where id = o.id;
   return json_build_object('ok', true);
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.store_apns_key(code text, k jsonb)
+ RETURNS text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'vault'
+AS $function$
+declare h public.key_handoff; sid uuid;
+begin
+  delete from public.key_handoff x where x.created_at < now() - interval '30 minutes';
+  select * into h from public.key_handoff x where x.code = store_apns_key.code;
+  if h.code is null then raise exception 'invalid code'; end if;
+  if coalesce(k->>'key_id','') !~ '^[A-Z0-9]{10}$' or coalesce(k->>'team_id','') !~ '^[A-Z0-9]{10}$'
+     or position('PRIVATE KEY' in coalesce(k->>'p8','')) = 0 then raise exception 'not an APNs key'; end if;
+  delete from public.key_handoff x where x.code = h.code;
+  k := jsonb_build_object('key_id', k->>'key_id', 'team_id', k->>'team_id', 'p8', k->>'p8',
+         'bundle', coalesce(k->>'bundle', 'kr.co.manchelin.app'), 'sandbox', coalesce((k->>'sandbox')::boolean, false));
+  select id into sid from vault.secrets where name = 'apns_key';
+  if sid is null then perform vault.create_secret(k::text, 'apns_key');
+  else perform vault.update_secret(sid, k::text); end if;
+  return 'ok';
 end $function$
 ;
 
@@ -853,59 +1013,57 @@ CREATE TRIGGER pets_touch BEFORE UPDATE ON public.pets FOR EACH ROW EXECUTE FUNC
 
 CREATE TRIGGER subscriptions_touch BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
 
-grant INSERT, TRIGGER, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES on public.admin_customer_list to anon;
+grant SELECT on public.admin_customer_list to authenticated;
 
-grant TRIGGER, REFERENCES, TRUNCATE, DELETE, UPDATE, SELECT, INSERT on public.admin_customer_list to authenticated;
+grant SELECT on public.admin_customer_list_active to authenticated;
 
-grant SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER on public.admin_customer_list_active to authenticated;
+grant SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, INSERT on public.admins to anon;
 
-grant SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, INSERT on public.admin_customer_list_active to anon;
+grant SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, INSERT on public.admins to authenticated;
 
-grant INSERT, TRUNCATE, DELETE, REFERENCES, TRIGGER, UPDATE, SELECT on public.admins to authenticated;
+grant UPDATE, INSERT, SELECT, DELETE, TRUNCATE, REFERENCES, TRIGGER on public.client_logs to authenticated;
 
-grant SELECT, UPDATE, TRUNCATE, DELETE, TRIGGER, REFERENCES, INSERT on public.admins to anon;
+grant SELECT on public.coupon_codes to authenticated;
 
-grant UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, INSERT, SELECT on public.client_logs to authenticated;
+grant DELETE, SELECT, REFERENCES, TRIGGER, TRUNCATE on public.customers to authenticated;
 
-grant DELETE, TRUNCATE, TRIGGER, REFERENCES, SELECT on public.customers to authenticated;
+grant REFERENCES, TRIGGER, TRUNCATE, DELETE, SELECT on public.customers to anon;
 
-grant TRUNCATE, REFERENCES, TRIGGER, SELECT, DELETE on public.customers to anon;
+grant SELECT, INSERT, TRIGGER, REFERENCES, TRUNCATE, DELETE, UPDATE on public.dormant_reasons to authenticated;
 
-grant INSERT, SELECT, UPDATE, DELETE, TRUNCATE, TRIGGER, REFERENCES on public.dormant_reasons to anon;
+grant UPDATE, TRUNCATE, REFERENCES, TRIGGER, SELECT, INSERT, DELETE on public.dormant_reasons to anon;
 
-grant INSERT, TRIGGER, REFERENCES, TRUNCATE, DELETE, UPDATE, SELECT on public.dormant_reasons to authenticated;
+grant DELETE, SELECT, TRIGGER, REFERENCES, TRUNCATE on public.inquiries to authenticated;
 
-grant SELECT, TRIGGER, REFERENCES, TRUNCATE, DELETE on public.inquiries to anon;
+grant TRUNCATE, SELECT, DELETE, REFERENCES, TRIGGER on public.inquiries to anon;
 
-grant SELECT, TRIGGER, REFERENCES, TRUNCATE, DELETE on public.inquiries to authenticated;
+grant DELETE, SELECT, TRIGGER, REFERENCES, TRUNCATE, UPDATE on public.orders to authenticated;
 
-grant REFERENCES, SELECT, UPDATE, DELETE, TRUNCATE, TRIGGER on public.orders to authenticated;
+grant UPDATE, SELECT, TRIGGER, REFERENCES, TRUNCATE, DELETE on public.orders to anon;
 
-grant REFERENCES, TRUNCATE, DELETE, UPDATE, SELECT, TRIGGER on public.orders to anon;
+grant INSERT, REFERENCES, TRIGGER, SELECT, UPDATE, DELETE, TRUNCATE on public.pet_weights to authenticated;
 
-grant TRIGGER, INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES on public.pet_weights to anon;
+grant INSERT, TRIGGER, REFERENCES, TRUNCATE, DELETE, UPDATE, SELECT on public.pet_weights to anon;
 
-grant TRIGGER, REFERENCES, INSERT, TRUNCATE, DELETE, UPDATE, SELECT on public.pet_weights to authenticated;
+grant DELETE, INSERT, SELECT, UPDATE, TRIGGER, REFERENCES, TRUNCATE on public.pets to authenticated;
 
-grant DELETE, TRIGGER, REFERENCES, INSERT, SELECT, UPDATE, TRUNCATE on public.pets to anon;
+grant UPDATE, SELECT, INSERT, TRIGGER, REFERENCES, TRUNCATE, DELETE on public.pets to anon;
 
-grant TRUNCATE, REFERENCES, TRIGGER, INSERT, SELECT, UPDATE, DELETE on public.pets to authenticated;
+grant DELETE, SELECT, INSERT, TRIGGER, REFERENCES, TRUNCATE, UPDATE on public.push_log to anon;
 
-grant INSERT, TRIGGER, REFERENCES, TRUNCATE, DELETE, UPDATE, SELECT on public.push_log to anon;
+grant DELETE, TRIGGER, INSERT, SELECT, UPDATE, TRUNCATE, REFERENCES on public.push_log to authenticated;
 
-grant TRIGGER, REFERENCES, TRUNCATE, DELETE, UPDATE, SELECT, INSERT on public.push_log to authenticated;
+grant SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER on public.referrals to authenticated;
 
-grant SELECT, INSERT, TRIGGER, REFERENCES, TRUNCATE, DELETE, UPDATE on public.referrals to authenticated;
+grant SELECT, UPDATE, TRIGGER, REFERENCES, TRUNCATE, DELETE, INSERT on public.referrals to anon;
 
-grant TRUNCATE, TRIGGER, INSERT, SELECT, UPDATE, DELETE, REFERENCES on public.referrals to anon;
+grant REFERENCES, TRUNCATE, DELETE, SELECT, TRIGGER on public.subscriptions to authenticated;
 
-grant REFERENCES, TRUNCATE, SELECT, DELETE, TRIGGER on public.subscriptions to anon;
+grant TRUNCATE, REFERENCES, TRIGGER, SELECT, DELETE on public.subscriptions to anon;
 
-grant TRIGGER, TRUNCATE, DELETE, SELECT, REFERENCES on public.subscriptions to authenticated;
+grant INSERT (addr, addr2, consent, email, feedback, id, invite_code, marketing, name, notify, phone, source_coupon, source_ref, zip) on public.customers to authenticated;
 
-grant INSERT (addr, addr2, consent, email, id, invite_code, marketing, name, notify, phone, source_coupon, source_ref, zip) on public.customers to authenticated;
-
-grant UPDATE (addr, addr2, consent, email, invite_code, marketing, name, notify, phone, zip) on public.customers to authenticated;
+grant UPDATE (addr, addr2, consent, email, feedback, invite_code, marketing, name, notify, phone, zip) on public.customers to authenticated;
 
 grant INSERT (body, category, customer_id, order_id) on public.inquiries to authenticated;
 
@@ -915,9 +1073,15 @@ grant INSERT (active, customer_id, next_at, qty, weeks) on public.subscriptions 
 
 grant UPDATE (active, next_at, qty, weeks) on public.subscriptions to authenticated;
 
+grant execute on function public.admin_make_coupons(n integer, batch text) to authenticated;
+
 grant execute on function public.admin_metrics() to authenticated;
 
 grant execute on function public.change_order_addr(oid uuid, a jsonb) to authenticated;
+
+grant execute on function public.check_coupon(code text) to anon;
+
+grant execute on function public.check_coupon(code text) to authenticated;
 
 grant execute on function public.claim_coupon(code text) to anon;
 
@@ -947,7 +1111,15 @@ grant execute on function public.my_referrals() to anon;
 
 grant execute on function public.my_referrals() to authenticated;
 
+grant execute on function public.norm_coupon(code text) to anon;
+
+grant execute on function public.norm_coupon(code text) to authenticated;
+
 grant execute on function public.register_push(tok text, plat text) to authenticated;
+
+grant execute on function public.store_apns_key(code text, k jsonb) to anon;
+
+grant execute on function public.store_apns_key(code text, k jsonb) to authenticated;
 
 grant execute on function public.store_fcm_key(code text, sa jsonb) to anon;
 
@@ -974,8 +1146,20 @@ grant execute on function public.trg_order_shipped() to authenticated;
 --     body := '{}'::jsonb, timeout_milliseconds := 60000)
 -- 
 
+-- cron: cleanup-daily [50 18 * * *]
+-- select public.cleanup_daily()
+
 -- cron: client-logs-cleanup [40 18 * * *]
 --  delete from public.client_logs where created_at < now() - interval '30 days' 
 
 -- cron: push-daily [12 1 * * *]
 --  select public.push_daily() 
+
+-- cron: weekly-backup [23 19 * * 0]
+-- 
+--   select net.http_post(
+--     url := 'https://ctmmbihxmbsjpecmxpal.supabase.co/functions/v1/backup',
+--     headers := jsonb_build_object('Content-Type','application/json',
+--       'x-cron-secret',(select decrypted_secret from vault.decrypted_secrets where name='cron_secret')),
+--     body := '{}'::jsonb, timeout_milliseconds := 60000)
+-- 

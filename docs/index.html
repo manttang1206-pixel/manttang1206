@@ -434,6 +434,7 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .ptbl th{color:var(--muted);font-weight:500}
 .ptbl td.r{text-align:right;font-variant-numeric:tabular-nums}
 .ptbl tr.on td{font-weight:700;background:var(--raise)}
+.paywarn{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.paywarn b{font-size:14.5px}.paywarn .lnk{margin-top:4px;background:none;border:0;padding:2px 0;font-size:13px;font-weight:700;color:#C0583A}
 .warnbox{border:1.5px solid #C0583A;background:rgba(192,88,58,.08);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--ink)}
 .warnbox b{color:#C0583A}
 .linkbtn{background:none;border:0;padding:6px;margin:-8px auto 0;display:block;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
@@ -884,6 +885,7 @@ html.big .milestone{flex-wrap:wrap}
 
   <section class="back greencard" id="back" hidden aria-label="다시 만나요"></section>
 
+  <section id="payWarn" hidden aria-label="결제 확인 필요"></section>
   <section id="bdaySec" hidden aria-label="생일"></section>
 
   <section class="runout" id="runout" hidden aria-label="사료 알림"></section>
@@ -1169,6 +1171,14 @@ function careInfo(){const FD=firstDate();if(!FD||S.dormant)return null;
 function bdayPets(){const t=new Date(),y=t.getFullYear(),leap=(y%4===0&&y%100!==0)||y%400===0,mm=t.getMonth()+1,dd=t.getDate();
   return S.pets.filter(p=>{if(!p.birth)return false;const [by,bm,bd]=p.birth.split('-').map(Number);if(by>=y)return false;
     return (bm===mm&&bd===dd)||(!leap&&bm===2&&bd===29&&mm===2&&dd===28)}).map(p=>({p,age:y-+p.birth.slice(0,4)}))}
+// 정기배송 자동결제가 실패했을 때: 카드 바꾸기로 바로
+function renderPayWarn(){
+  const el=$('payWarn'), f=S.subFail;el.hidden=!f;if(!f)return;
+  el.innerHTML='<div class="warnbox paywarn"><b>'+(f.stopped?'정기배송을 잠시 멈췄어요':'정기배송 결제가 안 됐어요')+'</b>'+
+    '<span>'+(f.stopped?'3번 연속 결제가 안 됐어요. 카드를 바꾼 뒤 정기배송을 다시 켜 주세요.':'카드 한도나 유효기간을 확인해 주세요. 내일 아침에 다시 결제해요 ('+f.n+'/3)')+'</span>'+
+    '<button class="lnk" id="pwCard">'+(S.card?'카드 바꾸기 ›':'카드 등록하기 ›')+'</button></div>';
+  $('pwCard').onclick=()=>cardSheet(true);
+}
 function renderBday(){
   const el=$('bdaySec'), L=bdayPets();el.hidden=!L.length;if(!L.length)return;
   const nm=L.map(x=>esc(x.p.name)).join('·'), one=L[0];
@@ -1232,7 +1242,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function render(){
   const P=S.pet, left=Math.max(0,GOAL-S.bags);
   renderSub();
-  renderPets(); renderRunout(); renderBday(); renderCare();
+  renderPets(); renderRunout(); renderPayWarn(); renderBday(); renderCare();
   // comeback
   const bk=$('back'); bk.hidden=!S.dormant;
   if(S.dormant){
@@ -1334,7 +1344,7 @@ function cardSheet(change){
   '<div class="field"><label for="bd">생년월일 6자리</label><input id="bd" inputmode="numeric" value="900101"></div>'+
   '<button class="primary" id="saveCard">등록하고 계속하기</button>'+
   '<div class="secure">'+shieldIco+'연습 모드예요. 실제로 결제되지 않아요</div>');
-  $('saveCard').onclick=()=>{const n=$('cn').value.replace(/\D/g,'');S.card={name:'현대카드 ••'+n.slice(-2)};if(change){save();toast('카드를 바꿨어요');menuGo('pay')}else confirmSheet()};
+  $('saveCard').onclick=()=>{const n=$('cn').value.replace(/\D/g,'');S.card={name:'현대카드 ••'+n.slice(-2)};if(change){const f=S.subFail;S.subFail=null;save();render();toast('카드를 바꿨어요');menuGo(f&&f.stopped?'sub':'pay')}else confirmSheet()};
 }
 // 서버 견적을 화면용 모양으로
 function mapQ(q){return {unit:q.unit,sub:q.sub,free:q.free,cpn:q.coupon,friend:q.friend,comeback:q.comeback,cb:q.friend+q.comeback,credit:q.credit,ship:q.ship,pay:q.amount,balance:q.credit_balance,member:q.member}}
@@ -1496,7 +1506,7 @@ async function billingReturn(){
   try{
     const c=await MDB.finishCard(QS.get('authKey'),QS.get('customerKey'));
     let from='';try{from=sessionStorage.getItem('mCardFrom')||'';sessionStorage.removeItem('mCardFrom')}catch(e){}
-    if(inApp&&from==='pay'){toast(c.name+'(으)로 바꿨어요'+(S.sub?' · 정기배송도 이 카드로 결제돼요':''));menuGo('pay')}
+    if(inApp&&from==='pay'){const f=S.subFail;S.subFail=null;render();toast(c.name+'(으)로 바꿨어요'+(f&&!f.stopped?' · 내일 아침 이 카드로 다시 결제해요':f?' · 이제 정기배송을 다시 켜 주세요':S.sub?' · 정기배송도 이 카드로 결제돼요':''));menuGo(f&&f.stopped?'sub':'pay')}
     else if(inApp){S.pm='SAVED';toast(c.name+' 등록 완료! 이제 버튼 한 번이면 결제돼요');confirmSheet()}
     else billScreen('✓','카드 등록이 끝났어요',c.name+'이(가) 등록됐어요.<br><b>이 창을 닫고 홈 화면의 맨슐랭 앱으로 돌아가 주세요.</b><br>앱에서 [주문하기]를 누르면 바로 결제돼요.',
       '<button class="primary" onclick="window.close()">이 창 닫기</button><p class="sub" style="text-align:center;margin:0">창이 안 닫히면 위쪽의 <b>완료</b>나 <b>×</b>를 눌러주세요</p>');
@@ -1841,6 +1851,7 @@ async function openDeep(u){
   if(k==='order'){if(LIVE())await MDB.refresh();const i=S.orders.findIndex(o=>o.id===q.get('id'));return i>=0?orderSheet(i):ordersSheet()}
   if(k==='sub'){if(LIVE())await MDB.refresh();return S.sub?subDateSheet():null}
   if(k==='bday'){window.scrollTo(0,0);return}
+  if(k==='pay'){if(LIVE())await MDB.refresh();render();return menuGo('pay')}
   if(k==='order-now'){S.mode='once';return LIVE()?confirmSheet():needCard(confirmSheet)}
 }
 // =====================================================================
@@ -2069,7 +2080,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1216.2329"</script>
+<script>window.MANCHELIN_BUILD="1216.2333"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

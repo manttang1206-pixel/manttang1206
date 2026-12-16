@@ -121,7 +121,7 @@
       var r = await Promise.all([
         sb.from('customers').select('stamps,tickets,credit,free_bags,first_order_at,last_order_at,coupon_expires_at').eq('id', uid).maybeSingle(),
         sb.rpc('my_card'),
-        sb.from('subscriptions').select('weeks,qty,next_at,active').eq('customer_id', uid).maybeSingle(),
+        sb.from('subscriptions').select('weeks,qty,next_at,active,fail_count,updated_at').eq('customer_id', uid).maybeSingle(),
         sb.from('orders').select('id,created_at,updated_at,qty,unit_price,shipping,discounts,amount,is_subscription,status,courier,tracking_no,addr_snapshot,refund_reason,refunded_at').eq('customer_id', uid).neq('status', 'pending').order('created_at', { ascending: false }).limit(50),
         sb.from('inquiries').select('id,category,order_id,body,answer,answered_at,created_at').eq('customer_id', uid).order('created_at', { ascending: false }).limit(30)
       ]);
@@ -135,6 +135,10 @@
       st.card = card ? { name: cardName(card) } : null;
       var s = r[2].data;
       st.sub = s && s.active ? { weeks: s.weeks, qty: s.qty, next: new Date(s.next_at) } : null;
+      // 정기배송 결제 실패: 1~2번이면 다시 시도 중, 3번이면 멈춤
+      st.subFail = s && s.fail_count > 0 ? { n: s.fail_count, stopped: !s.active && s.fail_count >= 3 } : null;
+      // 멈춘 지 2주가 지나면 더 이상 경고하지 않아요 (고객이 일부러 안 켠 것으로 봐요)
+      if (st.subFail && st.subFail.stopped && Date.now() - new Date(s.updated_at).getTime() > 14 * 864e5) st.subFail = null;
       if (r[3].data) st.orders = r[3].data.filter(function (o) { return o.status !== 'canceled'; })
         .map(function (o) { return { id: o.id, at: o.created_at, upd: o.updated_at, qty: o.qty, unit: o.unit_price, ship: o.shipping, disc: o.discounts || {}, pay: o.amount, sub: o.is_subscription,
           status: o.status, tracking: o.tracking_no, courier: o.courier, addr: o.addr_snapshot, refund: o.refund_reason, refundedAt: o.refunded_at }; });

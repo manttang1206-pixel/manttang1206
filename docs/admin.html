@@ -54,6 +54,7 @@ main{padding-block:20px 60px;display:flex;flex-direction:column;gap:20px}
 .bdbox{background:var(--surface);border:1px solid var(--line);border-left:3px solid #C9A65E;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .bdrow{display:grid;grid-template-columns:52px 1.2fr 1fr 2fr;gap:10px;align-items:baseline}
 .bdrow .ad{color:var(--muted)}
+.bdbox.fail{border-left-color:var(--warn)}
 @media(max-width:700px){.bdrow{grid-template-columns:52px 1fr}.bdrow .ad{grid-column:2}}
 .cpmk{display:grid;grid-template-columns:2fr 110px 1fr auto;gap:12px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .cpmk p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
@@ -200,6 +201,7 @@ td.wrap2{white-space:normal;min-width:160px}
     </section>
 
     <section id="tab-orders" hidden>
+      <div id="failBox"></div>
       <div id="bdayBox"></div>
       <div class="tools">
         <span class="flabel">상태</span><div class="chips" data-f="ostatus"></div>
@@ -266,7 +268,7 @@ function mockData(){
       is_member:stamps>=3,channel:src[0]?'명함 쿠폰':src[1]?'친구 초대':'직접 가입',order_count:Math.ceil(stamps/2),total_paid:stamps*29000,
       pets:[{id:'p'+i,name:pets[i][0],breed:pets[i][1],kg:pets[i][2],birth:'202'+(i%5)+'-0'+(i%9+1)+'-1'+(i%9),sex:i%2?'f':'m',neutered:i%3!==1,body:['ok','chub','thin'][i%3],activity:'mid',
         worries:[WORRY[i%7],...(i%3?[]:[WORRY[(i+3)%7]])],allergies:i%4?[]:['닭고기'],daily_grams:Math.round(70*Math.pow(pets[i][2],.75)*1.6/3.17),photo_path:null}],
-      subscription:i%4===1?{weeks:3,qty:3,next_at:new Date(now+9*DAY),active:true}:null,
+      subscription:i%4===1?{weeks:3,qty:3,next_at:new Date(now+9*DAY),active:true,fail_count:i===5?1:0}:null,
       last_dormant_reason:[null,'아직 사료가 남았어요',null,null,'가격이 부담돼요',null,null,null,null,null,'아이가 잘 안 먹어요',null][i],
       feedback:stamps?{v:['good','good','meh','good','bad','good','good'][i%7]}:null}});
   {const t=new Date(now+5*DAY);C[3].pets[0].birth='2021-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
@@ -362,7 +364,7 @@ function detail(id){
       '<div class="kv"><span>생일</span><div>'+ymd(p.birth)+'</div><span>몸무게</span><div>'+(p.kg||'-')+'kg · '+(BODY[p.body]||'-')+' · 활동 '+(ACT[p.activity]||'-')+'</div><span>하루 급여</span><div>'+(p.daily_grams?p.daily_grams+'g':'-')+'</div>'+
       '<span>고민</span><div>'+esc((p.worries||[]).join(', ')||'-')+'</div><span>못 먹는 재료</span><div>'+esc((p.allergies||[]).join(', ')||'-')+'</div></div></div>').join('')+
     '<div class="box"><h3>혜택</h3><div class="kv"><span>스탬프</span><div>'+stampHtml(c.stamps)+'</div><span>명함 쿠폰</span><div>'+c.tickets+'장 남음</div><span>초대 쿠폰</span><div>'+won(c.credit)+'</div>'+
-      '<span>정기배송</span><div>'+(c.subscription&&c.subscription.active?c.subscription.weeks+'주마다 '+c.subscription.qty+'봉 · 다음 '+ymd(c.subscription.next_at):'사용 안 함')+'</div>'+(c.last_dormant_reason?'<span>쉬는 이유</span><div>'+esc(c.last_dormant_reason)+'</div>':'')+'</div></div>'+
+      '<span>정기배송</span><div>'+(c.subscription&&c.subscription.active?c.subscription.weeks+'주마다 '+c.subscription.qty+'봉 · 다음 '+ymd(c.subscription.next_at):'사용 안 함')+(c.subscription&&c.subscription.fail_count?' <span class="pill warn">결제 실패 '+c.subscription.fail_count+'회</span>':'')+'</div>'+(c.last_dormant_reason?'<span>쉬는 이유</span><div>'+esc(c.last_dormant_reason)+'</div>':'')+'</div></div>'+
     '<div class="box"><h3>주문 '+myO.length+'건 · '+won(c.total_paid)+'</h3>'+(myO.length?myO.map(o=>'<div class="kv"><span class="num">'+ymd(o.created_at)+'</span><div>'+o.qty+'봉 · '+won(o.amount)+' · '+STATUS[o.status]+(o.tracking_no?' · '+esc(o.courier||'')+' '+esc(o.tracking_no):'')+'</div></div>').join(''):'<div style="color:var(--muted)">아직 주문이 없어요</div>')+'</div>'+
     '<div class="box"><h3>폰 분실 · 계정 옮기기</h3><div style="color:var(--muted);font-size:13px;line-height:1.5">고객이 폰을 잃어버렸을 때만 써요. <b>전화로 본인 확인</b>(이름·주소·최근 주문)을 한 뒤 코드를 만들어 문자로 보내주세요. 고객은 새 폰 첫 화면의 [다른 폰에서 쓰던 계정이 있어요]에 넣으면 돼요. 코드는 24시간, 1번만 쓸 수 있어요.</div>'+
       '<div id="trOut" style="margin-top:10px"></div><button class="btn sm" id="trMake" style="margin-top:8px">옮기기 코드 만들기</button></div>';
@@ -384,7 +386,13 @@ function renderBdays(){
   L.sort((a,b)=>a.d-b.d);
   $('bdayBox').innerHTML=L.length?'<div class="bdbox"><b>🎂 다가오는 회원 강아지 생일 · 선물 보낼 곳</b>'+L.map(x=>'<div class="bdrow"><span class="num">'+(x.d?'D-'+x.d:'오늘')+'</span><span>'+pad(x.n.getMonth()+1)+'.'+pad(x.n.getDate())+' · <b>'+esc(x.p.name)+'</b> '+x.age+'살 ('+esc(x.p.breed||'')+')</span><span>'+esc(x.c.name)+' · '+esc(x.c.phone||'')+'</span><span class="ad">'+esc([x.c.zip,x.c.addr,x.c.addr2].filter(Boolean).join(' '))+'</span></div>').join('')+'</div>':'';
 }
-function renderOrders(){renderBdays();
+// 정기배송 자동결제 실패 (1~2번: 다음 날 다시 시도 / 3번: 멈춤) → 전화나 문자로 카드 확인 부탁
+function renderFails(){
+  const L=C.filter(c=>{const s=c.subscription;return s&&s.fail_count>0&&(s.active||Date.now()-new Date(s.updated_at||0)<14*DAY)});
+  $('failBox').innerHTML=L.length?'<div class="bdbox fail"><b>⚠️ 정기배송 결제 실패 · 고객에게 카드 확인 부탁 (앱 알림은 자동으로 갔어요)</b>'+L.map(c=>{const s=c.subscription;return '<div class="bdrow" data-cid="'+c.id+'" style="cursor:pointer"><span class="num">'+(s.active?s.fail_count+'/3':'멈춤')+'</span><span><b>'+esc(c.name)+'</b> · '+s.qty+'봉 '+s.weeks+'주마다</span><span>'+esc(c.phone||'')+'</span><span class="ad">'+(s.active?'내일 아침 다시 결제해요':'3번 실패로 정기배송 멈춤 · 고객이 카드 바꾸고 다시 켜야 해요')+'</span></div>'}).join('')+'</div>':'';
+  $('failBox').querySelectorAll('[data-cid]').forEach(r=>r.onclick=()=>detail(r.dataset.cid));
+}
+function renderOrders(){renderBdays();renderFails();
   const byId=Object.fromEntries(C.map(c=>[c.id,c]));
   // 결제 실패·처리 중인 시도는 기본으로 숨겨요 (상태 필터로 골라 볼 수 있어요)
   const L=O.filter(o=>F.ostatus?o.status===F.ostatus:!['pending','canceled'].includes(o.status));

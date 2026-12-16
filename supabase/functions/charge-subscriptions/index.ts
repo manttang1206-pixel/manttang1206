@@ -66,11 +66,20 @@ Deno.serve(async (req) => {
       const base = next.toISOString().slice(0, 10) <= today ? new Date(new Date(today + "T00:00:00Z").getTime() + s.weeks * 7 * 86400_000) : next;
       await db.from("subscriptions").update({ next_at: base.toISOString().slice(0, 10), last_charged_at: new Date().toISOString(), fail_count: 0 }).eq("customer_id", s.customer_id);
       results.push({ customer: s.customer_id, charged: q.amount, order: orderId });
+      // 고객 알림 (설정에서 '정기배송 결제 알림'을 끄면 안 가요)
+      await db.rpc("push_send", { cid: s.customer_id, kind: "sub", ref: "paid-" + orderId, title: "정기배송 결제 완료",
+        body: `${s.qty}봉 · ${q.amount.toLocaleString("ko-KR")}원 결제했어요. 보통 1~2일 안에 출발해요`, url: "?open=order&id=" + orderId });
     } catch (e) {
       if (orderId) await db.from("orders").update({ status: "canceled" }).eq("id", orderId);
       const fails = (s.fail_count ?? 0) + 1;
       await db.from("subscriptions").update({ fail_count: fails, active: fails < 3 }).eq("customer_id", s.customer_id);
       results.push({ customer: s.customer_id, failed: String((e as Error).message ?? e), fail_count: fails, stopped: fails >= 3 });
+      // 결제 실패는 꼭 알려요 (알림 설정과 상관없이 · 하루 한 번)
+      await db.rpc("push_send", { cid: s.customer_id, kind: "billfail", ref: today,
+        title: fails >= 3 ? "정기배송을 잠시 멈췄어요" : "정기배송 결제가 안 됐어요",
+        body: fails >= 3 ? "3번 연속 결제가 안 됐어요. 카드를 바꾸고 정기배송을 다시 켜 주세요"
+          : `카드 한도나 유효기간을 확인해 주세요. 내일 아침에 다시 결제해요 (${fails}/3)`,
+        url: "?open=pay" }).then(() => {}, () => {});
     }
   }
   return json({ date: today, due: due?.length ?? 0, results });

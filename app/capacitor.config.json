@@ -27,5 +27,5 @@
     "contentInset": "never",
     "limitsNavigationsToAppBoundDomains": false
   },
-  "appendUserAgent": "ManchelinApp"
+  "appendUserAgent": "ManchelinApp/1.1"
 }

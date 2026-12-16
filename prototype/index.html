@@ -1707,7 +1707,7 @@ async function settingsSheet(){
     '<div><div class="h2s" style="margin-bottom:8px">알림</div>'+permRow+'</div>'+
     '<div class="mlist" style="border:0">'+NOTI.map(x=>sw(x[0],x[1],x[2],n[x[0]]!==false)).join('')+sw('mkt','혜택 · 이벤트 소식','쿠폰, 신상품, 이벤트를 알려드려요 (마케팅 수신 동의)',mk)+'</div>'+
     '<div><div class="h2s" style="margin-bottom:8px">화면</div><div class="mlist" style="border:0">'+sw('big','큰 글씨로 보기','글자와 버튼을 크게 보여드려요',!!S.big)+'</div></div>'+
-    '<div class="box2"><span class="k">앱 정보</span><span class="v">맨슐랭 '+(inApp()?'앱':'웹')+' · 화면 버전 '+(window.MANCHELIN_BUILD||'-')+'<br>알림 연결: '+(P?(perm==='granted'?(S.pushOn?'연결됨':'등록 중'):'꺼짐'):'지원 안 함')+'</span></div>'+
+    '<div class="box2"><span class="k">앱 정보</span><span class="v">맨슐랭 '+(inApp()?'앱':'웹')+' · 화면 버전 '+(window.MANCHELIN_BUILD||'-')+'<br>앱 버전: '+((navigator.userAgent.match(/ManchelinApp\/?([\d.]*)/)||[])[1]||(inApp()?'1.0':'-'))+'<br>알림 연결: '+(P?(perm==='granted'?(S.pushOn?'연결됨':'등록 중'):'꺼짐'):'지원 안 함')+'</span></div>'+
     '<button class="ghostbtn" id="stClose" style="padding:14px">닫기</button>');
   $('stClose').onclick=close;
   if($('stPush'))$('stPush').onclick=async()=>{const b=$('stPush');b.disabled=true;b.textContent='알림을 켜는 중…';const r=await setupPush(true);

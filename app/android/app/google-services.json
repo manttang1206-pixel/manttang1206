@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "366921623125",
+    "project_id": "man-ch-elin",
+    "storage_bucket": "man-ch-elin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:366921623125:android:2bc254542126544ffb56dc",
+        "android_client_info": {
+          "package_name": "kr.co.manchelin.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9DzcJhpat60Xh1FPfyydTqHLrbLl9SQE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

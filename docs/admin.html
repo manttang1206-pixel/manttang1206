@@ -221,7 +221,7 @@ td.wrap2{white-space:normal;min-width:160px}
         <tbody id="dBody"></tbody></table></div>
     </section>
     <section id="tab-inq" hidden><div id="qList" class="qlist"></div></section>
-    <section id="tab-metrics" hidden><div id="mBox"></div></section>
+    <section id="tab-metrics" hidden><div id="mBox"></div><div id="errBox"></div></section>
     <section id="tab-coupons" hidden>
       <div class="cpmk">
         <div><b>명함 쿠폰 번호 만들기</b><p>번호 1개 = 명함 1장. 가입할 때 넣으면 30,000원 쿠폰(1만원 × 3장)과 스탬프 1개가 들어가요. 번호마다 <b>한 번만</b> 쓸 수 있어요.</p></div>
@@ -444,7 +444,19 @@ function renderInq(){
     Object.assign(Q.find(x=>x.id===id),v);renderInq();toast('답변을 보냈어요')});
 }
 // ---------- 성장 지표 (매각·투자 때 보는 숫자) ----------
-function renderMetrics(){
+// 최근 7일 앱 오류 (고객 폰에서 자동으로 보내요) — 같은 오류는 묶어서
+async function renderErrs(){
+  let L=[];
+  if(MOCK)L=[{kind:'js-error',msg:'예시) Cannot read properties of null @index.html:1200',created_at:new Date()}];
+  else{const r=await sb.from('client_logs').select('kind,msg,created_at,customer_id').in('kind',['js-error','js-reject','save-fail']).gte('created_at',new Date(Date.now()-7*DAY).toISOString()).order('id',{ascending:false}).limit(300);if(r.error)return;L=r.data}
+  const g={};L.forEach(x=>{const k=x.kind+'|'+x.msg;(g[k]||(g[k]={x,n:0,u:new Set()})).n++;if(x.customer_id)g[k].u.add(x.customer_id)});
+  const G=Object.values(g).sort((a,b)=>b.n-a.n).slice(0,15);
+  $('errBox').innerHTML='<div class="mh">앱 오류 (최근 7일)</div>'+(G.length?'<div class="tblwrap"><table class="mt"><thead><tr><th>종류</th><th>내용</th><th>횟수</th><th>고객</th><th>마지막</th></tr></thead><tbody>'+
+    G.map(e=>'<tr><td>'+({'js-error':'화면 오류','js-reject':'처리 오류','save-fail':'저장 실패'}[e.x.kind]||e.x.kind)+'</td><td class="wrap2" style="font-size:12px;text-align:left">'+esc(e.x.msg||'')+'</td><td class="num">'+e.n+'</td><td class="num">'+e.u.size+'명</td><td class="num">'+ymd(e.x.created_at)+'</td></tr>').join('')+
+    '</tbody></table></div><p style="color:var(--muted);font-size:12px;margin-top:8px">같은 오류가 여러 고객에게 반복되면 개발자에게 이 표를 보여주세요.</p>'
+    :'<p style="color:var(--muted);font-size:13px">최근 7일 동안 앱 오류가 없어요 👍</p>');
+}
+function renderMetrics(){renderErrs();
   const P=O.filter(o=>SHIPPABLE.includes(o.status)), by={};
   P.forEach(o=>{const b=by[o.customer_id]||(by[o.customer_id]={n:0,rev:0,first:o.created_at,dates:[]});b.n++;b.rev+=o.amount;b.dates.push(new Date(o.created_at));if(new Date(o.created_at)<new Date(b.first))b.first=o.created_at});
   const buyers=Object.keys(by), rep=buyers.filter(k=>by[k].n>=2).length, rev=P.reduce((a,o)=>a+o.amount,0);

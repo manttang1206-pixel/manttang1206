@@ -119,7 +119,7 @@
   function push() {
     if (busy) { again = true; return; }
     busy = true;
-    pushProfile().catch(function (e) { console.warn('[맨슐랭] 저장 실패, 다음에 다시 시도해요', e); })
+    pushProfile().catch(function (e) { console.warn('[맨슐랭] 저장 실패, 다음에 다시 시도해요', e); if (navigator.onLine) log('save-fail', (e && (e.message || e.code)) || String(e)); })
       .then(function () { busy = false; registerPush(); if (again) { again = false; push(); } });
   }
 
@@ -377,7 +377,9 @@
   }
 
   // ---------- 진단 기록 ----------
+  var logN = 0;
   async function log(kind, msg) {
+    if (++logN > 30) return;   // 한 번 열 때 최대 30개 (같은 오류 반복으로 쌓이지 않게)
     try { await ready(); await sb.from('client_logs').insert({ kind: String(kind).slice(0, 40), msg: String(msg == null ? '' : msg).slice(0, 1000), ua: navigator.userAgent.slice(0, 200) }); } catch (e) {}
   }
   window.addEventListener('error', function (e) { log('js-error', (e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });

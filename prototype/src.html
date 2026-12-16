@@ -1637,15 +1637,19 @@ function celebrate(){
 // 푸시 알림 (안드로이드 앱) · 알림을 누르면 해당 화면으로
 // =====================================================================
 const inApp=()=>/ManchelinApp/.test(navigator.userAgent)||!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-const pushPlugin=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==='android'&&C.Plugins&&C.Plugins.PushNotifications||null};
+// 원격 화면에서는 플러그인을 이름으로 직접 불러와야 해요
+const pushPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||C.getPlatform()!=='android')return null;
+  if(C.Plugins&&C.Plugins.PushNotifications)return C.Plugins.PushNotifications;
+  if(C.isPluginAvailable&&!C.isPluginAvailable('PushNotifications'))return null;
+  try{return pushPlugin.p||(pushPlugin.p=C.registerPlugin('PushNotifications'))}catch(e){return null}};
 async function setupPush(force){
   const C=window.Capacitor, L=(m)=>{if(window.MDB&&MDB.log)MDB.log('push',m)};
   if(!S.owner||(setupPush.done&&!force))return;
   if(!C||!C.isNativePlatform){if(inApp())L('no Capacitor bridge');return}
   if(!C.isNativePlatform()){if(inApp())L('not native');return}
   if(C.getPlatform()!=='android')return;
-  if(!C.Plugins||!C.Plugins.PushNotifications)return L('no plugin: '+Object.keys(C.Plugins||{}).join(','));
-  const P=C.Plugins.PushNotifications;
+  const P=pushPlugin();
+  if(!P)return L('no plugin: available='+(C.isPluginAvailable?C.isPluginAvailable('PushNotifications'):'?')+' '+Object.keys(C.Plugins||{}).join(','));
   if(setupPush.done){try{let p=await P.checkPermissions();if(p.receive!=='granted')p=await P.requestPermissions();L('permission(again): '+p.receive);if(p.receive==='granted')await P.register();return p.receive}catch(e){L('error: '+(e&&e.message||e));return 'error'}}
   setupPush.done=true;
   try{

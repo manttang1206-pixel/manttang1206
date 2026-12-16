@@ -1,7 +1,7 @@
 # 보안 점검: 임시 고객으로 다른 고객 데이터·관리자 기능에 접근을 시도해요. 모든 줄이 [] 또는 403/400/404 여야 정상.
 # 사용법: 임시 익명 사용자 토큰/ID를 atk_tok, atk_id 파일에 넣고 실행. 끝나면 auth.users에서 그 사용자를 지워요.
 K=$(grep -o "supabaseAnonKey: '[^']*'" docs/config.js | cut -d"'" -f2); U=https://ctmmbihxmbsjpecmxpal.supabase.co
-TOK=$(cat /tmp/claude-0/s/528077564121/scratchpad/atk_tok); ID=$(cat /tmp/claude-0/s/528077564121/scratchpad/atk_id); V=0fd022d4-044c-4bcc-86e8-b311a0577b92
+TOK=$(cat ${ATK_DIR:-.}/atk_tok); ID=$(cat ${ATK_DIR:-.}/atk_id); V=${1:?대상 고객 id를 첫 번째 인자로 주세요}
 H=(-H "apikey: $K" -H "Authorization: Bearer $TOK" -H "Content-Type: application/json")
 t(){ printf '%-44s ' "$1"; shift; curl -s "$@" -w " [%{http_code}]" | head -c 230; echo; }
 t "make own customer row" -X POST "$U/rest/v1/customers" "${H[@]}" -H "Prefer: return=minimal" -d "{\"id\":\"$ID\",\"name\":\"공격자\",\"phone\":\"010-0000-0001\",\"invite_code\":\"MJATK$RANDOM\"}"
@@ -33,10 +33,10 @@ t "admin_metrics rpc" -X POST "$U/rest/v1/rpc/admin_metrics" "${H[@]}" -d '{}'
 t "vault fcm key rpc" -X POST "$U/rest/v1/rpc/fcm_service_account" "${H[@]}" -d '{}'
 t "push_send rpc" -X POST "$U/rest/v1/rpc/push_send" "${H[@]}" -d "{\"cid\":\"$V\",\"kind\":\"x\",\"ref\":\"x\",\"title\":\"x\",\"body\":\"x\"}"
 t "revert victim order rpc" -X POST "$U/rest/v1/rpc/revert_order" "${H[@]}" -d '{"oid":"2d3ed47a-0000-0000-0000-000000000000","reason":"x"}'
-t "change victim order addr" -X POST "$U/rest/v1/rpc/change_order_addr" "${H[@]}" -d "{\"oid\":\"$(bash /tmp/claude-0/s/528077564121/scratchpad/sq.sh -c "select id from orders where customer_id='$V' limit 1" | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["id"])')\",\"a\":{\"addr\":\"x\"}}"
+t "change victim order addr" -X POST "$U/rest/v1/rpc/change_order_addr" "${H[@]}" -d "{\"oid\":\"$(bash ${SQ:-./sq.sh} -c "select id from orders where customer_id='$V' limit 1" | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["id"])')\",\"a\":{\"addr\":\"x\"}}"
 t "list victim photos" -X POST "$U/storage/v1/object/list/pet-photos" "${H[@]}" -d "{\"prefix\":\"$V\"}"
 t "list backups" -X POST "$U/storage/v1/object/list/backups" "${H[@]}" -d '{"prefix":""}'
-OID=$(bash /tmp/claude-0/s/528077564121/scratchpad/sq.sh -c "select id from orders where customer_id='$V' order by created_at desc limit 1" | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["id"])')
+OID=$(bash ${SQ:-./sq.sh} -c "select id from orders where customer_id='$V' order by created_at desc limit 1" | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["id"])')
 t "fn my-order receipt victim order" -X POST "$U/functions/v1/my-order" "${H[@]}" -H "x-region: ap-northeast-2" -d "{\"action\":\"receipt\",\"orderId\":\"$OID\"}"
 t "fn my-order cancel victim order" -X POST "$U/functions/v1/my-order" "${H[@]}" -H "x-region: ap-northeast-2" -d "{\"action\":\"cancel\",\"orderId\":\"$OID\"}"
 t "fn admin-refund as customer" -X POST "$U/functions/v1/admin-refund" "${H[@]}" -H "x-region: ap-northeast-2" -d "{\"orderId\":\"$OID\",\"reason\":\"x\"}"

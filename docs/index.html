@@ -1669,7 +1669,7 @@ function celebrate(){
 // =====================================================================
 const inApp=()=>/ManchelinApp/.test(navigator.userAgent)||!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 // 원격 화면에서는 플러그인을 이름으로 직접 불러와야 해요
-const pushPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||C.getPlatform()!=='android')return null;
+const pushPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform()||!/^(android|ios)$/.test(C.getPlatform()))return null;
   if(C.Plugins&&C.Plugins.PushNotifications)return C.Plugins.PushNotifications;
   if(C.isPluginAvailable&&!C.isPluginAvailable('PushNotifications'))return null;
   try{return pushPlugin.p||(pushPlugin.p=C.registerPlugin('PushNotifications'))}catch(e){return null}};
@@ -1678,17 +1678,17 @@ async function setupPush(force){
   if(!S.owner||(setupPush.done&&!force))return;
   if(!C||!C.isNativePlatform){if(inApp())L('no Capacitor bridge');return}
   if(!C.isNativePlatform()){if(inApp())L('not native');return}
-  if(C.getPlatform()!=='android')return;
+  const OS=C.getPlatform();if(OS!=='android'&&OS!=='ios')return;
   const P=pushPlugin();
   if(!P)return L('no plugin: available='+(C.isPluginAvailable?C.isPluginAvailable('PushNotifications'):'?')+' '+Object.keys(C.Plugins||{}).join(','));
   if(setupPush.done){try{let p=await P.checkPermissions();if(p.receive!=='granted')p=await P.requestPermissions();L('permission(again): '+p.receive);if(p.receive==='granted')await P.register();return p.receive}catch(e){L('error: '+(e&&e.message||e));return 'error'}}
   setupPush.done=true;
   try{
-    P.addListener('registration',t=>{S.pushOn=true;save();L('registered');if(window.MDB)MDB.registerPush(t.value,'android')});
+    P.addListener('registration',t=>{S.pushOn=true;save();L('registered');if(window.MDB)MDB.registerPush(t.value,OS)});
     P.addListener('registrationError',e=>L('registrationError: '+JSON.stringify(e)));
     P.addListener('pushNotificationReceived',n=>{toast(n.title||'새 알림이 왔어요');if(window.MDB)MDB.refresh()});
     P.addListener('pushNotificationActionPerformed',a=>{const u=a.notification&&a.notification.data&&a.notification.data.url;if(u)openDeep(u)});
-    try{await P.createChannel({id:'manchelin',name:'맨슐랭 알림',description:'배송 출발, 정기배송 결제 예정, 사료 떨어짐, 문의 답변',importance:4})}catch(e){}
+    if(OS==='android')try{await P.createChannel({id:'manchelin',name:'맨슐랭 알림',description:'배송 출발, 정기배송 결제 예정, 사료 떨어짐, 문의 답변',importance:4})}catch(e){}
     let p=await P.checkPermissions();
     if(p.receive!=='granted'&&p.receive!=='denied')p=await P.requestPermissions();
     L('permission: '+p.receive);
@@ -1857,7 +1857,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1216.2153"</script>
+<script>window.MANCHELIN_BUILD="1216.2232"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

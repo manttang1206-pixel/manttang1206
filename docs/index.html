@@ -855,6 +855,7 @@ html.big .milestone{flex-wrap:wrap}
   <div class="field"><span class="flab">못 먹는 재료 <em class="opt">선택</em></span><div class="tags" data-k="allergy"></div></div>
   <div class="feedbox" id="feedPrev" aria-live="polite"></div>
   <button class="primary" id="su2Next">다음</button>
+  <button class="linkbtn" id="petDel" hidden>이 아이 정보 지우기</button>
 </div>
 
 <!-- ===== 가입 3: 쿠폰 · 동의 ===== -->
@@ -976,6 +977,9 @@ const init=()=>({pets:[],cur:0,owner:null,consent:null,source:{},first:null,orde
   pet:newPet(),
   dormant:false,reason:null,comeback:0,friendDisc:0,mode:'once',weeks:6,sub:null});
 let S=init();
+// 복사: 클립보드 → 옛 방식 → 그래도 안 되면 화면에 보여주기
+function copyTxt(t,msg){const old=()=>{try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();toast(ok?msg:t)}catch(e){toast(t)}};
+  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>toast(msg),old);else old()}catch(e){old()}}
 function save(){try{const o=Object.assign({},S);delete o.pet;localStorage.setItem(STORE,JSON.stringify(o))}catch(e){}}
 function load(){try{const t=localStorage.getItem(STORE);if(!t)return;const d=JSON.parse(t);S=Object.assign(init(),d);
   S.pets=(d.pets&&d.pets.length?d.pets:(d.pet?[d.pet]:[])).map(x=>Object.assign(newPet(),x));S.cur=Math.min(S.cur||0,Math.max(0,S.pets.length-1));
@@ -1137,7 +1141,7 @@ function josa(name,a,b){const c=name.charCodeAt(name.length-1);return (c>=0xAC00
 function renderPets(){
   $('petSw').innerHTML=S.pets.map((p,i)=>'<button class="pchip'+(i===S.cur?' on':'')+'" data-i="'+i+'"><span class="pa">'+(p.photo?'<img alt="" src="'+p.photo+'">':esc(p.name[0]||'?'))+'</span>'+esc(p.name)+'</button>').join('')+
     '<button class="pchip add" id="petAdd"><span class="pa">+</span>아이 추가</button>';
-  $('petSw').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{S.cur=+b.dataset.i;S.pet=S.pets[S.cur];save();render()});
+  $('petSw').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(+b.dataset.i===S.cur)return editPet();S.cur=+b.dataset.i;S.pet=S.pets[S.cur];save();render()});
   $('petAdd').onclick=addPet;
 }
 // 마지막 주문 + 하루 급여량(여러 마리 합산)으로 사료가 떨어지는 날 계산
@@ -1312,9 +1316,10 @@ function close(){$('scrim').hidden=true}
 // 결제 서버(토스 자동결제)가 연결돼 있으면 true
 const LIVE=()=>!!(window.MDB&&MDB.live);
 const shieldIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
-function cardSheet(){
+function cardSheet(change){
+  try{change?sessionStorage.setItem('mCardFrom','pay'):sessionStorage.removeItem('mCardFrom')}catch(e){}
   if(LIVE()){
-    sheet('<h3>카드를 한 번만 등록해 주세요</h3><p class="lead">등록해 두면 다음부터는 버튼 한 번으로 결제돼요</p>'+
+    sheet('<h3>'+(change?'결제 카드를 바꿀까요?':'카드를 한 번만 등록해 주세요')+'</h3><p class="lead">등록해 두면 다음부터는 버튼 한 번으로 결제돼요</p>'+
       '<div class="steps3"><div><b>1</b><span>토스 화면에서<br>카드 정보 입력</span></div><div><b>2</b><span>맨슐랭으로<br>자동으로 돌아와요</span></div><div><b>3</b><span>다음부턴<br>버튼 한 번 결제</span></div></div>'+
       '<button class="primary" id="tossCard">카드 등록하기</button>'+
       '<div class="secure">'+shieldIco+'카드 번호는 토스페이먼츠에만 안전하게 보관되고, 맨슐랭에는 남지 않아요</div>');
@@ -1329,7 +1334,7 @@ function cardSheet(){
   '<div class="field"><label for="bd">생년월일 6자리</label><input id="bd" inputmode="numeric" value="900101"></div>'+
   '<button class="primary" id="saveCard">등록하고 계속하기</button>'+
   '<div class="secure">'+shieldIco+'연습 모드예요. 실제로 결제되지 않아요</div>');
-  $('saveCard').onclick=()=>{const n=$('cn').value.replace(/\D/g,'');S.card={name:'현대카드 ••'+n.slice(-2)};confirmSheet()};
+  $('saveCard').onclick=()=>{const n=$('cn').value.replace(/\D/g,'');S.card={name:'현대카드 ••'+n.slice(-2)};if(change){save();toast('카드를 바꿨어요');menuGo('pay')}else confirmSheet()};
 }
 // 서버 견적을 화면용 모양으로
 function mapQ(q){return {unit:q.unit,sub:q.sub,free:q.free,cpn:q.coupon,friend:q.friend,comeback:q.comeback,cb:q.friend+q.comeback,credit:q.credit,ship:q.ship,pay:q.amount,balance:q.credit_balance,member:q.member}}
@@ -1490,7 +1495,9 @@ async function billingReturn(){
   else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
   try{
     const c=await MDB.finishCard(QS.get('authKey'),QS.get('customerKey'));
-    if(inApp){S.pm='SAVED';toast(c.name+' 등록 완료! 이제 버튼 한 번이면 결제돼요');confirmSheet()}
+    let from='';try{from=sessionStorage.getItem('mCardFrom')||'';sessionStorage.removeItem('mCardFrom')}catch(e){}
+    if(inApp&&from==='pay'){toast(c.name+'(으)로 바꿨어요'+(S.sub?' · 정기배송도 이 카드로 결제돼요':''));menuGo('pay')}
+    else if(inApp){S.pm='SAVED';toast(c.name+' 등록 완료! 이제 버튼 한 번이면 결제돼요');confirmSheet()}
     else billScreen('✓','카드 등록이 끝났어요',c.name+'이(가) 등록됐어요.<br><b>이 창을 닫고 홈 화면의 맨슐랭 앱으로 돌아가 주세요.</b><br>앱에서 [주문하기]를 누르면 바로 결제돼요.',
       '<button class="primary" onclick="window.close()">이 창 닫기</button><p class="sub" style="text-align:center;margin:0">창이 안 닫히면 위쪽의 <b>완료</b>나 <b>×</b>를 눌러주세요</p>');
   }catch(e){
@@ -1516,10 +1523,10 @@ function inviteSheet(){
     '</div>'+
     '<div class="codebox"><output id="myCode">'+S.myCode+'</output><button id="copy">코드 복사</button></div>'+
     '<button class="primary" id="share">초대 링크 보내기</button>');
-  $('copy').onclick=()=>{const c=$('myCode').textContent;try{navigator.clipboard.writeText(c).then(()=>toast('초대 코드를 복사했어요'),()=>toast('초대 코드: '+c))}catch(e){toast('초대 코드: '+c)}};
+  $('copy').onclick=()=>copyTxt($('myCode').textContent,'초대 코드를 복사했어요');
   $('share').onclick=()=>{const link=location.origin+location.pathname+'?ref='+S.myCode, text=S.pet.name+' 보호자가 맨슐랭을 추천했어요. 첫 주문 10,000원 할인!';
     if(navigator.share){navigator.share({title:'맨슐랭',text:text,url:link}).catch(()=>{})}
-    else{try{navigator.clipboard.writeText(text+' '+link).then(()=>toast('초대 링크를 복사했어요. 카카오톡에 붙여넣어 주세요'))}catch(e){toast(link)}}};
+    else copyTxt(text+' '+link,'초대 링크를 복사했어요. 카카오톡에 붙여넣어 주세요')};
 }
 const IC={
   box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
@@ -1578,9 +1585,11 @@ function menuGo(m){
     if(S.friendDisc)r.push(['친구 초대 첫 주문 쿠폰','10,000원','첫 주문']);
     if(S.comeback)r.push(['다시 만나서 반가워요 쿠폰','10,000원','다음 주문']);
     return sheet('<h3>쿠폰함</h3><div class="olist">'+(r.length?r.map(x=>'<div class="oi"><div>'+x[0]+'<span>'+x[1]+'</span></div><span class="st">'+x[2]+'</span></div>').join(''):'<p class="lead" style="margin:0">지금 쓸 수 있는 쿠폰이 없어요</p>')+'</div>');}
-  if(m==='pay')return sheet('<h3>결제 카드 · 배송지</h3><div class="cardrow"><div class="chipcard"></div><div class="tx">'+(S.card?S.card.name:'등록된 카드 없음')+'<span>'+(S.card?'간편결제에 쓰는 카드':'첫 주문 때 한 번만 등록해요')+'</span></div><button>'+(S.card?'변경':'등록')+'</button></div>'+
-    '<div class="cardrow"><div class="tx">'+(S.owner?S.owner.addr+' '+S.owner.addr2:'-')+'<span>기본 배송지 · '+(S.owner?S.owner.name+' · '+S.owner.phone:'')+'</span></div><button id="addrEdit">변경</button></div>');
+  if(m==='pay'){sheet('<h3>결제 카드 · 배송지</h3><div class="cardrow"><div class="chipcard"></div><div class="tx">'+(S.card?S.card.name:'등록된 카드 없음')+'<span>'+(S.card?'간편결제'+(S.sub?' · 정기배송':'')+'에 쓰는 카드':'첫 주문 때 한 번만 등록해요')+'</span></div><button id="cardEdit">'+(S.card?'변경':'등록')+'</button></div>'+
+    '<div class="cardrow"><div class="tx">'+(S.owner?S.owner.addr+' '+(S.owner.addr2||''):'-')+'<span>기본 배송지 · '+(S.owner?S.owner.name+' · '+S.owner.phone:'')+'</span></div><button id="addrEdit">변경</button></div>');
   if($('addrEdit'))$('addrEdit').onclick=()=>{close();editProfile()};
+  if($('cardEdit'))$('cardEdit').onclick=()=>cardSheet(true);
+  return}
   if(m==='help')return helpSheet();
   if(m==='settings')return settingsSheet();
 }
@@ -1876,7 +1885,7 @@ async function moveSheet(){
     '<p class="lead" style="margin:0;text-align:center">'+pad(t.getHours())+':'+pad(t.getMinutes())+'까지 · 한 번만 쓸 수 있어요</p>'+
     '<div class="box2"><span class="k">알아두세요</span><span class="v">옮긴 뒤에도 이 폰에서 계속 쓸 수 있어요. 코드는 다른 사람에게 알려주지 마세요.</span></div>'+
     '<button class="primary" id="mvCopy">코드 복사하기</button><button class="ghostbtn" id="mvOk" style="padding:14px">닫기</button>');
-  $('mvOk').onclick=close;$('mvCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(c).then(()=>toast('코드를 복사했어요'),()=>toast(c))};
+  $('mvOk').onclick=close;$('mvCopy').onclick=()=>copyTxt(c,'코드를 복사했어요');
 }
 function haveSheet(){
   sheet('<h3>쓰던 계정 불러오기</h3><p class="lead">전에 쓰던 폰에서 <b>메뉴 → 설정 → 다른 폰으로 옮기기</b>를 누르면 8자리 코드가 나와요.</p>'+
@@ -1933,8 +1942,8 @@ let EDIT=false, ADD=false, PREV=null;
 function fillPetForm(P){$('pName').value=P.name||'';$('pBreed').value=P.breed||'';$('pBirth').value=P.birth||'';$('pKg').value=P.kg||'';
   $('pv').innerHTML=P.photo?'<img alt="" src="'+P.photo+'">':'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';}
 function addPet(){ADD=true;EDIT=false;PREV=S.cur;S.pet=newPet();fillPetForm(S.pet);fillTags();$('su2Title').textContent='새 아이를 소개해 주세요';$('su2Next').textContent='추가하기';document.querySelector('#su2 .stepdots').hidden=true;show('su2')}
-$('su1Back').onclick=()=>EDIT?(show('home'),render()):show('su0');
-$('su2Back').onclick=()=>{if(ADD){ADD=false;S.pet=S.pets[PREV]||S.pets[0];document.querySelector('#su2 .stepdots').hidden=false;show('home');render()}else show('su1')};
+$('su1Back').onclick=()=>EDIT?($('petDel').hidden=true,EDIT=false,show('home'),render()):show('su0');
+$('su2Back').onclick=()=>{if(PETONLY){PETONLY=false;EDIT=false;delete S.ownerDraft;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;show('home');render();return}if(ADD){ADD=false;S.pet=S.pets[PREV]||S.pets[0];document.querySelector('#su2 .stepdots').hidden=false;show('home');render()}else show('su1')};
 $('su3Back').onclick=()=>show('su2');
 function su0(){
   const c=QS.get('c'), r=QS.get('ref');
@@ -1987,7 +1996,7 @@ $('su2Next').onclick=()=>{
   if(!P.sex)return toast('성별을 골라주세요');
   if(!P.neut)return toast('중성화 여부를 골라주세요');
   if(ADD){ADD=false;S.pets.push(S.pet);S.cur=S.pets.length-1;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast(P.name+josa(P.name,'이','')+'를 추가했어요. 정기배송 추천도 '+S.pets.length+'마리 기준으로 바뀌어요')}
-  if(EDIT){S.owner=Object.assign(S.owner||{},S.ownerDraft);delete S.ownerDraft;EDIT=false;sync();show('home');render();return toast('정보를 저장했어요')}
+  if(EDIT){S.owner=Object.assign(S.owner||{},S.ownerDraft);delete S.ownerDraft;EDIT=false;PETONLY=false;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast('정보를 저장했어요')}
   $('cCode').value=QS.get('c')||'';$('rCode').value=QS.get('ref')||'';show('su3');
 };
 const ags=()=>[...document.querySelectorAll('.ag')];
@@ -2021,8 +2030,16 @@ function editProfile(){
   $('oName').value=o.name||'';$('oPhone').value=o.phone||'';$('oEmail').value=o.email||'';$('oZip').value=o.zip||'';$('oAddr').value=o.addr||'';$('oAddr2').value=o.addr2||'';
   fillPetForm(P); fillTags();
   $('su1Title').textContent='보호자 정보 수정';$('su2Title').textContent=P.name+' 정보 수정';$('su2Next').textContent='저장하기';
+  $('petDel').hidden=S.pets.length<2;
   show('su1');
 }
+// 아이 칩을 한 번 더 누르면 아이 정보만 바로 고쳐요
+let PETONLY=false;
+function editPet(){editProfile();S.ownerDraft={};PETONLY=true;document.querySelector('#su2 .stepdots').hidden=true;show('su2')}
+$('petDel').onclick=()=>{const P=S.pet;
+  sheet('<h3>'+esc(P.name)+' 정보를 지울까요?</h3><p class="lead">급여량·정기배송 추천이 남은 아이 기준으로 바뀌고, '+esc(P.name)+josa(P.name,'이','')+'의 생일·몸무게 기록도 함께 지워져요.</p><button class="primary" id="pdNo">취소</button><button class="danger" id="pdYes">지우기</button>');
+  $('pdNo').onclick=close;
+  $('pdYes').onclick=()=>{const i=S.pets.indexOf(P);if(i<0)return close();if(P.dbId)S.removedPets=(S.removedPets||[]).concat(P.dbId);S.pets.splice(i,1);S.cur=0;S.pet=S.pets[0];EDIT=false;PETONLY=false;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;delete S.ownerDraft;close();sync();show('home');render();toast(P.name+' 정보를 지웠어요')}};
 $('minus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();if(S.qty===FREE_SHIP-1)toast('3봉 미만은 배송비 3,500원이 붙어요')}};
 $('plus').onclick=()=>{if(S.qty<10){S.qty++;renderBar()}};
 async function needCard(next){if(S.card)return next();if(LIVE()){sheet('<div class="loading"><span></span>등록된 카드를 확인하고 있어요</div>');await MDB.refresh();if(S.card)return next()}cardSheet()}
@@ -2052,7 +2069,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1216.2321"</script>
+<script>window.MANCHELIN_BUILD="1216.2329"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

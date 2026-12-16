@@ -84,6 +84,15 @@
         Q.photoSynced = Q.photo.length;
       }
     }
+    // 보호자가 지운 아이: 표시해 둔 것만 지워요 (다른 폰에서 만든 아이를 실수로 지우지 않게)
+    if (st.removedPets && st.removedPets.length) {
+      var rm = st.removedPets.slice();
+      var dr = await sb.from('pets').delete().eq('customer_id', uid).in('id', rm);
+      if (dr.error) throw dr.error;
+      try { await sb.storage.from('pet-photos').remove(rm.map(function (id) { return uid + '/' + id + '.jpg'; })); } catch (e) {}
+      st.removedPets = (st.removedPets || []).filter(function (id) { return rm.indexOf(id) < 0; });
+      window.App.save();
+    }
     if (st.sub) {
       await sb.from('subscriptions').upsert({ customer_id: uid, weeks: st.sub.weeks, qty: st.sub.qty,
         next_at: new Date(st.sub.next).toISOString().slice(0, 10), active: true });

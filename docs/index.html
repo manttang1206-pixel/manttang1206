@@ -536,7 +536,7 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .toast{background:color-mix(in srgb,var(--ink) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:500}
 /* ===== toss-style layer: 여백, 가독성, 직관성 ===== */
 :root{
-  --bg:#F2F3F0; --surface:#FFFFFF; --raise:#F4F5F2; --ink:#1A1D1A; --muted:#6F756E; --faint:#B7BCB5; --line:#ECEEEA;
+  --bg:#F2F3F0; --surface:#FFFFFF; --raise:#F4F5F2; --ink:#1A1D1A; --muted:#646A63; --faint:#B7BCB5; --line:#ECEEEA; --gold:#86672F;
   --sub:#4B524B;
   --serif:var(--body); --word:var(--body); --latin:var(--body);
   --shadow:none;
@@ -1697,8 +1697,11 @@ const FAQ=[
   ['교환·반품은 어떻게 하나요?','상품을 받은 날부터 7일 안에 주문 화면의 [교환 · 반품 신청]으로 알려주세요. 단순 변심은 왕복 배송비가 들고, 개봉한 사료는 위생상 반품이 어려울 수 있어요. 상품에 문제가 있으면 배송비 없이 바꿔 드려요.'],
   ['아이가 잘 안 먹어요','첫 주문이라면 받은 날부터 14일 안에 100% 환불 보장을 신청할 수 있어요 (가구당 1번, 뜯은 1봉 기준). 1:1 문의로 남은 사료 사진과 아이 상태를 알려주시면 맨땅이가 직접 연락드릴게요. 처음 바꿀 때는 7일 정도에 걸쳐 원래 사료와 섞어서 바꾸면 잘 적응해요.'],
   ['급여량은 어떻게 정해지나요?','생일, 몸무게, 중성화, 활동량, 체형으로 수의영양학 표준 공식에 맞춰 계산해요. 몸무게를 기록하면 급여량과 정기배송 주기를 다시 계산해 드려요. 간식을 많이 먹는 날은 조금 줄여주세요.'],
-  ['정기배송을 건너뛰거나 쉬고 싶어요','홈 화면의 정기배송 카드에서 [건너뛰기], [날짜 변경], [잠시 쉬기]를 누르면 돼요. 결제일 전날까지 바꾸면 그대로 적용돼요. 해지도 언제든 할 수 있어요.'],
+  ['정기배송을 건너뛰거나 쉬고 싶어요','홈 화면의 정기배송 카드에서 [건너뛰기]나 [날짜 변경]을 누르면 돼요. [날짜 변경] 아래에서 1~3개월 쉬기도 할 수 있어요. 결제일 전날까지 바꾸면 그대로 적용돼요. 해지도 [주기·수량]에서 언제든 할 수 있어요.'],
   ['쿠폰은 어떻게 쓰나요?','명함 쿠폰은 주문마다 1장(10,000원)씩 자동으로 적용돼요. 친구 초대 쿠폰은 결제할 때 [초대 쿠폰 쓰기]를 켜면 한 번에 모두 쓸 수 있어요.'],
+  ['결제 카드를 바꾸고 싶어요','메뉴 → [결제 카드 · 배송지] → 카드 옆 [변경]을 누르면 토스 화면에서 새 카드를 등록해요. 정기배송도 새 카드로 결제돼요. 카드 번호는 토스페이먼츠에만 보관되고 맨슐랭에는 남지 않아요.'],
+  ['폰을 바꿨어요 · 폰을 잃어버렸어요','폰을 바꾸기 전에 [설정 · 알림] → [다른 폰으로 옮기기]에서 코드를 받아 새 폰 첫 화면의 [다른 폰에서 쓰던 계정이 있어요]에 넣으면 스탬프·쿠폰·아이 정보가 그대로 옮겨져요. 폰을 잃어버렸다면 카카오톡이나 전화로 알려주세요. 본인 확인 후 옮기기 코드를 보내 드려요.'],
+  ['여러 마리를 키워요','홈 화면 아이 이름 옆 [+ 아이 추가]로 등록하면 급여량과 정기배송 주기가 모든 아이 기준으로 계산돼요. 아이 이름을 한 번 더 누르면 그 아이 정보를 고치거나 지울 수 있어요.'],
   ['사료는 어떻게 보관하나요?','개봉 후에는 지퍼를 꼭 닫아 햇빛이 없고 서늘한 곳에 두세요. 냉장 보관은 습기가 생길 수 있어서 권하지 않아요. 개봉 후 한 달 안에 먹이는 게 가장 좋아요.'],
 ];
 const QCAT=[['order','주문'],['delivery','배송'],['return','교환·반품'],['product','상품·급여'],['pay','결제·쿠폰'],['etc','기타']];
@@ -2080,7 +2083,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1216.2338"</script>
+<script>window.MANCHELIN_BUILD="1216.2340"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

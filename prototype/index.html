@@ -408,6 +408,18 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .runout .ro-h{font-family:var(--serif);font-size:19px;line-height:1.4}
 .runout .ro-h b{color:var(--gold)}
 .runout p{margin:0;font-size:13px;color:var(--muted)}
+.pinfo{display:flex;flex-direction:column;gap:14px}
+.phero{display:flex;gap:14px;align-items:center}
+.phero img{width:76px;height:76px;border-radius:16px;object-fit:cover;background:var(--raise)}
+.phero b{display:block;font-family:var(--serif);font-size:18px}
+.phero span{font-size:13px;color:var(--muted)}
+.ptbl{width:100%;border-collapse:collapse;font-size:13px}
+.ptbl th,.ptbl td{padding:9px 6px;border-top:1px solid var(--line);text-align:left}
+.ptbl th{color:var(--muted);font-weight:500}
+.ptbl td.r{text-align:right;font-variant-numeric:tabular-nums}
+.ptbl tr.on td{font-weight:700;background:var(--raise)}
+.warnbox{border:1.5px solid #C0583A;background:rgba(192,88,58,.08);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--ink)}
+.warnbox b{color:#C0583A}
 .linkbtn{background:none;border:0;padding:6px;margin:-8px auto 0;display:block;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .bigcode{font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:700;letter-spacing:.12em;text-align:center;padding:18px 10px;border:1.5px dashed var(--gold);border-radius:14px;background:var(--raise);color:var(--ink)}
 .care{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
@@ -771,6 +783,7 @@ html.big .milestone{flex-wrap:wrap}
   <div id="su0Gift"></div>
   <button class="primary" id="su0Go">회원가입하고 시작하기</button>
   <button class="linkbtn" id="su0Have">다른 폰에서 쓰던 계정이 있어요</button>
+  <button class="linkbtn" id="su0Info" style="margin-top:0">맨슐랭은 어떤 사료인가요?</button>
   <ul class="perkmini">
     <li>스탬프 3개를 모으면 회원가 25,000원</li>
     <li>카드 한 번 등록하면 다음부터 버튼 한 번으로 주문</li>
@@ -1166,8 +1179,8 @@ function renderCare(){
   el.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>fitAnswer(b.dataset.fit));
 }
 function mixSheet(){
-  const P=S.pet, g=feed(P).g, c=careInfo(), cur=c?Math.min(Math.max(0,c.k),6):-1;
-  sheet('<h3>사료 바꾸는 7일</h3><p class="lead">'+esc(P.name)+' 하루 급여량 <b>'+g+'g</b> 기준이에요. 기존 사료는 평소 양에서 줄여 주세요.</p>'+
+  const P=S.pet, has=!!(S.owner&&P&&P.kg>0&&P.birth), g=has?feed(P).g:Math.round(70*Math.pow(5,.75)*1.6/KCAL_PER_G), c=has?careInfo():null, cur=c?Math.min(Math.max(0,c.k),6):-1;
+  sheet('<h3>사료 바꾸는 7일</h3><p class="lead">'+(has?esc(P.name)+' 하루 급여량':'5kg 성견 예시 · 하루 급여량')+' <b>'+g+'g</b> 기준이에요. 기존 사료는 평소 양에서 줄여 주세요.</p>'+
     '<div class="mixt">'+MIX.map((p,i)=>'<div class="'+(i===cur?'on':'')+'"><span>'+(i+1)+'일차'+(i===cur?' · 오늘':'')+'</span><span class="bar2"><i style="width:'+p+'%"></i></span><span class="g">'+(p===100?g+'g':Math.round(g*p/100)+'g · '+p+'%')+'</span></div>').join('')+'</div>'+
     '<ul class="tips"><li>변이 묽어지면 <b>이전 단계로 하루 더</b> 머물러요</li><li>잘 안 먹으면 <b>전자레인지에 10초</b> 데워 향을 살려 주세요 (뜨겁지 않은지 꼭 확인)</li><li><b>제한급식</b>: 정해진 시간에 주고 15분 뒤 치워요. 전환 기간엔 간식을 줄여요</li><li>개봉 후에는 <b>지퍼를 꼭 닫아</b> 서늘한 곳에 보관해요</li></ul>'+
     '<button class="primary" id="mxOk">확인</button>');
@@ -1316,9 +1329,10 @@ function confirmSheet(sq){
     (sub?'<div class="subbox"><div class="subnote">'+feedLine()+'</div><div class="h">얼마나 자주 받을까요?</div>'+plansHtml(S.qty,S.weeks)+
       '<div class="subnote">사료가 떨어지기 2~3일 전에 도착하도록 맞췄어요. 다음 배송은 <b>'+md(nxt)+' ('+dow(nxt)+')</b>에 자동으로 결제돼요. 결제 3일 전에 알려드리고, 언제든 건너뛰거나 해지할 수 있어요.</div></div>':'');
   const cbLabel=sq?(q.friend?'친구 초대 첫 주문 쿠폰':'다시 만나서 반가워요 쿠폰'):(S.friendDisc?'친구 초대 첫 주문 쿠폰':'다시 만나서 반가워요 쿠폰');
-  sheet('<h3>이대로 주문할까요?</h3>'+subUi+'<div class="lines">'+
+  sheet('<h3>이대로 주문할까요?</h3>'+allergyWarn()+subUi+'<div class="lines">'+
     '<div class="ln"><span>상품</span><span>'+PRODUCT+' × '+S.qty+'봉</span></div>'+
     '<div class="ln"><span>배송지</span><span>'+addrShort()+'</span></div>'+
+    '<div class="ln"><span>도착 예정</span><span>'+arrivalTxt()+'</span></div>'+
     '<div class="ln"><span>'+(isMem?'회원가':'정가')+' '+won(q.unit)+' × '+S.qty+'</span><span class="num">'+won(q.sub)+'</span></div>'+
     (q.free?'<div class="ln cp"><span>10봉 카드 무료 1봉</span><span class="num">-'+won(q.free)+'</span></div>':'')+
     (q.cpn?'<div class="ln cp"><span>명함 쿠폰 ('+S.tickets+'장 중 1장)</span><span class="num">-'+won(q.cpn)+'</span></div>':'')+
@@ -1499,13 +1513,15 @@ const IC={
   chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  bag:'<path d="M6 7h12l1 14H5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
 const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg>';
 function openMenu(){
-  const P=S.pet, cpns=(S.tickets?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0);
+  const P=S.pet, cpns=(S.tickets?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0)+(S.freeBags?1:0);
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
   $('drawer').innerHTML='<div class="dr-top"><button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정 ›</span></div></div>'+
+    '<div class="mlist">'+item('product','bag','맨슐랭 사료 정보','<b>급여량 · 성분</b>')+'</div>'+
     '<div class="mlist">'+item('orders','box','주문 · 배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card','결제 카드 · 배송지','')+'</div>'+
     '<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>'+
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
@@ -1534,14 +1550,17 @@ function menuGo(m){
   if(m==='room'&&!member()){toast((GOAL-S.bags)+'봉만 더 주문하면 단톡방이 열려요');return}
   closeMenu();
   if(m==='invite')return inviteSheet();
+  if(m==='product')return productSheet();
   if(m==='sub'){if(S.sub)return subSheet();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();return LIVE()?confirmSheet():needCard(confirmSheet);}
-  if(m==='room')return toast('실제 앱에서는 회원 전용 카카오톡 단톡방으로 연결돼요');
+  if(m==='room')return cfg().memberRoom?openOut(cfg().memberRoom):toast('회원 단톡방을 준비하고 있어요. 열리면 알림으로 알려드릴게요');
   if(m==='orders')return ordersSheet();
   if(m==='coupons'){const r=[];
-    if(S.tickets)r.push(['명함 쿠폰','10,000원 × '+S.tickets+'장 · 주문마다 1장','D-47']);
+    const dleft=d=>{if(!d)return '';const t=new Date();t.setHours(0,0,0,0);const e=new Date(d);const n=Math.ceil((new Date(e.getFullYear(),e.getMonth(),e.getDate())-t)/DAY);return n<0?'기한 지남':'D-'+n+' · '+md(e)+'까지'};
+    if(S.freeBags)r.push(['10봉 카드 무료 1봉',S.freeBags+'봉 · 다음 주문에 자동 적용','기한 없음']);
+    if(S.tickets)r.push(['명함 쿠폰','10,000원 × '+S.tickets+'장 · 주문마다 1장',dleft(S.couponUntil)||'가입 60일 안']);
     if(S.credit)r.push(['친구 초대 쿠폰',won(S.credit)+' · 한 번에 모두 사용 가능','기한 없음']);
     if(S.friendDisc)r.push(['친구 초대 첫 주문 쿠폰','10,000원','첫 주문']);
-    if(S.comeback)r.push(['다시 만나서 반가워요 쿠폰','10,000원','D-14']);
+    if(S.comeback)r.push(['다시 만나서 반가워요 쿠폰','10,000원','다음 주문']);
     return sheet('<h3>쿠폰함</h3><div class="olist">'+(r.length?r.map(x=>'<div class="oi"><div>'+x[0]+'<span>'+x[1]+'</span></div><span class="st">'+x[2]+'</span></div>').join(''):'<p class="lead" style="margin:0">지금 쓸 수 있는 쿠폰이 없어요</p>')+'</div>');}
   if(m==='pay')return sheet('<h3>결제 카드 · 배송지</h3><div class="cardrow"><div class="chipcard"></div><div class="tx">'+(S.card?S.card.name:'등록된 카드 없음')+'<span>'+(S.card?'간편결제에 쓰는 카드':'첫 주문 때 한 번만 등록해요')+'</span></div><button>'+(S.card?'변경':'등록')+'</button></div>'+
     '<div class="cardrow"><div class="tx">'+(S.owner?S.owner.addr+' '+S.owner.addr2:'-')+'<span>기본 배송지 · '+(S.owner?S.owner.name+' · '+S.owner.phone:'')+'</span></div><button id="addrEdit">변경</button></div>');
@@ -1803,6 +1822,33 @@ async function openDeep(u){
 // 설정: 알림 · 화면 · 앱 정보
 // =====================================================================
 const NOTI=[['delivery','배송 알림','상품이 출발하면 알려드려요'],['sub','정기배송 결제 알림','결제 3일 전에 알려드려요'],['runout','사료 떨어짐 알림','사료가 5일분 남으면 알려드려요'],['answer','문의 답변 알림','1:1 문의에 답이 오면 알려드려요'],['bday','생일 축하 알림','우리 아이 생일 아침에 축하해 드려요']];
+// ---- 상품 정보 · 급여량 · 성분 (성분은 docs/config.js 의 product 에 넣으면 나타나요)
+function arrivalTxt(){const t=new Date(),d=t.getDay();return d===5||d===6||d===0?'다음 주 화~수요일쯤':'보통 1~2일 안 (평일 출발)'}
+const ALG_KEYS={'닭고기':['닭','치킨'],'소고기':['소고기','쇠고기','우육','비프'],'돼지고기':['돼지','포크'],'연어':['연어','살몬'],'양고기':['양고기','램'],'밀 · 글루텐':['밀','글루텐'],'옥수수':['옥수수','콘']};
+function allergyHits(P){const ing=String((cfg().product||{}).ingredients||'');if(!ing||!P)return [];
+  return (P.allergy||[]).filter(a=>(ALG_KEYS[a]||[]).some(k=>ing.includes(k)))}
+function allergyWarn(){const L=(S.pets||[]).map(p=>({p,h:allergyHits(p)})).filter(x=>x.h.length);if(!L.length)return '';
+  return '<div class="warnbox"><b>확인해 주세요</b> · '+L.map(x=>esc(x.p.name)+josa(x.p.name,'이','가')+' 못 먹는 <b>'+x.h.join(', ')+'</b>'+josa(x.h[x.h.length-1],'이','가')+' 들어 있어요').join(' / ')+'. 수의사와 상의 후 주문해 주세요.</div>'}
+function productSheet(){
+  const pr=cfg().product||{}, P=S.owner&&S.pet&&S.pet.kg>0&&S.pet.birth?S.pet:null;
+  const F=P?feed(P):null, H=S.owner?household():null;
+  const rows=[2,3,5,7,10,15,20,30].map(kg=>{const g=Math.round(70*Math.pow(kg,.75)*1.6/KCAL_PER_G);return [kg,g,Math.floor(BAG_G/g)]});
+  const near=P?rows.reduce((a,r)=>Math.abs(r[0]-P.kg)<Math.abs(a[0]-P.kg)?r:a,rows[0])[0]:null;
+  const an=Array.isArray(pr.analysis)?pr.analysis:[];
+  sheet('<h3>맨슐랭 사료 정보</h3><div class="pinfo">'+
+    '<div class="phero"><img alt="" src="'+(document.querySelector('.brandimg')||{}).src+'"><div><b>'+PRODUCT+'</b><span>정가 '+won(PRICE)+' · 회원가 '+won(MEMBER)+'<br>1봉 '+BAG_KCAL.toLocaleString()+'kcal · 100g당 약 '+Math.round(KCAL_PER_G*100)+'kcal</span></div></div>'+
+    allergyWarn()+
+    (F?'<div class="box2"><span class="k">'+esc(P.name)+'에게 맞는 양</span><span class="v">하루 <b>'+F.g+'g</b> · 아침 '+Math.ceil(F.g/2)+'g + 저녁 '+Math.floor(F.g/2)+'g<br>1봉으로 약 <b>'+Math.floor(F.dpb)+'일</b> 먹어요'+(H&&H.list&&H.list.length>1?' (다른 아이와 함께면 '+Math.floor(H.dpb)+'일)':'')+'</span></div>':'')+
+    '<div><div class="h2s" style="margin-bottom:6px">몸무게별 하루 급여량</div><table class="ptbl"><tr><th>몸무게</th><th style="text-align:right">하루</th><th style="text-align:right">1봉 기간</th></tr>'+
+      rows.map(r=>'<tr class="'+(r[0]===near?'on':'')+'"><td>'+r[0]+'kg</td><td class="r">'+r[1]+'g</td><td class="r">약 '+r[2]+'일</td></tr>').join('')+'</table>'+
+      '<p class="lead" style="margin:6px 0 0;font-size:12px">중성화한 성견 기준이에요. 아기·노령견, 활동량, 체형에 따라 달라져요. 가입하면 우리 아이에게 맞춰 계산해 드려요.</p></div>'+
+    (pr.ingredients?'<div><div class="h2s" style="margin-bottom:6px">원재료</div><p class="lead" style="margin:0;color:var(--ink)">'+esc(pr.ingredients)+'</p></div>':'')+
+    (an.length?'<div><div class="h2s" style="margin-bottom:6px">등록 성분량</div><table class="ptbl">'+an.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="r">'+esc(a[1])+'</td></tr>').join('')+'</table></div>':'')+
+    '<div class="box2"><span class="k">보관 방법</span><span class="v">직사광선을 피해 서늘하고 건조한 곳에 두세요. 개봉 후에는 <b>지퍼를 꼭 닫고</b> 한 달 안에 먹이는 게 가장 신선해요.'+(pr.expiry?'<br>유통기한: '+esc(pr.expiry):'')+(pr.origin?'<br>제조: '+esc(pr.origin):'')+'</span></div>'+
+    '<button class="sbtn" id="piMix">사료 바꾸는 법 · 7일 전환표</button>'+
+    '<button class="primary" id="piOk">'+(S.owner?'확인':'가입하고 시작하기')+'</button></div>');
+  $('piMix').onclick=mixSheet;$('piOk').onclick=()=>{close();if(!S.owner)$('su0Go').click()};
+}
 // ---- 계정 옮기기: 기존 폰에서 코드 만들기 → 새 폰 첫 화면에서 입력
 async function moveSheet(){
   if(!LIVE())return toast('서버에 연결되면 쓸 수 있어요');
@@ -1881,6 +1927,7 @@ function su0(){
   show('su0');
 }
 $('su0Have').onclick=haveSheet;
+$('su0Info').onclick=productSheet;
 $('su0Go').onclick=()=>{EDIT=false;ADD=false;$('su1Title').textContent='보호자님 정보를 알려주세요';$('su2Title').textContent='우리 아이를 소개해 주세요';$('su2Next').textContent='다음';show('su1')};
 function phoneFmt(v){const d=v.replace(/\D/g,'').slice(0,11);return d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)}
 $('oPhone').addEventListener('input',e=>{e.target.value=phoneFmt(e.target.value)});

@@ -98,7 +98,7 @@
     if (busy) { again = true; return; }
     busy = true;
     pushProfile().catch(function (e) { console.warn('[맨슐랭] 저장 실패, 다음에 다시 시도해요', e); })
-      .then(function () { busy = false; if (again) { again = false; push(); } });
+      .then(function () { busy = false; registerPush(); if (again) { again = false; push(); } });
   }
 
   async function order() { /* 주문은 결제 서버(pay 함수)가 저장해요 */ }
@@ -284,9 +284,16 @@
   }
 
   // ---------- 푸시 알림: 이 폰의 알림 주소 등록 ----------
+  // 알림 토큰 등록: 실패하면 기억해 두었다가 다음에 다시 보내요
   async function registerPush(token, platform) {
-    try { await ready(); var r = await sb.rpc('register_push', { tok: token, plat: platform }); if (r.error) console.warn('[맨슐랭] 알림 등록 실패', r.error); }
-    catch (e) { console.warn('[맨슐랭] 알림 등록 실패', e); }
+    try { if (token) localStorage.setItem('mPushTok', JSON.stringify({ t: token, p: platform, ok: false })); } catch (e) {}
+    try {
+      var j = JSON.parse(localStorage.getItem('mPushTok') || 'null'); if (!j || j.ok) return;
+      await ready(); var r = await sb.rpc('register_push', { tok: j.t, plat: j.p });
+      if (r.error) { log('push', 'register fail: ' + r.error.message); return; }
+      if (r.data === true) { j.ok = true; localStorage.setItem('mPushTok', JSON.stringify(j)); log('push', 'token saved'); }
+      else log('push', 'token pending (no customer yet)');
+    } catch (e) { console.warn('[맨슐랭] 알림 등록 실패', e); }
   }
 
   // ---------- 진단 기록 ----------
@@ -312,6 +319,6 @@
   window.MDB = { log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
-  window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); } });
+  window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });
   document.addEventListener('visibilitychange', function () { var st = S(); if (document.visibilityState === 'visible' && st && st.owner) refresh(); });
 })();

@@ -1633,18 +1633,22 @@ function celebrate(){
 // 푸시 알림 (안드로이드 앱) · 알림을 누르면 해당 화면으로
 // =====================================================================
 async function setupPush(){
-  const C=window.Capacitor;
-  if(setupPush.done||!S.owner||!C||!C.isNativePlatform||!C.isNativePlatform()||C.getPlatform()!=='android'||!C.Plugins||!C.Plugins.PushNotifications)return;
+  const C=window.Capacitor, L=(m)=>{if(window.MDB&&MDB.log)MDB.log('push',m)};
+  if(setupPush.done||!S.owner||!C||!C.isNativePlatform||!C.isNativePlatform())return;
+  if(C.getPlatform()!=='android')return;
+  if(!C.Plugins||!C.Plugins.PushNotifications)return L('no plugin: '+Object.keys(C.Plugins||{}).join(','));
   setupPush.done=true;const P=C.Plugins.PushNotifications;
   try{
-    P.addListener('registration',t=>{S.pushOn=true;save();if(window.MDB)MDB.registerPush(t.value,'android')});
+    P.addListener('registration',t=>{S.pushOn=true;save();L('registered');if(window.MDB)MDB.registerPush(t.value,'android')});
+    P.addListener('registrationError',e=>L('registrationError: '+JSON.stringify(e)));
     P.addListener('pushNotificationReceived',n=>{toast(n.title||'새 알림이 왔어요');if(window.MDB)MDB.refresh()});
     P.addListener('pushNotificationActionPerformed',a=>{const u=a.notification&&a.notification.data&&a.notification.data.url;if(u)openDeep(u)});
     try{await P.createChannel({id:'manchelin',name:'맨슐랭 알림',description:'배송 출발, 정기배송 결제 예정, 사료 떨어짐, 문의 답변',importance:4})}catch(e){}
     let p=await P.checkPermissions();
     if(p.receive!=='granted'&&p.receive!=='denied')p=await P.requestPermissions();
+    L('permission: '+p.receive);
     if(p.receive==='granted')await P.register();
-  }catch(e){console.warn('[맨슐랭] 알림 설정 실패',e)}
+  }catch(e){L('error: '+(e&&e.message||e))}
 }
 async function openDeep(u){
   const q=new URLSearchParams(String(u).replace(/^[^?]*\?/,'')), k=q.get('open');

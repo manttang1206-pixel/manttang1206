@@ -289,6 +289,13 @@
     catch (e) { console.warn('[맨슐랭] 알림 등록 실패', e); }
   }
 
+  // ---------- 진단 기록 ----------
+  async function log(kind, msg) {
+    try { await ready(); await sb.from('client_logs').insert({ kind: String(kind).slice(0, 40), msg: String(msg == null ? '' : msg).slice(0, 1000), ua: navigator.userAgent.slice(0, 200) }); } catch (e) {}
+  }
+  window.addEventListener('error', function (e) { log('js-error', (e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+  window.addEventListener('unhandledrejection', function (e) { log('js-reject', e.reason && (e.reason.message || String(e.reason))); });
+
   // ---------- 회원 탈퇴 ----------
   async function deleteAccount() {
     await ready();
@@ -302,7 +309,7 @@
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); } });

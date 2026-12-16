@@ -55,6 +55,11 @@ main{padding-block:20px 60px;display:flex;flex-direction:column;gap:20px}
 .bdrow{display:grid;grid-template-columns:52px 1.2fr 1fr 2fr;gap:10px;align-items:baseline}
 .bdrow .ad{color:var(--muted)}
 @media(max-width:700px){.bdrow{grid-template-columns:52px 1fr}.bdrow .ad{grid-column:2}}
+.cpmk{display:grid;grid-template-columns:2fr 110px 1fr auto;gap:12px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cpmk p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.cpmk label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.cpmk input{border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;color:var(--ink);background:var(--bg)}
+@media(max-width:800px){.cpmk{grid-template-columns:1fr 1fr}.cpmk>div{grid-column:1/-1}.cpmk .btn{grid-column:1/-1}}
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
 .kpi span{display:block;font-size:12px;color:var(--muted)}
@@ -171,6 +176,7 @@ td.wrap2{white-space:normal;min-width:160px}
       <button role="tab" data-tab="dormant" aria-selected="false">다시 불러올 고객<span class="cnt" id="dCnt"></span></button>
       <button role="tab" data-tab="inq" aria-selected="false">1:1 문의<span class="cnt" id="qCnt"></span></button>
       <button role="tab" data-tab="metrics" aria-selected="false">성장 지표</button>
+      <button role="tab" data-tab="coupons" aria-selected="false">명함 쿠폰</button>
     </nav>
 
     <section id="tab-customers" class="col">
@@ -214,6 +220,15 @@ td.wrap2{white-space:normal;min-width:160px}
     </section>
     <section id="tab-inq" hidden><div id="qList" class="qlist"></div></section>
     <section id="tab-metrics" hidden><div id="mBox"></div></section>
+    <section id="tab-coupons" hidden>
+      <div class="cpmk">
+        <div><b>명함 쿠폰 번호 만들기</b><p>번호 1개 = 명함 1장. 가입할 때 넣으면 30,000원 쿠폰(1만원 × 3장)과 스탬프 1개가 들어가요. 번호마다 <b>한 번만</b> 쓸 수 있어요.</p></div>
+        <label>몇 개<input id="cpN" type="number" min="1" max="2000" value="100"></label>
+        <label>이름 (예: 1차 명함)<input id="cpB" type="text" maxlength="40" placeholder="1차 명함"></label>
+        <button class="btn" id="cpMake">만들고 엑셀 받기</button>
+      </div>
+      <div id="cpBox"></div>
+    </section>
   </main>
 </div>
 
@@ -444,7 +459,36 @@ function renderMetrics(){
     '<p style="color:var(--muted);font-size:12px;margin-top:12px">회사를 팔거나 투자를 받을 때 가장 먼저 보는 숫자예요: 재구매율, 고객 1명당 매출, 정기배송 유지율, 코호트 재구매.</p>';
 }
 document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',String(x===t)));
-  ['customers','orders','dormant','inq','metrics'].forEach(k=>$('tab-'+k).hidden=k!==t.dataset.tab)});
+  ['customers','orders','dormant','inq','metrics','coupons'].forEach(k=>$('tab-'+k).hidden=k!==t.dataset.tab);if(t.dataset.tab==='coupons')loadCoupons()});
+
+// ---------- 명함 쿠폰 ----------
+const APP_URL='https://manttang1206-pixel.github.io/manttang1206/';
+let CP=null;
+async function loadCoupons(){
+  if(MOCK){CP=CP||Array.from({length:40},(_,i)=>({code:'MJ-DEMO-'+String(1000+i).slice(-4),batch:i<30?'1차 명함':'행사',created_at:new Date(),used_at:i%4===0?new Date():null}));}
+  else{const r=await sb.from('coupon_codes').select('code,batch,created_at,used_at').order('created_at',{ascending:false}).limit(5000);if(r.error)return $('cpBox').innerHTML='<p class="empty">불러오지 못했어요: '+esc(r.error.message)+'</p>';CP=r.data}
+  const by={};CP.forEach(c=>{const k=c.batch||'(이름 없음)';const b=by[k]||(by[k]={n:0,u:0,at:c.created_at});b.n++;if(c.used_at)b.u++});
+  $('cpBox').innerHTML='<div class="tblwrap" style="margin-top:12px"><table class="mt"><thead><tr><th>이름</th><th>만든 날</th><th>발급</th><th>사용</th><th>사용률</th><th></th></tr></thead><tbody>'+
+    (Object.keys(by).length?Object.keys(by).map(k=>'<tr><td>'+esc(k)+'</td><td>'+ymd(by[k].at)+'</td><td class="num">'+by[k].n+'</td><td class="num">'+by[k].u+'</td><td class="num">'+Math.round(by[k].u*100/by[k].n)+'%</td><td><button class="btn ghost sm" data-cpb="'+esc(k)+'">엑셀</button></td></tr>').join('')
+      :'<tr><td colspan="6" class="empty">아직 만든 쿠폰이 없어요. 위에서 만들어 명함에 인쇄하세요.</td></tr>')+'</tbody></table></div>';
+  document.querySelectorAll('[data-cpb]').forEach(b=>b.onclick=()=>cpCsv(b.dataset.cpb,CP.filter(c=>(c.batch||'(이름 없음)')===b.dataset.cpb)));
+}
+function cpCsv(name,rows){download('맨슐랭_명함쿠폰_'+name.replace(/[^\w가-힣]+/g,'_')+'_'+today()+'.csv',[['쿠폰 번호','QR 주소 (가입 화면에 번호 자동 입력)','사용 여부']].concat(rows.map(c=>[c.code,APP_URL+'?c='+c.code,c.used_at?'사용됨':''])))}
+$('cpMake').onclick=async()=>{
+  const n=+$('cpN').value, nm=$('cpB').value.trim()||'명함 '+today();
+  if(!(n>=1&&n<=2000))return toast('1~2000개까지 만들 수 있어요');
+  if(!confirm(n+'개를 "'+nm+'" 이름으로 만들까요?'))return;
+  const b=$('cpMake');b.disabled=true;b.textContent='만드는 중…';
+  try{
+    let codes;
+    if(MOCK)codes=Array.from({length:n},(_,i)=>'MJ-TEST-'+String(1000+i).slice(-4));
+    else{const r=await sb.rpc('admin_make_coupons',{n,batch:nm});if(r.error)throw r.error;codes=r.data}
+    cpCsv(nm,codes.map(c=>({code:c})));toast(codes.length+'개를 만들었어요. 엑셀 파일을 인쇄소에 보내세요');
+    if(MOCK)CP=codes.map(c=>({code:c,batch:nm,created_at:new Date()})).concat(CP||[]);
+    loadCoupons();
+  }catch(e){toast('만들지 못했어요: '+(e.message||e))}
+  b.disabled=false;b.textContent='만들고 엑셀 받기';
+};
 
 // ---------- 엑셀(CSV) ----------
 function download(name,rows){const csv='﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');

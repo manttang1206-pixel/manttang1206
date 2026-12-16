@@ -60,6 +60,7 @@
     if (st.source && st.source.coupon && !st.couponClaimed) {
       var cc = await sb.rpc('claim_coupon', { code: st.source.coupon });
       if (!cc.error) { st.couponClaimed = true; }
+      else if (/not available|invalid/.test(cc.error.message || '')) { st.source.coupon = null; st.couponClaimed = true; log('coupon', 'rejected'); }
     }
     var pets = st.pets && st.pets.length ? st.pets : [P];
     for (var i = 0; i < pets.length; i++) {
@@ -296,6 +297,12 @@
     } catch (e) { console.warn('[맨슐랭] 알림 등록 실패', e); }
   }
 
+  // 명함 쿠폰 번호 확인 (발급된 번호이고 아직 안 썼으면 true)
+  async function checkCoupon(code) {
+    await ready(); var r = await sb.rpc('check_coupon', { code: code });
+    if (r.error) throw r.error; return r.data === true;
+  }
+
   // ---------- 진단 기록 ----------
   async function log(kind, msg) {
     try { await ready(); await sb.from('client_logs').insert({ kind: String(kind).slice(0, 40), msg: String(msg == null ? '' : msg).slice(0, 1000), ua: navigator.userAgent.slice(0, 200) }); } catch (e) {}
@@ -316,7 +323,7 @@
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });

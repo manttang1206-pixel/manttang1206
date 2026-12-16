@@ -1903,10 +1903,14 @@ function privSheet(){sheet('<h3>개인정보 수집·이용 안내</h3><table cl
   '<tr><th>보유 기간</th><td>회원 탈퇴 시까지. 단, 전자상거래법에 따라 주문·결제 기록은 5년, 상담 기록은 3년 보관해요.</td></tr></table>'+
   '<p class="lead" style="margin:0">동의하지 않을 수 있지만, 동의하지 않으면 가입과 주문을 할 수 없어요.</p><button class="primary" id="pOk">확인</button>');$('pOk').onclick=close}
 $('seePriv').onclick=e=>{e.preventDefault();privSheet()};
-$('su3Done').onclick=()=>{
+$('su3Done').onclick=async()=>{
   if(!ags().filter(a=>a.dataset.req).every(a=>a.checked))return toast('필수 항목에 동의해 주세요');
   const c=$('cCode').value.trim().toUpperCase(), r=$('rCode').value.trim().toUpperCase();
   if(c&&!/^MJ-?[A-Z0-9]{4}-?[A-Z0-9]{4}$/.test(c)){toast('명함 쿠폰 번호를 확인해 주세요');return $('cCode').focus()}
+  if(c&&LIVE()){const b=$('su3Done');if(b.disabled)return;b.disabled=true;const t=b.textContent;b.textContent='쿠폰 확인 중…';
+    let ok=false;try{ok=await MDB.checkCoupon(c)}catch(e){b.disabled=false;b.textContent=t;return toast('인터넷 연결을 확인해 주세요')}
+    b.disabled=false;b.textContent=t;
+    if(!ok){toast('사용할 수 없는 쿠폰 번호예요. 이미 사용됐거나 없는 번호예요');return $('cCode').focus()}}
   S.owner=S.ownerDraft; delete S.ownerDraft; S.pets=[S.pet]; S.cur=0;
   S.consent={terms:true,privacy:true,age14:true,marketing:$('agMkt').checked,at:new Date().toISOString()};
   S.source={coupon:c||null,ref:r||null};

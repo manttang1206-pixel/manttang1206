@@ -424,6 +424,8 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .runout .ro-h{font-family:var(--serif);font-size:19px;line-height:1.4}
 .runout .ro-h b{color:var(--gold)}
 .runout p{margin:0;font-size:13px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:6px;margin:-8px auto 0;display:block;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.bigcode{font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:700;letter-spacing:.12em;text-align:center;padding:18px 10px;border:1.5px dashed var(--gold);border-radius:14px;background:var(--raise);color:var(--ink)}
 .care{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
 .care.bday{background:linear-gradient(150deg,var(--green),var(--green-deep));color:var(--on-green);border:1px solid rgba(216,188,105,.4)}
 .care.bday .ct b,.care.bday .tag{color:var(--gold)}
@@ -784,6 +786,7 @@ html.big .milestone{flex-wrap:wrap}
   <p class="sub">가입하면 우리 아이 몸무게에 딱 맞는 급여량과 배송 주기를 알려드려요</p>
   <div id="su0Gift"></div>
   <button class="primary" id="su0Go">회원가입하고 시작하기</button>
+  <button class="linkbtn" id="su0Have">다른 폰에서 쓰던 계정이 있어요</button>
   <ul class="perkmini">
     <li>스탬프 3개를 모으면 회원가 25,000원</li>
     <li>카드 한 번 등록하면 다음부터 버튼 한 번으로 주문</li>
@@ -1816,6 +1819,33 @@ async function openDeep(u){
 // 설정: 알림 · 화면 · 앱 정보
 // =====================================================================
 const NOTI=[['delivery','배송 알림','상품이 출발하면 알려드려요'],['sub','정기배송 결제 알림','결제 3일 전에 알려드려요'],['runout','사료 떨어짐 알림','사료가 5일분 남으면 알려드려요'],['answer','문의 답변 알림','1:1 문의에 답이 오면 알려드려요'],['bday','생일 축하 알림','우리 아이 생일 아침에 축하해 드려요']];
+// ---- 계정 옮기기: 기존 폰에서 코드 만들기 → 새 폰 첫 화면에서 입력
+async function moveSheet(){
+  if(!LIVE())return toast('서버에 연결되면 쓸 수 있어요');
+  sheet('<h3>다른 폰으로 옮기기</h3><p class="lead">코드를 만드는 중이에요…</p>');
+  let r;try{r=await MDB.transferCreate()}catch(e){return sheet('<h3>다른 폰으로 옮기기</h3><p class="lead">'+esc(e.message||'코드를 만들지 못했어요')+'</p><button class="primary" id="mvOk">닫기</button>'),$('mvOk').onclick=close}
+  const t=new Date(r.expiresAt), c=r.code.slice(0,4)+'-'+r.code.slice(4);
+  sheet('<h3>다른 폰으로 옮기기</h3><p class="lead">새 폰에서 맨슐랭을 설치하고 첫 화면의 <b>[다른 폰에서 쓰던 계정이 있어요]</b>를 누른 뒤 이 코드를 넣어 주세요.</p>'+
+    '<div class="bigcode" aria-label="옮기기 코드">'+c+'</div>'+
+    '<p class="lead" style="margin:0;text-align:center">'+pad(t.getHours())+':'+pad(t.getMinutes())+'까지 · 한 번만 쓸 수 있어요</p>'+
+    '<div class="box2"><span class="k">알아두세요</span><span class="v">옮긴 뒤에도 이 폰에서 계속 쓸 수 있어요. 코드는 다른 사람에게 알려주지 마세요.</span></div>'+
+    '<button class="primary" id="mvCopy">코드 복사하기</button><button class="ghostbtn" id="mvOk" style="padding:14px">닫기</button>');
+  $('mvOk').onclick=close;$('mvCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(c).then(()=>toast('코드를 복사했어요'),()=>toast(c))};
+}
+function haveSheet(){
+  sheet('<h3>쓰던 계정 불러오기</h3><p class="lead">전에 쓰던 폰에서 <b>메뉴 → 설정 → 다른 폰으로 옮기기</b>를 누르면 8자리 코드가 나와요.</p>'+
+    '<div class="field"><label for="mvIn">옮기기 코드</label><input id="mvIn" autocomplete="one-time-code" autocapitalize="characters" maxlength="9" placeholder="ABCD-2345" style="text-transform:uppercase;letter-spacing:.1em;font-size:18px"></div>'+
+    '<button class="primary" id="mvGo">불러오기</button>'+
+    '<div class="box2"><span class="k">폰을 잃어버렸나요?</span><span class="v">고객센터로 연락주시면 본인 확인 후 코드를 보내드려요.</span>'+(cfg().kakaoChannel?'<button class="lnk" id="mvKakao" style="background:none;border:0;padding:6px 0 0;color:var(--gold);font-weight:600;text-align:left">카카오톡으로 문의하기 ›</button>':'')+'</div>'+
+    '<button class="ghostbtn" id="mvBack" style="padding:14px">돌아가기</button>');
+  $('mvBack').onclick=close;if($('mvKakao'))$('mvKakao').onclick=()=>openOut(cfg().kakaoChannel);
+  $('mvIn').oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);e.target.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v};
+  $('mvGo').onclick=async()=>{const v=$('mvIn').value.replace(/-/g,'');if(v.length!==8){toast('8자리 코드를 넣어 주세요');return $('mvIn').focus()}
+    if(!LIVE())return toast('인터넷 연결을 확인해 주세요');
+    const b=$('mvGo');b.disabled=true;b.textContent='불러오는 중…';
+    try{await MDB.transferRedeem(v);close();show('home');render();window.scrollTo(0,0);toast('다시 만나서 반가워요, '+(S.owner&&S.owner.name||'')+'님!');setTimeout(setupPush,1500)}
+    catch(e){b.disabled=false;b.textContent='불러오기';toast(e.message||'불러오지 못했어요')}};
+}
 async function settingsSheet(){
   const n=S.notify||{}, mk=!!(S.consent&&S.consent.marketing), P=pushPlugin();
   let perm='';
@@ -1830,9 +1860,11 @@ async function settingsSheet(){
     '<div><div class="h2s" style="margin-bottom:8px">알림</div>'+permRow+'</div>'+
     '<div class="mlist" style="border:0">'+NOTI.map(x=>sw(x[0],x[1],x[2],n[x[0]]!==false)).join('')+sw('mkt','혜택 · 이벤트 소식','쿠폰, 신상품, 이벤트를 알려드려요 (마케팅 수신 동의)',mk)+'</div>'+
     '<div><div class="h2s" style="margin-bottom:8px">화면</div><div class="mlist" style="border:0">'+sw('big','큰 글씨로 보기','글자와 버튼을 크게 보여드려요',!!S.big)+'</div></div>'+
+    '<div><div class="h2s" style="margin-bottom:8px">계정</div><div class="mlist" style="border:0"><button class="mi" id="stMove" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">다른 폰으로 옮기기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">폰을 바꾸거나 앱을 다시 깔아도 스탬프·쿠폰이 그대로예요</small></span><span class="rt">›</span></button></div></div>'+
     '<div class="box2"><span class="k">앱 정보</span><span class="v">맨슐랭 '+(inApp()?'앱':'웹')+' · 화면 버전 '+(window.MANCHELIN_BUILD||'-')+'<br>앱 버전: '+((navigator.userAgent.match(/ManchelinApp\/?([\d.]*)/)||[])[1]||(inApp()?'1.0':'-'))+'<br>알림 연결: '+(P?(perm==='granted'?(S.pushOn?'연결됨':'등록 중'):'꺼짐'):'지원 안 함')+'</span></div>'+
     '<button class="ghostbtn" id="stClose" style="padding:14px">닫기</button>');
   $('stClose').onclick=close;
+  $('stMove').onclick=moveSheet;
   if($('stPush'))$('stPush').onclick=async()=>{const b=$('stPush');b.disabled=true;b.textContent='알림을 켜는 중…';const r=await setupPush(true);
     if(r==='granted')toast('알림을 켰어요');else if(r==='denied')toast('알림이 거절됐어요. 휴대폰 설정에서 켜 주세요');settingsSheet()};
   $('sheet').querySelectorAll('[data-n]').forEach(c=>c.onchange=()=>{const k=c.dataset.n,on=c.checked;
@@ -1864,6 +1896,7 @@ function su0(){
     :r?'<div class="gift-mini greencard"><b>10,000원</b><span>친구가 맨슐랭을 추천했어요<br>첫 주문이 10,000원 할인돼요</span></div>':'';
   show('su0');
 }
+$('su0Have').onclick=haveSheet;
 $('su0Go').onclick=()=>{EDIT=false;ADD=false;$('su1Title').textContent='보호자님 정보를 알려주세요';$('su2Title').textContent='우리 아이를 소개해 주세요';$('su2Next').textContent='다음';show('su1')};
 function phoneFmt(v){const d=v.replace(/\D/g,'').slice(0,11);return d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)}
 $('oPhone').addEventListener('input',e=>{e.target.value=phoneFmt(e.target.value)});
@@ -1960,7 +1993,8 @@ $('toDormant').onclick=()=>{S.dormant=true;S.reason=null;S.comeback=COMEBACK;ren
 $('demoRunout').onclick=()=>{const q=3,d=Math.floor(q*household().dpb)-3;S.sub=null;S.dormant=false;S.orders.unshift({at:addDays(new Date(),-d).toISOString(),qty:q,pay:107000,sub:false});if(!S.first)S.first=S.orders[0].at;save();render();window.scrollTo(0,0)};
 $('demoFriends').onclick=()=>{S.friends=[{n:'지*',s:'첫 주문 완료',o:1,got:10000},{n:'민*',s:'회원 달성',o:3,got:30000},{n:'하*',s:'가입함 · 주문 전',o:0,got:0}];S.credit=40000;render()};
 $('toSub').onclick=()=>{if(!S.card)S.card={name:'현대카드 ••12'};S.sub={weeks:recWeeks(bestQty()),qty:bestQty(),next:addDays(new Date(),14)};render();window.scrollTo(0,0)};
-window.App={get S(){return S},render:()=>{if(S.owner)render()},save,feed};
+window.App={get S(){return S},render:()=>{if(S.owner)render()},save,feed,
+  replace:d=>{S=Object.assign(init(),d);S.pets=(d.pets||[]).map(x=>Object.assign(newPet(),x));if(!S.pets.length)S.pets=[newPet()];S.cur=0;S.pet=S.pets[0];save()}};
 $('demoBar').hidden=!DEMO;
 load();applyBig();
 // 토스에서 돌아왔으면: 결제 연결 모듈(db.js)이 다 불러와진 뒤에 마무리해요
@@ -1971,7 +2005,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1216.2315"</script>
+<script>window.MANCHELIN_BUILD="1216.2319"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

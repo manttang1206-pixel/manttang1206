@@ -297,6 +297,53 @@
     } catch (e) { console.warn('[맨슐랭] 알림 등록 실패', e); }
   }
 
+  // ---------- 계정 옮기기 (폰 변경·재설치) ----------
+  async function transferCreate(customerId) {
+    await ready();
+    var r = await sb.functions.invoke('account', { body: { action: 'create', customerId: customerId || undefined } });
+    if (r.error) { var m = r.error.context && r.error.context.json ? (await r.error.context.json()).error : r.error.message; throw new Error(m || '코드를 만들지 못했어요'); }
+    return r.data;
+  }
+  async function transferRedeem(code) {
+    await ready();
+    var r = await sb.functions.invoke('account', { body: { action: 'redeem', code: code } });
+    if (r.error) { var m = null; try { m = (await r.error.context.json()).error; } catch (e) {} throw new Error(m || '코드를 확인하지 못했어요'); }
+    var v = await sb.auth.verifyOtp({ token_hash: r.data.tokenHash, type: 'magiclink' });
+    if (v.error) throw v.error;
+    uid = v.data.user.id;
+    await restore();
+  }
+  // 서버에 있는 내 정보로 앱 상태를 새로 채워요
+  async function restore() {
+    var st;
+    var r = await Promise.all([
+      sb.from('customers').select('name,phone,email,zip,addr,addr2,marketing,consent,invite_code,notify,feedback').eq('id', uid).maybeSingle(),
+      sb.from('pets').select('*').eq('customer_id', uid).order('sort')
+    ]);
+    var c = r[0].data; if (!c) throw new Error('가입 정보를 찾지 못했어요');
+    var pets = (r[1].data || []).map(function (p) {
+      return { dbId: p.id, name: p.name, breed: p.breed || '', birth: p.birth || '', kg: +p.kg || 0, sex: p.sex || '',
+        neut: p.neutered == null ? '' : p.neutered ? '1' : '0', body: p.body || 'ok', act: p.activity || 'mid',
+        worry: p.worries || [], allergy: p.allergies || [], photoPath: p.photo_path || null };
+    });
+    for (var i = 0; i < pets.length; i++) {
+      if (!pets[i].photoPath) continue;
+      try {
+        var dl = await sb.storage.from('pet-photos').download(pets[i].photoPath);
+        if (dl.data) { pets[i].photo = await new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(dl.data); }); pets[i].photoSynced = pets[i].photo.length; }
+      } catch (e) {}
+    }
+    var d = {
+      owner: { name: c.name, phone: c.phone, email: c.email || '', zip: c.zip || '', addr: c.addr || '', addr2: c.addr2 || '' },
+      consent: Object.assign({ terms: true }, c.consent || {}, { marketing: !!c.marketing }), myCode: c.invite_code, notify: c.notify || {},
+      fit: c.feedback || null, pets: pets, cur: 0, celebrated: true, couponClaimed: true, refClaimed: true, source: {}
+    };
+    window.App.replace(d);
+    await refresh();
+    st = S(); st.subWasOn = !!st.sub; st.celebrated = st.bags >= 3;
+    window.App.save();
+  }
+
   // 명함 쿠폰 번호 확인 (발급된 번호이고 아직 안 썼으면 true)
   async function checkCoupon(code) {
     await ready(); var r = await sb.rpc('check_coupon', { code: code });
@@ -323,7 +370,7 @@
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });

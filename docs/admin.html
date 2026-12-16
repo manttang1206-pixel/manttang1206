@@ -363,8 +363,14 @@ function detail(id){
       '<span>고민</span><div>'+esc((p.worries||[]).join(', ')||'-')+'</div><span>못 먹는 재료</span><div>'+esc((p.allergies||[]).join(', ')||'-')+'</div></div></div>').join('')+
     '<div class="box"><h3>혜택</h3><div class="kv"><span>스탬프</span><div>'+stampHtml(c.stamps)+'</div><span>명함 쿠폰</span><div>'+c.tickets+'장 남음</div><span>초대 쿠폰</span><div>'+won(c.credit)+'</div>'+
       '<span>정기배송</span><div>'+(c.subscription&&c.subscription.active?c.subscription.weeks+'주마다 '+c.subscription.qty+'봉 · 다음 '+ymd(c.subscription.next_at):'사용 안 함')+'</div>'+(c.last_dormant_reason?'<span>쉬는 이유</span><div>'+esc(c.last_dormant_reason)+'</div>':'')+'</div></div>'+
-    '<div class="box"><h3>주문 '+myO.length+'건 · '+won(c.total_paid)+'</h3>'+(myO.length?myO.map(o=>'<div class="kv"><span class="num">'+ymd(o.created_at)+'</span><div>'+o.qty+'봉 · '+won(o.amount)+' · '+STATUS[o.status]+(o.tracking_no?' · '+esc(o.courier||'')+' '+esc(o.tracking_no):'')+'</div></div>').join(''):'<div style="color:var(--muted)">아직 주문이 없어요</div>')+'</div>';
+    '<div class="box"><h3>주문 '+myO.length+'건 · '+won(c.total_paid)+'</h3>'+(myO.length?myO.map(o=>'<div class="kv"><span class="num">'+ymd(o.created_at)+'</span><div>'+o.qty+'봉 · '+won(o.amount)+' · '+STATUS[o.status]+(o.tracking_no?' · '+esc(o.courier||'')+' '+esc(o.tracking_no):'')+'</div></div>').join(''):'<div style="color:var(--muted)">아직 주문이 없어요</div>')+'</div>'+
+    '<div class="box"><h3>폰 분실 · 계정 옮기기</h3><div style="color:var(--muted);font-size:13px;line-height:1.5">고객이 폰을 잃어버렸을 때만 써요. <b>전화로 본인 확인</b>(이름·주소·최근 주문)을 한 뒤 코드를 만들어 문자로 보내주세요. 고객은 새 폰 첫 화면의 [다른 폰에서 쓰던 계정이 있어요]에 넣으면 돼요. 코드는 24시간, 1번만 쓸 수 있어요.</div>'+
+      '<div id="trOut" style="margin-top:10px"></div><button class="btn sm" id="trMake" style="margin-top:8px">옮기기 코드 만들기</button></div>';
   $('dscrim').hidden=false;$('pClose').onclick=()=>$('dscrim').hidden=true;loadPhotos($('panel'));
+  $('trMake').onclick=async()=>{if(!confirm(c.name+'님 본인 확인을 마쳤나요?'))return;const b=$('trMake');b.disabled=true;
+    try{let code;if(MOCK)code='DEMO2345';else{const r=await sb.functions.invoke('account',{body:{action:'create',customerId:c.id}});if(r.error){let m=r.error.message;try{m=(await r.error.context.json()).error}catch(e){}throw new Error(m)}code=r.data.code}
+      const f=code.slice(0,4)+'-'+code.slice(4);$('trOut').innerHTML='<div style="font:700 24px ui-monospace,Menlo,monospace;letter-spacing:.12em">'+f+'</div><div style="font-size:12px;color:var(--muted)">문자 예시: [맨슐랭] 계정 옮기기 코드 '+f+' (24시간). 새 폰 맨슐랭 첫 화면 → [다른 폰에서 쓰던 계정이 있어요]</div>'}
+    catch(e){toast('만들지 못했어요: '+(e.message||e))}b.disabled=false};
 }
 $('dscrim').onclick=e=>{if(e.target===$('dscrim'))$('dscrim').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dscrim').hidden=true});

@@ -1182,7 +1182,7 @@ function mixSheet(){
   const P=S.pet, g=feed(P).g, c=careInfo(), cur=c?Math.min(Math.max(0,c.k),6):-1;
   sheet('<h3>사료 바꾸는 7일</h3><p class="lead">'+esc(P.name)+' 하루 급여량 <b>'+g+'g</b> 기준이에요. 기존 사료는 평소 양에서 줄여 주세요.</p>'+
     '<div class="mixt">'+MIX.map((p,i)=>'<div class="'+(i===cur?'on':'')+'"><span>'+(i+1)+'일차'+(i===cur?' · 오늘':'')+'</span><span class="bar2"><i style="width:'+p+'%"></i></span><span class="g">'+(p===100?g+'g':Math.round(g*p/100)+'g · '+p+'%')+'</span></div>').join('')+'</div>'+
-    '<ul class="tips"><li>변이 묽어지면 <b>이전 단계로 하루 더</b> 머물러요</li><li>잘 안 먹으면 <b>미지근한 물</b>을 살짝 뿌려 향을 살려 주세요</li><li>전환 기간에는 <b>간식을 줄이면</b> 더 잘 먹어요</li><li>개봉 후에는 <b>지퍼를 꼭 닫아</b> 서늘한 곳에 보관해요</li></ul>'+
+    '<ul class="tips"><li>변이 묽어지면 <b>이전 단계로 하루 더</b> 머물러요</li><li>잘 안 먹으면 <b>전자레인지에 10초</b> 데워 향을 살려 주세요 (뜨겁지 않은지 꼭 확인)</li><li><b>제한급식</b>: 정해진 시간에 주고 15분 뒤 치워요. 전환 기간엔 간식을 줄여요</li><li>개봉 후에는 <b>지퍼를 꼭 닫아</b> 서늘한 곳에 보관해요</li></ul>'+
     '<button class="primary" id="mxOk">확인</button>');
   $('mxOk').onclick=close;
 }
@@ -1197,7 +1197,7 @@ function fitAnswer(v){
     $('ftInv').onclick=()=>{close();setTimeout(inviteSheet,250)};
   }else if(v==='meh'){
     sheet('<h3>이렇게 해보세요</h3><p class="lead">처음엔 낯설어서 그럴 수 있어요. 대부분 일주일 안에 익숙해져요.</p>'+
-      '<ul class="tips"><li><b>미지근한 물</b>을 한 스푼 뿌려 향을 살려 주세요</li><li>밥은 <b>정해진 시간에 15분</b>만 두고 치워 주세요</li><li><b>간식을 잠시 줄이면</b> 밥을 더 잘 먹어요</li><li>기존 사료 비율을 조금 올렸다가 <b>천천히 다시</b> 바꿔 보세요</li></ul>'+
+      '<ul class="tips"><li><b>제한급식</b>: 하루 2번 정해진 시간에 주고, <b>15분 뒤 남은 건 치워</b> 주세요. 다음 밥때까지 간식은 주지 않아요. 2~3일이면 밥때를 기다리게 돼요</li><li><b>전자레인지 10초</b>: 사료를 그릇째 10초만 데우면 향이 살아나서 더 잘 먹어요. 뜨겁지 않은지 손으로 꼭 확인해 주세요</li><li><b>미지근한 물</b>을 한 스푼 뿌려 향을 살려 주세요</li><li>기존 사료 비율을 조금 올렸다가 <b>천천히 다시</b> 바꿔 보세요</li></ul>'+
       '<button class="primary" id="ftAsk">맨땅이에게 물어보기</button><button class="ghostbtn" id="ftOk" style="padding:14px">해볼게요</button>');
     $('ftOk').onclick=close;$('ftAsk').onclick=()=>inquirySheet('product',null,close);
   }else{
@@ -1967,7 +1967,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1216.2300"</script>
+<script>window.MANCHELIN_BUILD="1216.2307"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

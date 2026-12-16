@@ -21,7 +21,10 @@ head = '''<!doctype html>
 <link rel="icon" href="icon-192.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}</style>
 '''
+import datetime as _dt
+_stamp = (_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=9)).strftime('%m%d.%H%M')
 tail = '''
+<script>window.MANCHELIN_BUILD="'''+_stamp+'''"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

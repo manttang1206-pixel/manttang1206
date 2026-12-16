@@ -46,7 +46,7 @@
     };
     // 이미 있으면 수정할 수 있는 칸만 고치고, 없으면 새로 만들어요
     var upd = { name: c.name, phone: c.phone, email: c.email, zip: c.zip, addr: c.addr, addr2: c.addr2,
-      marketing: c.marketing, consent: c.consent, invite_code: c.invite_code };
+      marketing: c.marketing, consent: c.consent, invite_code: c.invite_code, notify: st.notify || {} };
     var r = await sb.from('customers').update(upd).eq('id', uid).select('id');
     if (r.error) throw r.error;
     if (!r.data || !r.data.length) {

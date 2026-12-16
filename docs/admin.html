@@ -247,7 +247,8 @@ function mockData(){
       pets:[{id:'p'+i,name:pets[i][0],breed:pets[i][1],kg:pets[i][2],birth:'202'+(i%5)+'-0'+(i%9+1)+'-1'+(i%9),sex:i%2?'f':'m',neutered:i%3!==1,body:['ok','chub','thin'][i%3],activity:'mid',
         worries:[WORRY[i%7],...(i%3?[]:[WORRY[(i+3)%7]])],allergies:i%4?[]:['닭고기'],daily_grams:Math.round(70*Math.pow(pets[i][2],.75)*1.6/3.17),photo_path:null}],
       subscription:i%4===1?{weeks:3,qty:3,next_at:new Date(now+9*DAY),active:true}:null,
-      last_dormant_reason:[null,'아직 사료가 남았어요',null,null,'가격이 부담돼요',null,null,null,null,null,'아이가 잘 안 먹어요',null][i]}});
+      last_dormant_reason:[null,'아직 사료가 남았어요',null,null,'가격이 부담돼요',null,null,null,null,null,'아이가 잘 안 먹어요',null][i],
+      feedback:stamps?{v:['good','good','meh','good','bad','good','good'][i%7]}:null}});
   O=C.filter(c=>c.stamps).flatMap((c,i)=>Array.from({length:c.order_count},(_,k)=>({id:c.id+'o'+k,customer_id:c.id,created_at:new Date(new Date(c.last_order_at).getTime()-k*14*DAY),qty:k?2:3,unit_price:c.is_member&&k===0?25000:39000,shipping:k?3500:0,amount:k?71500:107000,is_subscription:!!c.subscription&&k===0,
     status:k?'delivered':['paid','preparing','shipped'][i%3],courier:k||i%3===2?'CJ대한통운':null,tracking_no:k||i%3===2?'6842'+(110000+i*7+k):null,addr_snapshot:{name:c.name,phone:c.phone,zip:c.zip,addr:c.addr,addr2:c.addr2}})));
 }
@@ -419,6 +420,8 @@ function renderMetrics(){
     tile('회원 달성률',pct(C.filter(c=>c.stamps>=3).length,buyers.length),'구매 고객 중 3봉 달성')+
     tile('초대로 온 고객',refC.length+'명',pct(refB.length,refC.length)+' 구매 · 매출 '+won(refRev))+
     tile('환불',O.filter(o=>o.status==='refunded').length+'건','전체 주문 대비 '+pct(O.filter(o=>o.status==='refunded').length,O.filter(o=>o.status!=='pending').length))+
+    (()=>{const F=C.filter(c=>c.feedback&&c.feedback.v),g=F.filter(c=>c.feedback.v==='good').length,m=F.filter(c=>c.feedback.v==='meh').length,b=F.filter(c=>c.feedback.v==='bad').length;
+      return tile('첫 주문 만족도',F.length?pct(g,F.length):'-','잘 먹어요 '+g+' · 그저 그래요 '+m+' · 안 먹어요 '+b)})()+
     '</div><div class="mh">월별 매출</div><div class="tblwrap"><table class="mt"><thead><tr><th>월</th><th>매출</th><th>주문</th><th>봉</th><th>구매 고객</th></tr></thead><tbody>'+
     (mk.length?mk.map(k=>'<tr><td>'+k+'</td><td class="num"><span class="mbar" style="width:'+Math.round(mon[k].r/mx*120)+'px"></span>'+won(mon[k].r)+'</td><td class="num">'+mon[k].o+'</td><td class="num">'+mon[k].b+'</td><td class="num">'+mon[k].cs.size+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">아직 주문이 없어요</td></tr>')+'</tbody></table></div>'+
     '<div class="mh">첫 구매 월별 재구매 (코호트)</div><div class="tblwrap"><table class="mt"><thead><tr><th>첫 구매 월</th><th>고객</th><th>60일 안에 재구매</th><th>지금까지 재구매</th></tr></thead><tbody>'+

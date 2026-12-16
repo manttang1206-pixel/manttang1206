@@ -167,6 +167,42 @@ console.log('\n[2] 기존 회원 화면');
   await pg.close();
 }
 
+// ───────────────── 2b. 첫 2주 케어 카드 ─────────────────
+console.log('\n[2b] 첫 2주 케어');
+{
+  const errs = [];
+  const pg = await newPage(errs);
+  await pg.goto(docs('index.html'));
+  const setDays = async (d) => {
+    await pg.evaluate((d) => {
+      const at = new Date(Date.now() - d * 864e5).toISOString();
+      localStorage.setItem('manchelin.v1', JSON.stringify({ owner: { name: '테스트', phone: '010-1234-5678', addr: '수원' }, consent: { terms: true }, myCode: 'MJTEST',
+        bags: 1, stamped: ['12.01', null, null], first: at, celebrated: true, cur: 0,
+        pets: [{ name: '맨땅이', breed: '말티즈', birth: '2021-03-01', kg: 3.4, sex: 'm', neut: '1', body: 'ok', act: 'mid', worry: [], allergy: [] }],
+        orders: [{ id: 'o1', at, qty: 1, pay: 32500, status: 'paid' }] }));
+    }, d);
+    await pg.reload(); await pg.waitForSelector('#home', { state: 'visible' });
+  };
+  await step('3일차: 사료 전환 50% 안내', async () => {
+    await setDays(3);
+    must(/50%/.test(await pg.textContent('#careSec')), '전환 비율 50%');
+    await pg.click('#mixMore'); await sheetOpen(pg);
+    must((await pg.$$('.mixt>div')).length === 7, '7일 전환표');
+    await pg.click('#mxOk');
+  });
+  await shot(pg, '02b-care-mix');
+  await step('9일차: "잘 먹나요?" → 답하면 저장되고 카드가 사라져요', async () => {
+    await setDays(9);
+    await pg.click('[data-fit="good"]'); await sheetOpen(pg);
+    const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('manchelin.v1')));
+    must(st.fit && st.fit.v === 'good', '만족도 저장');
+    must(await pg.isHidden('#careSec'), '카드 숨김');
+  });
+  await step('30일차: 케어 카드 없음', async () => { await setDays(30); must(await pg.isHidden('#careSec'), '카드 숨김'); });
+  await step('스크립트 오류 없음', () => must(!errs.length, errs.join(' | ')));
+  await pg.close();
+}
+
 // ───────────────── 3. 관리자 화면 (예시 데이터) ─────────────────
 console.log('\n[3] 관리자 화면');
 {

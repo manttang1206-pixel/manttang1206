@@ -424,6 +424,31 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .runout .ro-h{font-family:var(--serif);font-size:19px;line-height:1.4}
 .runout .ro-h b{color:var(--gold)}
 .runout p{margin:0;font-size:13px;color:var(--muted)}
+.care{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.care .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.care .tag{font-size:11.5px;font-weight:700;color:var(--gold);letter-spacing:.02em}
+.care .x{background:none;border:0;padding:4px 0;color:var(--muted);font-size:12px}
+.care .ct{font-family:var(--serif);font-size:18px;line-height:1.4}
+.care .ct b{color:var(--gold)}
+.care p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.care p b{color:var(--ink)}
+.mixbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.mixbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px}
+.care .lnk{align-self:flex-start;background:none;border:0;padding:2px 0;font-size:12.5px;font-weight:600;color:var(--gold)}
+.fitb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.fitb button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 2px;font-size:13px;line-height:1.35;color:var(--ink)}
+.fitb button span{display:block;font-size:20px}
+.mixt{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mixt>div{display:grid;grid-template-columns:72px 1fr 92px;gap:10px;align-items:center;padding:11px 14px;font-size:13px;border-top:1px solid var(--line)}
+.mixt>div:first-child{border-top:0}
+.mixt>div.on{background:var(--raise);font-weight:700}
+.mixt .bar2{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.mixt .bar2 i{display:block;height:100%;background:var(--gold)}
+.mixt .g{text-align:right;color:var(--muted)}
+.mixt .on .g{color:var(--ink)}
+.tips{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--muted)}
+.tips b{color:var(--ink)}
+.offline{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:90;background:#3A2E1E;color:#FFF;font-size:12.5px;padding:8px 14px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap}
 .runout .ro-a{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px}
 .runout .primary{padding:14px;font-size:15px}
 .ghostbtn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:14px;font-weight:600;font-size:14px}
@@ -839,6 +864,9 @@ html.big .milestone{flex-wrap:wrap}
 
   <section class="runout" id="runout" hidden aria-label="사료 알림"></section>
 
+  <section id="careSec" hidden aria-label="첫 2주 케어"></section>
+<div class="offline" id="offline" hidden role="status">인터넷 연결이 끊겼어요</div>
+
   <section id="subSec" aria-label="정기배송"></section>
 
   <section class="blk" aria-label="함께한 날">
@@ -1104,11 +1132,67 @@ function renderRunout(){
   $('roBuy').onclick=()=>{S.mode='once';S.qty=q;renderBar();LIVE()?confirmSheet():needCard(confirmSheet)};
   $('roSub').onclick=()=>{S.mode='sub';S.qty=q;S.weeks=recWeeks(q);renderBar();LIVE()?confirmSheet():needCard(confirmSheet)};
 }
+// ---- 첫 2주 케어: 사료 전환 가이드(7일) → "잘 먹나요?" 확인
+const MIX=[25,25,50,50,75,75,100];
+function careInfo(){const FD=firstDate();if(!FD||S.dormant)return null;
+  if(!S.orders.some(o=>o.status!=='refunded'&&o.status!=='canceled'))return null;
+  const t=new Date();t.setHours(0,0,0,0);const d=Math.round((t-new Date(FD.getFullYear(),FD.getMonth(),FD.getDate()))/DAY);
+  return {d,k:d-1}} // d: 주문한 날=0, k: 받은 날(다음날)=0
+function renderCare(){
+  const el=$('careSec'), c=careInfo(), P=S.pet;
+  let h='';
+  if(c&&!S.fit&&c.d>=8&&c.d<=18){
+    h='<div class="care"><div class="ch"><span class="tag">먹은 지 일주일</span></div><div class="ct">'+esc(P.name)+josa(P.name,'이','가')+' 맨슐랭을 <b>잘 먹나요?</b></div>'+
+      '<p>알려주시면 맨땅이가 꼭 챙길게요.</p><div class="fitb"><button data-fit="good"><span>😋</span>잘 먹어요</button><button data-fit="meh"><span>🤔</span>그저 그래요</button><button data-fit="bad"><span>😢</span>잘 안 먹어요</button></div></div>';
+  }else if(c&&!S.mixDone&&c.k<=7&&c.d<=8){
+    const k=Math.max(0,c.k), pct=MIX[Math.min(k,6)], g=feed(P).g, ng=Math.round(g*pct/100), pre=c.k<0;
+    h='<div class="care"><div class="ch"><span class="tag">'+(pre?'받으면 이렇게 시작해요':'사료 바꾸는 중 · '+(k+1)+'일차')+'</span><button class="x" id="mixX">'+(pct===100?'다 바꿨어요':'그만 보기')+'</button></div>'+
+      (pct===100?'<div class="ct">오늘부터 <b>맨슐랭만</b> 하루 '+g+'g</div><p>일주일 동안 천천히 바꿔줘서 고마워요. 이제 '+esc(P.name)+josa(P.name,'이','')+'의 진짜 맨슐랭 생활 시작이에요.</p>'
+        :'<div class="ct">'+(pre?'첫날은':'오늘은')+' 맨슐랭 <b>'+pct+'%</b>만 섞어 주세요</div><div class="mixbar"><i style="width:'+pct+'%"></i></div>'+
+         '<p>맨슐랭 <b>'+ng+'g</b> + 기존 사료는 평소 양의 <b>'+(100-pct)+'%</b> · 갑자기 바꾸면 배탈이 날 수 있어요</p>')+
+      '<button class="lnk" id="mixMore">7일 전환표 보기 ›</button></div>';
+  }
+  el.innerHTML=h; el.hidden=!h;
+  if(!h)return;
+  if($('mixX'))$('mixX').onclick=()=>{S.mixDone=true;save();render();toast('전환 가이드를 닫았어요. 메뉴 → 고객센터에서 다시 볼 수 있어요')};
+  if($('mixMore'))$('mixMore').onclick=mixSheet;
+  el.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>fitAnswer(b.dataset.fit));
+}
+function mixSheet(){
+  const P=S.pet, g=feed(P).g, c=careInfo(), cur=c?Math.min(Math.max(0,c.k),6):-1;
+  sheet('<h3>사료 바꾸는 7일</h3><p class="lead">'+esc(P.name)+' 하루 급여량 <b>'+g+'g</b> 기준이에요. 기존 사료는 평소 양에서 줄여 주세요.</p>'+
+    '<div class="mixt">'+MIX.map((p,i)=>'<div class="'+(i===cur?'on':'')+'"><span>'+(i+1)+'일차'+(i===cur?' · 오늘':'')+'</span><span class="bar2"><i style="width:'+p+'%"></i></span><span class="g">'+(p===100?g+'g':Math.round(g*p/100)+'g · '+p+'%')+'</span></div>').join('')+'</div>'+
+    '<ul class="tips"><li>변이 묽어지면 <b>이전 단계로 하루 더</b> 머물러요</li><li>잘 안 먹으면 <b>미지근한 물</b>을 살짝 뿌려 향을 살려 주세요</li><li>전환 기간에는 <b>간식을 줄이면</b> 더 잘 먹어요</li><li>개봉 후에는 <b>지퍼를 꼭 닫아</b> 서늘한 곳에 보관해요</li></ul>'+
+    '<button class="primary" id="mxOk">확인</button>');
+  $('mxOk').onclick=close;
+}
+function fitAnswer(v){
+  S.fit={v,at:new Date().toISOString()};sync();render();
+  const P=S.pet, nm=esc(P.name), o=S.orders.slice().reverse().find(x=>x.status!=='refunded'&&x.status!=='canceled');
+  if(v==='good'){
+    sheet('<h3>다행이에요! 😋</h3><p class="lead">'+nm+josa(P.name,'이','가')+' 잘 먹는다니 맨땅이도 기뻐요.</p>'+
+      (S.sub?'':'<div class="box2"><span class="k">사료 걱정 없이 받으려면</span><span class="v">정기배송은 정해진 날 자동으로 도착해요. 언제든 건너뛰거나 쉴 수 있어요.</span></div><button class="primary" id="ftSub">정기배송 알아보기</button>')+
+      '<button class="'+(S.sub?'primary':'ghostbtn')+'" id="ftInv"'+(S.sub?'':' style="padding:14px"')+'>친구에게 추천하고 3만원 받기</button>');
+    if($('ftSub'))$('ftSub').onclick=()=>{close();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();LIVE()?confirmSheet():needCard(confirmSheet)};
+    $('ftInv').onclick=()=>{close();setTimeout(inviteSheet,250)};
+  }else if(v==='meh'){
+    sheet('<h3>이렇게 해보세요</h3><p class="lead">처음엔 낯설어서 그럴 수 있어요. 대부분 일주일 안에 익숙해져요.</p>'+
+      '<ul class="tips"><li><b>미지근한 물</b>을 한 스푼 뿌려 향을 살려 주세요</li><li>밥은 <b>정해진 시간에 15분</b>만 두고 치워 주세요</li><li><b>간식을 잠시 줄이면</b> 밥을 더 잘 먹어요</li><li>기존 사료 비율을 조금 올렸다가 <b>천천히 다시</b> 바꿔 보세요</li></ul>'+
+      '<button class="primary" id="ftAsk">맨땅이에게 물어보기</button><button class="ghostbtn" id="ftOk" style="padding:14px">해볼게요</button>');
+    $('ftOk').onclick=close;$('ftAsk').onclick=()=>inquirySheet('product',null,close);
+  }else{
+    sheet('<h3>알려주셔서 고마워요</h3><p class="lead">첫 주문은 <b>안 먹거나 몸에 안 맞으면 100% 환불</b>해 드려요. 받은 날부터 14일 안에 1:1 문의로 알려주세요.</p>'+
+      '<div class="box2"><span class="k">환불 보장 안내</span><span class="v">개봉한 1봉은 결제 금액 그대로, 뜯지 않은 봉은 반품하면 환불돼요. 자세한 기준은 이용약관에 있어요.</span></div>'+
+      '<button class="primary" id="ftAsk">환불 보장 문의하기</button><button class="ghostbtn" id="ftTry" style="padding:14px">조금 더 먹여볼게요</button>');
+    $('ftTry').onclick=()=>fitAnswer('meh');
+    $('ftAsk').onclick=()=>{inquirySheet('product',o&&o.id||null,close);const q=$('qBody');if(q)q.value=P.name+josa(P.name,'이','가')+' 맨슐랭을 잘 안 먹어요. 첫 주문 환불 보장 문의드려요.\n(언제부터, 어떻게 안 먹는지 적어 주세요)'};
+  }
+}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render(){
   const P=S.pet, left=Math.max(0,GOAL-S.bags);
   renderSub();
-  renderPets(); renderRunout();
+  renderPets(); renderRunout(); renderCare();
   // comeback
   const bk=$('back'); bk.hidden=!S.dormant;
   if(S.dormant){
@@ -1563,11 +1647,13 @@ function helpSheet(){
     '<button class="primary" id="hAsk">1:1 문의하기</button>'+
     ((cfg().kakaoChannel||cfg().csPhone)?'<div class="btn2">'+(cfg().kakaoChannel?'<button id="hKakao"'+(cfg().csPhone?'':' style="grid-column:1/-1"')+'>카카오톡 상담</button>':'')+(cfg().csPhone?'<button id="hCall"'+(cfg().kakaoChannel?'':' style="grid-column:1/-1"')+'>전화하기</button>':'')+'</div>':'')+
     (qs.length?'<button class="sbtn" id="hMine">내 문의 내역 '+qs.length+'건'+(wait?' · 답변 대기 '+wait:'')+'</button>':'')+
+    '<button class="sbtn" id="hMix">사료 바꾸는 법 · 7일 전환표</button>'+
     '<div><div class="h2s" style="margin-bottom:4px">자주 묻는 질문</div><div class="faq">'+FAQ.map(f=>'<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>').join('')+'</div></div>');
   $('hAsk').onclick=()=>inquirySheet('etc',null,helpSheet);
   if($('hKakao'))$('hKakao').onclick=()=>openOut(cfg().kakaoChannel);
   if($('hCall'))$('hCall').onclick=()=>{location.href='tel:'+cfg().csPhone.replace(/[^\d+]/g,'')};
   if($('hMine'))$('hMine').onclick=myInquiries;
+  $('hMix').onclick=mixSheet;
 }
 function inquirySheet(cat,oid,back){
   let c=cat||'etc';
@@ -1835,7 +1921,10 @@ function editProfile(){
 $('minus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();if(S.qty===FREE_SHIP-1)toast('3봉 미만은 배송비 3,500원이 붙어요')}};
 $('plus').onclick=()=>{if(S.qty<10){S.qty++;renderBar()}};
 async function needCard(next){if(S.card)return next();if(LIVE()){sheet('<div class="loading"><span></span>등록된 카드를 확인하고 있어요</div>');await MDB.refresh();if(S.card)return next()}cardSheet()}
-$('orderBtn').onclick=()=>{S.mode='once';LIVE()?confirmSheet():needCard(confirmSheet)};
+$('orderBtn').onclick=()=>{if(!navigator.onLine)return toast('인터넷 연결을 확인해 주세요');S.mode='once';LIVE()?confirmSheet():needCard(confirmSheet)};
+// 인터넷이 끊기면 위쪽에 알려주고, 다시 연결되면 최신 정보를 불러와요
+const netUI=()=>{$('offline').hidden=navigator.onLine};
+addEventListener('offline',netUI);addEventListener('online',()=>{netUI();if(S.owner&&window.MDB)MDB.refresh().then(()=>render()).catch(()=>{})});netUI();
 $('inviteBtn').onclick=inviteSheet;
 $('menuBtn').onclick=openMenu;
 $('dscrim').onclick=e=>{if(e.target===$('dscrim'))closeMenu()};
@@ -1857,7 +1946,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1216.2232"</script>
+<script>window.MANCHELIN_BUILD="1216.2257"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

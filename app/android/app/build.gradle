@@ -13,7 +13,8 @@ android {
     defaultConfig {
         applicationId "kr.co.manchelin.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 2
+        // 플레이스토어 빌드는 CI가 매번 더 큰 번호를 넣어요 (같은 번호는 다시 못 올려요)
+        versionCode((System.getenv("MANCHELIN_VERSION_CODE") ?: "2") as int)
         versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -22,7 +23,17 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // 플레이스토어 업로드 키: 공개 저장소에 두지 않고 GitHub Secrets 에서만 받아요 (.github/workflows/play.yml)
+    def playKey = System.getenv("MANCHELIN_UPLOAD_KEYSTORE")
     signingConfigs {
+        if (playKey) {
+            playUpload {
+                storeFile file(playKey)
+                storePassword System.getenv("MANCHELIN_UPLOAD_PASS")
+                keyAlias "manchelin-upload"
+                keyPassword System.getenv("MANCHELIN_UPLOAD_PASS")
+            }
+        }
         // 테스트 설치용 고정 서명 (test-signing/README.md 참고). 스토어 출시용 아님.
         testSideload {
             storeFile file("../test-signing/manchelin-test.jks")
@@ -38,7 +49,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.testSideload
+            signingConfig playKey ? signingConfigs.playUpload : signingConfigs.testSideload
         }
     }
 }

@@ -1,0 +1,54 @@
+name: 플레이스토어 업로드 파일(AAB) 만들기
+
+# 손으로 실행해요: GitHub → Actions → 이 작업 → Run workflow
+# 업로드 키는 공개 저장소에 없고 Secrets(ANDROID_UPLOAD_KEYSTORE_B64, ANDROID_UPLOAD_PASS)에서만 받아요.
+on:
+  workflow_dispatch:
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: 패키지 설치
+        run: npm ci
+      - name: 앱에 설정 반영
+        run: npx cap sync android
+      - name: 업로드 키 꺼내기
+        env:
+          KS: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          test -n "$KS" || { echo "::error::ANDROID_UPLOAD_KEYSTORE_B64 비밀값이 없어요"; exit 1; }
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+      - name: AAB 만들기
+        working-directory: app/android
+        env:
+          MANCHELIN_UPLOAD_KEYSTORE: ${{ runner.temp }}/upload.jks
+          MANCHELIN_UPLOAD_PASS: ${{ secrets.ANDROID_UPLOAD_PASS }}
+          MANCHELIN_VERSION_CODE: ${{ github.run_number }}0
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+      - name: 서명 확인 (업로드 키 지문이 맞는지)
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          ls -l $AAB
+          keytool -printcert -jarfile $AAB | grep -E "Owner|SHA256:"
+      - name: 키 파일 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manchelin-play-aab
+          path: app/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 90

@@ -209,7 +209,8 @@ td.wrap2{white-space:normal;min-width:160px}
       <div class="tools">
         <span class="flabel">상태</span><div class="chips" data-f="ostatus"></div>
         <span class="sp" style="flex:1"></span>
-        <button class="btn sm" id="ocsv">송장 등록용 엑셀</button>
+        <button class="btn sm" id="ocsv">발송할 주문 엑셀</button>
+        <button class="btn ghost sm" id="oImp">송장 엑셀 올리기</button><input type="file" id="oImpF" accept=".csv,.xlsx,.xls" hidden>
       </div>
       <div class="tblwrap" style="margin-top:12px"><table>
         <thead><tr><th>주문일</th><th>보호자</th><th>수량</th><th>결제</th><th>배송지</th><th>구분 · 결제</th><th>상태</th><th>택배사 · 송장번호</th><th></th></tr></thead>
@@ -539,6 +540,52 @@ $('cpMake').onclick=async()=>{
   b.disabled=false;b.textContent='만들고 엑셀 받기';
 };
 
+// ---------- 송장 일괄 등록: 택배사·3PL이 돌려준 엑셀(CSV/XLSX)을 올리면 주문을 찾아 한 번에 '배송 중'으로 ----------
+const ordNoA=o=>String(o.id).replace(/-/g,'').slice(0,10).toUpperCase();
+const digits=v=>(typeof v==='number'?v.toFixed(0):String(v==null?'':v)).replace(/\D/g,'');
+// 휴대폰: 엑셀이 숫자로 바꿔 앞 0이 빠지거나 +82 로 적혀도 같게
+const phoneN=v=>{let d=digits(v);if(d.startsWith('82'))d='0'+d.slice(2);if(/^1\d{8,9}$/.test(d))d='0'+d;return d};
+function parseCsv(t){const R=[];let row=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);R.push(row);row=[];f=''}else f+=ch}
+  if(f||row.length){row.push(f);R.push(row)}return R.filter(r=>r.some(x=>String(x).trim()))}
+function loadXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('엑셀 읽기 도구를 불러오지 못했어요. CSV로 저장해서 올려 주세요'));document.head.appendChild(s)})}
+async function readSheet(file){
+  if(/\.csv$/i.test(file.name)){const buf=await file.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(/\uFFFD/.test(t))t=new TextDecoder('euc-kr').decode(buf);return parseCsv(t)}
+  await loadXlsx();const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+function matchTracking(rows){
+  // 제목 줄 찾기: '송장' 이 들어간 칸이 있는 첫 줄
+  const hi=rows.findIndex(r=>r.some(x=>/송장|운송장|tracking/i.test(x)));if(hi<0)throw new Error("'송장번호' 칸을 찾지 못했어요. 첫 줄에 '송장번호' 제목이 있어야 해요");
+  const H=rows[hi].map(x=>String(x).replace(/\s/g,'')), col=re=>H.findIndex(h=>re.test(h));
+  const cT=col(/송장|운송장|tracking/i), cO=col(/주문번호|주문ID|order/i), cP=col(/휴대폰|전화|연락처|핸드폰|phone/i), cN=col(/받는|수령|수취|고객명|이름|name/i), cC=col(/택배사|courier/i);
+  const open=O.filter(o=>['paid','preparing','shipped'].includes(o.status)), byId=Object.fromEntries(C.map(c=>[c.id,c])), used=new Set(), ok=[], miss=[];
+  rows.slice(hi+1).forEach((r,i)=>{const tn=digits(r[cT]);if(!tn)return;
+    const no=cO>=0?String(r[cO]).trim().toUpperCase():'', ph=cP>=0?phoneN(r[cP]):'', nm=cN>=0?String(r[cN]).trim():'';
+    let o=no?open.find(x=>ordNoA(x)===no||x.id===no.toLowerCase()):null;
+    if(!o&&ph){const L=open.filter(x=>{const a=x.addr_snapshot||byId[x.customer_id]||{};return phoneN(a.phone)===ph&&(!nm||!a.name||a.name===nm)&&!used.has(x.id)&&!x.tracking_no});if(L.length)o=L.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))[0]}
+    const line={i:hi+i+2,tn,nm,ph,courier:(cC>=0&&String(r[cC]).trim())||'CJ대한통운'};
+    if(o&&!used.has(o.id)){used.add(o.id);ok.push(Object.assign(line,{o}))}else miss.push(line)});
+  return {ok,miss};
+}
+$('oImp').onclick=()=>$('oImpF').click();
+$('oImpF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let res;try{res=matchTracking(await readSheet(f))}catch(err){return toast(err.message)}
+  const byId=Object.fromEntries(C.map(c=>[c.id,c])), same=x=>x.o.tracking_no===x.tn;
+  const todo=res.ok.filter(x=>!same(x));
+  $('panel').innerHTML='<div class="hd"><h2>송장 일괄 등록</h2><button class="btn ghost sm" id="pClose">닫기</button></div>'+
+    '<div class="box"><h3>'+esc(f.name)+'</h3><p style="margin:0 0 10px">찾은 주문 <b>'+res.ok.length+'건</b>'+(res.ok.length-todo.length?' (이미 같은 송장 '+(res.ok.length-todo.length)+'건)':'')+(res.miss.length?' · <b style="color:var(--warn)">못 찾은 줄 '+res.miss.length+'건</b>':'')+'</p>'+
+    '<div class="tblwrap"><table class="mt"><thead><tr><th>보호자</th><th>수량</th><th>택배사</th><th>송장번호</th></tr></thead><tbody>'+
+    todo.map(x=>{const a=x.o.addr_snapshot||byId[x.o.customer_id]||{};return '<tr><td>'+esc(a.name||'')+'</td><td class="num">'+x.o.qty+'봉</td><td>'+esc(x.courier)+'</td><td class="num">'+esc(x.tn)+'</td></tr>'}).join('')+'</tbody></table></div>'+
+    (res.miss.length?'<p style="font-size:12px;color:var(--warn);margin:10px 0 0">못 찾은 줄: '+res.miss.map(x=>x.i+'번째 줄 ('+esc(x.nm||x.ph||x.tn)+')').join(', ')+' — 주문번호나 휴대폰 번호를 확인해 주세요</p>':'')+
+    '<p style="font-size:12px;color:var(--muted);margin:10px 0">저장하면 주문이 <b>배송 중</b>으로 바뀌고, 고객에게 배송 출발 알림이 자동으로 가요.</p>'+
+    (todo.length?'<button class="btn" id="impGo" style="width:100%">'+todo.length+'건 저장하고 알림 보내기</button>':'')+'</div>';
+  $('dscrim').hidden=false;$('pClose').onclick=()=>$('dscrim').hidden=true;
+  if($('impGo'))$('impGo').onclick=async()=>{const b=$('impGo');b.disabled=true;let n=0,bad=0;
+    for(const x of todo){b.textContent='저장 중… '+(n+bad+1)+'/'+todo.length;const v={courier:x.courier,tracking_no:x.tn,status:x.o.status==='delivered'?'delivered':'shipped'};
+      if(!MOCK){const r=await sb.from('orders').update(v).eq('id',x.o.id);if(r.error){bad++;continue}}Object.assign(x.o,v);n++}
+    $('dscrim').hidden=true;renderOrders();renderKpis();toast(n+'건 저장했어요'+(bad?' · '+bad+'건 실패 (다시 올려 주세요)':'')+' · 고객에게 배송 알림이 갔어요')};
+};
 // ---------- 엑셀(CSV) ----------
 function download(name,rows){const csv='﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
@@ -546,8 +593,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+pad(d.getMonth()+1)+p
 $('csv').onclick=()=>download('맨슐랭_고객_'+today()+'.csv',[['가입일','보호자','휴대폰','이메일','우편번호','주소','상세주소','알림동의','가입경로','스탬프','회원','주문수','결제합계','아이 이름','견종','생일','몸무게','성별','중성화','고민','못 먹는 재료','하루 급여(g)']]
   .concat(filtered().flatMap(c=>(c.pets&&c.pets.length?c.pets:[{}]).map(p=>[ymd(c.created_at),c.name,c.phone,c.email,c.zip,c.addr,c.addr2,c.marketing?'Y':'N',c.channel,c.stamps,c.stamps>=3?'Y':'N',c.order_count,c.total_paid,
     p.name,p.breed,p.birth,p.kg,SEX[p.sex]||'',p.neutered==null?'':p.neutered?'Y':'N',(p.worries||[]).join('/'),(p.allergies||[]).join('/'),p.daily_grams]))));
-$('ocsv').onclick=()=>{const byId=Object.fromEntries(C.map(c=>[c.id,c]));download('맨슐랭_발송_'+today()+'.csv',[['주문일','받는 분','휴대폰','우편번호','주소','상세주소','상품','수량','택배사','송장번호']]
-  .concat(O.filter(o=>['paid','preparing'].includes(o.status)).map(o=>{const a=o.addr_snapshot||byId[o.customer_id]||{};return [ymd(o.created_at),a.name,a.phone,a.zip,a.addr,a.addr2,'맨슐랭 전연령 1.2kg',o.qty,'','']})))};
+$('ocsv').onclick=()=>{const byId=Object.fromEntries(C.map(c=>[c.id,c]));download('맨슐랭_발송_'+today()+'.csv',[['주문번호','주문일','받는 분','휴대폰','우편번호','주소','상세주소','상품','수량','택배사','송장번호']]
+  .concat(O.filter(o=>['paid','preparing'].includes(o.status)).map(o=>{const a=o.addr_snapshot||byId[o.customer_id]||{};return [ordNoA(o),ymd(o.created_at),a.name,a.phone,a.zip,a.addr,a.addr2,'맨슐랭 전연령 1.2kg',o.qty,'CJ대한통운','']})))};
 $('dcsv').onclick=()=>download('맨슐랭_재구매안내_'+today()+'.csv',[['보호자','휴대폰','아이 이름','마지막 주문','지난 날','쉬는 이유']]
   .concat((window._dormant||[]).filter(x=>x.c.marketing).map(({c,days})=>[c.name,c.phone,((c.pets||[])[0]||{}).name,c.last_order_at?ymd(c.last_order_at):'주문 없음',days,c.last_dormant_reason])));
 

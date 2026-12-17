@@ -1,8 +1,10 @@
 name: 플레이스토어 업로드 파일(AAB) 만들기
 
-# 손으로 실행해요: GitHub → Actions → 이 작업 → Run workflow
+# 실행: 태그를 올리면 돼요 (예: git tag play-1 && git push origin play-1). 기본 브랜치에 이 파일이 생기면 Actions → Run workflow 로도 가능
 # 업로드 키는 공개 저장소에 없고 Secrets(ANDROID_UPLOAD_KEYSTORE_B64, ANDROID_UPLOAD_PASS)에서만 받아요.
 on:
+  push:
+    tags: ['play-*']
   workflow_dispatch:
 
 jobs:

@@ -54,6 +54,8 @@ main{padding-block:20px 60px;display:flex;flex-direction:column;gap:20px}
 .bdbox{background:var(--surface);border:1px solid var(--line);border-left:3px solid #C9A65E;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .bdrow{display:grid;grid-template-columns:52px 1.2fr 1fr 2fr;gap:10px;align-items:baseline}
 .bdrow .ad{color:var(--muted)}
+.rvrow{display:grid;grid-template-columns:88px 1fr auto;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.rvrow img{width:88px;height:88px;object-fit:cover;border-radius:8px}.rvrow p{margin:6px 0;font-size:14px;line-height:1.5}.rvrow .meta{font-size:12px;color:var(--muted)}.rvrow .act{display:flex;flex-direction:column;gap:6px}
+@media(max-width:700px){.rvrow{grid-template-columns:64px 1fr}.rvrow img{width:64px;height:64px}.rvrow .act{grid-column:1/-1;flex-direction:row}}
 .bdbox.fail{border-left-color:var(--warn)}
 @media(max-width:700px){.bdrow{grid-template-columns:52px 1fr}.bdrow .ad{grid-column:2}}
 .cpmk{display:grid;grid-template-columns:2fr 110px 1fr auto;gap:12px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -178,6 +180,7 @@ td.wrap2{white-space:normal;min-width:160px}
       <button role="tab" data-tab="inq" aria-selected="false">1:1 문의<span class="cnt" id="qCnt"></span></button>
       <button role="tab" data-tab="metrics" aria-selected="false">성장 지표</button>
       <button role="tab" data-tab="coupons" aria-selected="false">명함 쿠폰</button>
+      <button role="tab" data-tab="reviews" aria-selected="false">후기 <span class="cnt" id="rvCnt"></span></button>
     </nav>
 
     <section id="tab-customers" class="col">
@@ -222,6 +225,10 @@ td.wrap2{white-space:normal;min-width:160px}
     </section>
     <section id="tab-inq" hidden><div id="qList" class="qlist"></div></section>
     <section id="tab-metrics" hidden><div id="mBox"></div><div id="errBox"></div></section>
+    <section id="tab-reviews" hidden>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 12px">구매한 고객이 쓴 후기예요. <b>[앱에 보이기]</b>를 누른 후기만 앱의 '맨슐랭 사료 정보' 화면에 나와요 (이름은 첫 글자만). 고객이 고치면 다시 승인 대기로 돌아와요.</p>
+      <div id="rvBox"></div>
+    </section>
     <section id="tab-coupons" hidden>
       <div class="cpmk">
         <div><b>명함 쿠폰 번호 만들기</b><p>번호 1개 = 명함 1장. 가입할 때 넣으면 30,000원 쿠폰(1만원 × 3장)과 스탬프 1개가 들어가요. 번호마다 <b>한 번만</b> 쓸 수 있어요.</p></div>
@@ -303,7 +310,7 @@ async function load(quiet){
   const q=await sb.from('inquiries').select('*').order('created_at',{ascending:false}).limit(300);Q=q.error?[]:q.data;
   const paid=O.filter(x=>SHIPPABLE.includes(x.status)).length;
   if(quiet&&lastPaid!==null&&paid>lastPaid){toast('🔔 새 주문 '+(paid-lastPaid)+'건이 들어왔어요');document.title='(새 주문) 맨슐랭 관리자'}
-  lastPaid=paid;show();watch();
+  lastPaid=paid;show();watch();loadReviews().catch(()=>{});
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')document.title='맨슐랭 관리자'});
 $('refresh').onclick=()=>MOCK?(mockData(),show(),toast('새로고침했어요')):load().then(()=>toast('새로고침했어요'));
@@ -485,8 +492,24 @@ function renderMetrics(){renderErrs();
     '<p style="color:var(--muted);font-size:12px;margin-top:12px">회사를 팔거나 투자를 받을 때 가장 먼저 보는 숫자예요: 재구매율, 고객 1명당 매출, 정기배송 유지율, 코호트 재구매.</p>';
 }
 document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',String(x===t)));
-  ['customers','orders','dormant','inq','metrics','coupons'].forEach(k=>$('tab-'+k).hidden=k!==t.dataset.tab);if(t.dataset.tab==='coupons')loadCoupons()});
+  ['customers','orders','dormant','inq','metrics','coupons','reviews'].forEach(k=>$('tab-'+k).hidden=k!==t.dataset.tab);if(t.dataset.tab==='coupons')loadCoupons();if(t.dataset.tab==='reviews')loadReviews()});
 
+// ---------- 후기 ----------
+let RV=null;
+async function loadReviews(){
+  if(MOCK){RV=RV||[{id:'r1',customer_id:'c1',rating:5,body:'예시) 입 짧은 아이인데 그릇까지 핥아 먹어요.',photo:null,pet_name:'코코',pet_breed:'말티즈',pet_kg:3.1,approved:false,created_at:new Date()}]}
+  else{const r=await sb.from('reviews').select('id,customer_id,rating,body,photo,pet_name,pet_breed,pet_kg,approved,created_at').order('created_at',{ascending:false}).limit(500);if(r.error)return $('rvBox').innerHTML='<p class="empty">불러오지 못했어요: '+esc(r.error.message)+'</p>';RV=r.data}
+  const byId=Object.fromEntries((C||[]).map(c=>[c.id,c])), wait=RV.filter(x=>!x.approved).length;
+  $('rvCnt').textContent=wait||'';
+  $('rvBox').innerHTML=RV.length?RV.map(r=>{const c=byId[r.customer_id]||{};return '<div class="rvrow"><div>'+(r.photo?'<img alt="" src="'+r.photo+'">':'')+'</div><div><b style="color:#B8914F">'+'★★★★★'.slice(0,r.rating)+'</b><span style="color:#ccc">'+'★★★★★'.slice(r.rating)+'</span> <span class="pill '+(r.approved?'ok':'')+'">'+(r.approved?'앱에 보이는 중':'승인 대기')+'</span>'+
+    '<p>'+esc(r.body)+'</p><span class="meta">'+esc([r.pet_name,r.pet_breed,r.pet_kg?r.pet_kg+'kg':''].filter(Boolean).join(' · '))+' · '+esc(c.name||'')+' '+esc(c.phone||'')+' · '+ymd(r.created_at)+'</span></div>'+
+    '<div class="act"><button class="btn sm'+(r.approved?' ghost':'')+'" data-ap="'+r.id+'">'+(r.approved?'숨기기':'앱에 보이기')+'</button><button class="btn ghost sm" data-del="'+r.id+'" style="color:var(--warn)">삭제</button></div></div>'}).join('')
+    :'<p class="empty">아직 후기가 없어요. 배송 완료된 주문 화면과 "잘 먹나요?" 카드에서 고객에게 후기를 부탁해요.</p>';
+  $('rvBox').querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{const r=RV.find(x=>x.id===b.dataset.ap);const v=!r.approved;
+    if(!MOCK){const q=await sb.from('reviews').update({approved:v}).eq('id',r.id);if(q.error)return toast('저장하지 못했어요: '+q.error.message)}r.approved=v;toast(v?'앱에 보이게 했어요':'숨겼어요');loadReviews()});
+  $('rvBox').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('이 후기를 지울까요? 되돌릴 수 없어요'))return;
+    if(!MOCK){const q=await sb.from('reviews').delete().eq('id',b.dataset.del);if(q.error)return toast('지우지 못했어요: '+q.error.message)}RV=RV.filter(x=>x.id!==b.dataset.del);loadReviews()});
+}
 // ---------- 명함 쿠폰 ----------
 const APP_URL='https://manttang1206-pixel.github.io/manttang1206/';
 let CP=null;

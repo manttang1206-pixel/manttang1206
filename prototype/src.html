@@ -418,6 +418,11 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .ptbl th{color:var(--muted);font-weight:500}
 .ptbl td.r{text-align:right;font-variant-numeric:tabular-nums}
 .ptbl tr.on td{font-weight:700;background:var(--raise)}
+.rvstars{display:flex;justify-content:center;gap:6px}.rvstars button{background:none;border:0;font-size:40px;line-height:1;padding:2px 4px;color:var(--faint)}.rvstars button[aria-pressed="true"]{color:var(--gold)}
+.rvph img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px}.rvph button{margin-top:6px;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px}
+.rst{color:var(--gold);letter-spacing:1px}.rst i{font-style:normal;color:var(--faint)}
+.rev{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.rev img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none}.rev p{margin:4px 0;font-size:14px;line-height:1.5;color:var(--ink)}.rev span{font-size:12px;color:var(--muted)}.rev .rst{font-size:13px;color:var(--gold)}.rev .rst i{color:var(--faint)}
+#rvBody{font:inherit;font-size:15px;line-height:1.5}
 .paywarn{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.paywarn b{font-size:14.5px}.paywarn .lnk{margin-top:4px;background:none;border:0;padding:2px 0;font-size:13px;font-weight:700;color:#C0583A}
 .warnbox{border:1.5px solid #C0583A;background:rgba(192,88,58,.08);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--ink)}
 .warnbox b{color:#C0583A}
@@ -1220,7 +1225,9 @@ function fitAnswer(v){
   if(v==='good'){
     sheet('<h3>다행이에요! 😋</h3><p class="lead">'+nm+josa(P.name,'이','가')+' 잘 먹는다니 맨땅이도 기뻐요.</p>'+
       (S.sub?'':'<div class="box2"><span class="k">사료 걱정 없이 받으려면</span><span class="v">정기배송은 정해진 날 자동으로 도착해요. 언제든 건너뛰거나 쉴 수 있어요.</span></div><button class="primary" id="ftSub">정기배송 알아보기</button>')+
-      '<button class="'+(S.sub?'primary':'ghostbtn')+'" id="ftInv"'+(S.sub?'':' style="padding:14px"')+'>친구에게 추천하고 3만원 받기</button>');
+      '<button class="'+(S.sub?'primary':'ghostbtn')+'" id="ftInv"'+(S.sub?'':' style="padding:14px"')+'>친구에게 추천하고 3만원 받기</button>'+
+      '<button class="ghostbtn" id="ftRev" style="padding:14px">잘 먹는 모습 후기로 남기기</button>');
+    $('ftRev').onclick=()=>reviewSheet();
     if($('ftSub'))$('ftSub').onclick=()=>{close();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();LIVE()?confirmSheet():needCard(confirmSheet)};
     $('ftInv').onclick=()=>{close();setTimeout(inviteSheet,250)};
   }else if(v==='meh'){
@@ -1653,6 +1660,7 @@ function orderSheet(i){
     '</div>'+
     (a?'<div class="box2"><span class="k">배송지</span><span class="v">'+esc(a.name)+' · '+esc(a.phone)+'<br>'+esc(a.addr)+' '+esc(a.addr2||'')+'</span></div>':'')+
     (o.status==='paid'||!o.status?'<div class="btn2"><button id="odAddr">배송지 변경</button><button id="oCancel">주문 취소</button></div>':'')+
+    (o.status==='delivered'?'<button class="primary" id="oRev">후기 남기기</button>':'')+
     (o.status==='shipped'||o.status==='delivered'?'<button class="sbtn" id="oReturn">교환 · 반품 신청</button>':'')+
     '<div class="btn2">'+(live&&o.pay>0?'<button id="oRcpt">영수증 보기</button>':'')+'<button id="oAsk"'+(live&&o.pay>0?'':' style="grid-column:1/-1"')+'>이 주문 문의하기</button></div>'+
     '<div class="notice"><b>취소 · 교환 · 반품 안내</b><br>상품 준비 전에는 여기서 바로 취소할 수 있어요. 상품을 받은 날부터 <b>7일 안에</b> 교환·반품을 신청할 수 있어요. 단순 변심은 왕복 배송비가 들고, 개봉한 사료는 위생상 반품이 어려울 수 있어요. 첫 주문 아이가 먹지 않거나 맞지 않으면 <b>100% 환불 보장</b>이 적용돼요.</div>'+
@@ -1660,6 +1668,7 @@ function orderSheet(i){
   $('oBack').onclick=ordersSheet;
   if($('oTrack'))$('oTrack').onclick=()=>openOut(trackUrl(o));
   if($('oAsk'))$('oAsk').onclick=()=>inquirySheet('order',o.id,()=>orderSheet(i));
+  if($('oRev'))$('oRev').onclick=()=>reviewSheet(()=>orderSheet(i));
   if($('oReturn'))$('oReturn').onclick=()=>inquirySheet('return',o.id,()=>orderSheet(i));
   if($('oRcpt'))$('oRcpt').onclick=async()=>{const b=$('oRcpt');b.disabled=true;b.textContent='불러오는 중…';
     try{const u=await MDB.receipt(o.id);if(u)openOut(u);else toast('영수증이 아직 준비되지 않았어요')}catch(e){toast(e.message||'영수증을 불러오지 못했어요')}b.disabled=false;b.textContent='영수증 보기'};
@@ -1895,15 +1904,56 @@ function productSheet(){
     '<div class="phero"><img alt="" src="'+(document.querySelector('.brandimg')||{}).src+'"><div><b>'+PRODUCT+'</b><span>정가 '+won(PRICE)+' · 회원가 '+won(MEMBER)+'<br>1봉 '+BAG_KCAL.toLocaleString()+'kcal · 100g당 약 '+Math.round(KCAL_PER_G*100)+'kcal</span></div></div>'+
     allergyWarn()+
     (F?'<div class="box2"><span class="k">'+esc(P.name)+'에게 맞는 양</span><span class="v">하루 <b>'+F.g+'g</b> · 아침 '+Math.ceil(F.g/2)+'g + 저녁 '+Math.floor(F.g/2)+'g<br>1봉으로 약 <b>'+Math.floor(F.dpb)+'일</b> 먹어요'+(H&&H.list&&H.list.length>1?' (다른 아이와 함께면 '+Math.floor(H.dpb)+'일)':'')+'</span></div>':'')+
+    '<div id="revBox" hidden></div>'+
     '<div><div class="h2s" style="margin-bottom:6px">몸무게별 하루 급여량</div><table class="ptbl"><tr><th>몸무게</th><th style="text-align:right">하루</th><th style="text-align:right">1봉 기간</th></tr>'+
       rows.map(r=>'<tr class="'+(r[0]===near?'on':'')+'"><td>'+r[0]+'kg</td><td class="r">'+r[1]+'g</td><td class="r">약 '+r[2]+'일</td></tr>').join('')+'</table>'+
       '<p class="lead" style="margin:6px 0 0;font-size:12px">포장지 권장량 (7개월 이상)이에요. 4개월 미만은 3kg 135g, 4~6개월은 3kg 115g처럼 더 먹어요. 활동량·체형에 따라 달라지고, 가입하면 우리 아이에게 맞춰 계산해 드려요.</p></div>'+
     (pr.ingredients?'<div><div class="h2s" style="margin-bottom:6px">원재료</div><p class="lead" style="margin:0;color:var(--ink)">'+esc(pr.ingredients)+'</p></div>':'')+
     (an.length?'<div><div class="h2s" style="margin-bottom:6px">등록 성분량</div><table class="ptbl">'+an.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="r">'+esc(a[1])+'</td></tr>').join('')+'</table></div>':'')+
     '<div class="box2"><span class="k">보관 방법</span><span class="v">직사광선을 피해 서늘하고 건조한 곳에 두세요. 개봉 후에는 <b>지퍼를 꼭 닫고</b> 한 달 안에 먹이는 게 가장 신선해요.'+(pr.expiry?'<br>소비기한: '+esc(pr.expiry):'')+(pr.origin?'<br>제조: '+esc(pr.origin):'')+'</span></div>'+
+    (S.owner&&S.orders.some(o=>o.status!=='refunded')?'<button class="sbtn" id="piRev">우리 아이 후기 남기기</button>':'')+
     '<button class="sbtn" id="piMix">사료 바꾸는 법 · 7일 전환표</button>'+
     '<button class="primary" id="piOk">'+(S.owner?'확인':'가입하고 시작하기')+'</button></div>');
+  loadReviews($('revBox'));if($('piRev'))$('piRev').onclick=()=>reviewSheet(productSheet);
   $('piMix').onclick=mixSheet;$('piOk').onclick=()=>{close();if(!S.owner)$('su0Go').click()};
+}
+// ---- 보호자 후기: 산 사람만 쓰고, 관리자가 승인한 것만 보여요 (꾸며낸 후기 없음)
+const starRow=n=>'<span class="rst" aria-label="별 '+n+'개">'+'★★★★★'.slice(0,n)+'<i>'+'★★★★★'.slice(n)+'</i></span>';
+async function reviewSheet(back){
+  const P=S.pet;let cur=null;
+  if(LIVE()){sheet('<div class="loading"><span></span>불러오고 있어요</div>');try{cur=await MDB.myReview()}catch(e){}}else cur=S.myReview||null;
+  let rating=cur?cur.rating:5, photo=cur?cur.photo:null;
+  const draw=()=>{const t=$('rvBody')?$('rvBody').value:(cur?cur.body:'');
+    sheet('<h3>'+(cur?'내 후기 고치기':'후기 남기기')+'</h3><p class="lead">'+esc(P.name)+josa(P.name,'이','가')+' 맨슐랭 먹는 모습을 들려주세요. 맨땅이가 확인한 뒤 앱에 올라가요.</p>'+
+      (cur?'<div class="notice">'+(cur.approved?'지금 앱에 공개돼 있어요. 고치면 다시 확인한 뒤 올라가요.':'맨땅이가 확인하고 있어요. 곧 올라가요.')+'</div>':'')+
+      '<div class="rvstars" role="radiogroup" aria-label="별점">'+[1,2,3,4,5].map(n=>'<button data-r="'+n+'" aria-pressed="'+(n<=rating)+'" aria-label="별 '+n+'개">★</button>').join('')+'</div>'+
+      '<div class="field"><label for="rvBody">어땠나요?</label><textarea id="rvBody" rows="4" maxlength="500" placeholder="예) 입 짧은 아이인데 그릇까지 핥아 먹어요. 변 상태도 좋아졌어요."></textarea></div>'+
+      '<div class="rvph">'+(photo?'<img alt="첨부한 사진" src="'+photo+'"><button id="rvPhX">사진 빼기</button>':'<label class="sbtn" for="rvPh" style="display:block;text-align:center">📷 먹는 사진 올리기 (선택)</label>')+'<input id="rvPh" type="file" accept="image/*" hidden></div>'+
+      '<button class="primary" id="rvSave">'+(cur?'고친 후기 보내기':'후기 보내기')+'</button>'+
+      '<p class="lead" style="margin:0;font-size:12px;text-align:center">앱에는 이름 첫 글자와 아이 이름·견종·몸무게만 보여요</p>');
+    $('rvBody').value=t;
+    $('sheet').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rating=+b.dataset.r;$('sheet').querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.r<=rating)))});
+    $('rvPh').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=720,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}photo=d;draw()};im.src=r.result};r.readAsDataURL(f)};
+    if($('rvPhX'))$('rvPhX').onclick=()=>{photo=null;draw()};
+    $('rvSave').onclick=async()=>{const body=$('rvBody').value.trim();if(body.length<5){toast('5글자 이상 적어 주세요');return $('rvBody').focus()}
+      const b=$('rvSave');b.disabled=true;b.textContent='보내는 중…';
+      const v={rating,body,photo,petName:P.name,petBreed:P.breed,petKg:P.kg};
+      try{if(LIVE())await MDB.saveReview(v);else S.myReview=Object.assign({},v,{approved:false});save();close();toast('고마워요! 맨땅이가 확인한 뒤 앱에 올라가요');if(back)setTimeout(back,300)}
+      catch(e){b.disabled=false;b.textContent='후기 보내기';toast(e.message||'보내지 못했어요. 잠시 뒤 다시 해주세요')}};
+  };draw();
+}
+// 승인된 후기를 상품 정보 화면에 (없으면 칸 자체를 숨겨요)
+async function loadReviews(el){
+  if(!el||!window.MDB||!MDB.publicReviews||!MDB.live)return;
+  let d;try{d=await MDB.publicReviews(20)}catch(e){return}
+  if(!d||!d.count||!$(el.id))return;
+  const card=r=>'<div class="rev">'+(r.photo?'<img alt="'+esc(r.pet_name||'')+' 사진" src="'+r.photo+'" loading="lazy">':'')+'<div>'+starRow(r.rating)+'<p>'+esc(r.body)+'</p><span>'+esc([r.pet_name,r.pet_breed,r.pet_kg?r.pet_kg+'kg':''].filter(Boolean).join(' · '))+' · '+esc(r.who)+'</span></div></div>';
+  const it=d.items||[];
+  el.innerHTML='<div class="h2s" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline">보호자 후기 <span style="font-size:13px;font-weight:600">'+starRow(Math.round(d.avg||5))+' '+d.avg+' · '+d.count+'개</span></div>'+
+    it.slice(0,3).map(card).join('')+(it.length>3?'<button class="sbtn" id="revMore">후기 '+d.count+'개 모두 보기</button>':'');
+  el.hidden=false;
+  if($('revMore'))$('revMore').onclick=()=>{el.innerHTML=el.innerHTML.replace(/<button class="sbtn" id="revMore">[^<]*<\/button>/,'')+it.slice(3).map(card).join('')};
 }
 // ---- 계정 옮기기: 기존 폰에서 코드 만들기 → 새 폰 첫 화면에서 입력
 async function moveSheet(){

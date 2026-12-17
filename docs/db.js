@@ -383,6 +383,30 @@
     if (r.error) throw new Error(r.error.message);
     return r.data;
   }
+  // ---------- 보호자 후기 ----------
+  async function publicReviews(lim) {
+    await ready();
+    var r = await sb.rpc('public_reviews', { lim: lim || 20 });
+    if (r.error) throw new Error(r.error.message);
+    return r.data;
+  }
+  async function myReview() {
+    await ready();
+    var r = await sb.from('reviews').select('rating,body,photo,approved,updated_at').eq('customer_id', uid).maybeSingle();
+    if (r.error) throw new Error(r.error.message);
+    return r.data;
+  }
+  // 고칠 때는 update, 처음이면 insert (upsert는 칼럼 권한 때문에 막혀요)
+  async function saveReview(v) {
+    await ready();
+    var row = { rating: v.rating, body: v.body, photo: v.photo || null, pet_name: v.petName || null, pet_breed: v.petBreed || null, pet_kg: v.petKg || null };
+    var r = await sb.from('reviews').update(row).eq('customer_id', uid).select('id');
+    if (r.error) throw new Error(r.error.message);
+    if (!r.data || !r.data.length) {
+      r = await sb.from('reviews').insert(row);
+      if (r.error) throw new Error(/row-level|policy/.test(r.error.message) ? '결제한 주문이 있어야 후기를 쓸 수 있어요' : r.error.message);
+    }
+  }
   // ---------- 진단 기록 ----------
   var logN = 0;
   async function log(kind, msg) {
@@ -405,7 +429,7 @@
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { memberRoom: memberRoom, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });

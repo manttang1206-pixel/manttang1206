@@ -14,10 +14,10 @@ window.MANCHELIN_CONFIG = {
   memberRoom: '',                  // 회원 전용 카카오톡 오픈채팅 주소 (비워두면 "준비 중" 안내)
   // 상품 정보 화면에 보여줄 내용 (비워두면 그 칸은 숨겨져요). 원재료에 적힌 재료와 아이의 "못 먹는 재료"가 겹치면 주문 전에 경고해요.
   product: {
-    ingredients: '',               // 예: '연어, 현미, 고구마, ...'
-    analysis: [],                  // 예: [['조단백질', '26% 이상'], ['조지방', '14% 이상'], ['조섬유', '4% 이하'], ['조회분', '8% 이하'], ['칼슘', '1.0% 이상'], ['인', '0.8% 이상'], ['수분', '10% 이하']]
-    origin: '',                    // 예: '대한민국 (OO공장)'
-    expiry: ''                     // 예: '제조일로부터 18개월'
+    ingredients: '가수분해 쌀 분말, 가수분해 닭고기 분말, 닭기름, 분말셀룰로오스, 단호박분말, 코코넛오일, 가수분해 닭간 분말, 치커리추출물, 탄산칼슘, 차전자피식이섬유, 제일인산칼슘, L-글루타민산, 레시틴, 올리고당, L-글루타민산 나트륨, DL-알라닌, 글라이신, 비타민제 합제(비타민A, 비타민D3, 비타민E, 비타민B1, 비타민B2, 비타민B12, 비타민C, 비타민K3, 나이아신 아마이드, 엽산, 염화콜린), 미량광물질합제(철, 구리, 아연, 마그네슘)',
+    analysis: [['조단백질', '24% 이상'], ['조지방', '7.0% 이상'], ['칼슘', '0.3% 이상'], ['인', '0.2% 이상'], ['조섬유', '6% 이하'], ['조회분', '6% 이하'], ['수분', '10% 이하']],
+    origin: '대한민국 · 제조원 SCI.Co.,LTD. (충남 홍성군) · 성분등록번호 CCCDD0022',
+    expiry: '포장에 따로 표기'
   },
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0bW1iaWh4bWJzanBlY214cGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzE1NTYsImV4cCI6MjExMTc0NzU1Nn0.YRCGKAtWAjOrtmkTARQWWRU0bbNkvCl2UyPn_Q4zvhM'
 };

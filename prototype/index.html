@@ -1026,6 +1026,13 @@ const BAG_G=1200, BAG_KCAL=3800, KCAL_PER_G=BAG_KCAL/BAG_G;
 const BREEDS={small:['말티즈','토이 푸들','포메라니안','비숑 프리제','시츄','치와와','요크셔테리어','미니어처 닥스훈트','미니어처 핀셔','파피용'],
   medium:['시바견','웰시코기','비글','보더콜리','프렌치 불독','진돗개','코카 스파니엘','슈나우저'],large:['골든 리트리버','래브라도 리트리버','사모예드','시베리안 허스키','저먼 셰퍼드']};
 function sizeOf(P){for(const k in BREEDS)if(BREEDS[k].includes(P.breed))return k;return P.kg<10?'small':P.kg<25?'medium':'large'}
+// 포장지 '일일 권장급여량' 표 (g/일) — 앱 계산도 이 표를 기준으로 맞춰요
+const LABEL={pup:[[.5,35],[1,60],[1.5,80],[2,100],[3,135]],grow:[[1.5,65],[2,85],[3,115],[5,165],[7.5,225]],adult:[[3,75],[5,110],[7.5,150],[10,185],[15,250],[20,315]]};
+function labelG(rows,kg){ // 몸무게 사이는 곡선으로 이어서, 표 밖은 대사체중(kg^0.75) 비율로
+  if(kg<=rows[0][0])return rows[0][1]*Math.pow(kg/rows[0][0],.75);
+  const L=rows[rows.length-1];if(kg>=L[0])return L[1]*Math.pow(kg/L[0],.75);
+  for(let i=1;i<rows.length;i++)if(kg<=rows[i][0]){const a=rows[i-1],b=rows[i],t=Math.log(kg/a[0])/Math.log(b[0]/a[0]);return Math.exp(Math.log(a[1])+t*Math.log(b[1]/a[1]))}
+}
 function feed(P){
   const kg=Math.max(.5,+P.kg||0), size=sizeOf(P);
   const b=new Date(P.birth||'2022-01-01'), now=new Date();
@@ -1037,7 +1044,9 @@ function feed(P){
   else if(months>=seniorAt){stage='노령견';f=1.4}
   else{stage='성견';f=P.neut==='1'?1.6:1.8}
   const act={low:.9,mid:1,high:1.2}[P.act]||1, body={thin:1.1,ok:1,chub:.85}[P.body]||1;
-  const rer=70*Math.pow(kg,.75), kcal=rer*f*act*body, g=Math.round(kcal/KCAL_PER_G);
+  // 포장지 표(4개월 미만 / 4~6개월 / 7개월 이상) × 노령견 · 활동량 · 체형
+  const base=months<4?labelG(LABEL.pup,kg):months<7?labelG(LABEL.grow,kg):labelG(LABEL.adult,kg)*(stage==='노령견'?.9:1);
+  const g=Math.round(base*act*body), kcal=g*KCAL_PER_G;
   return {kg,size,months,stage,kcal:Math.round(kcal),g,dpb:BAG_G/g};
 }
 function fedPets(){return S.pets.filter(p=>p.kg>0&&p.birth)}
@@ -1855,7 +1864,7 @@ function allergyWarn(){const L=(S.pets||[]).map(p=>({p,h:allergyHits(p)})).filte
 function productSheet(){
   const pr=cfg().product||{}, P=S.owner&&S.pet&&S.pet.kg>0&&S.pet.birth?S.pet:null;
   const F=P?feed(P):null, H=S.owner?household():null;
-  const rows=[2,3,5,7,10,15,20,30].map(kg=>{const g=Math.round(70*Math.pow(kg,.75)*1.6/KCAL_PER_G);return [kg,g,Math.floor(BAG_G/g)]});
+  const rows=LABEL.adult.map(([kg,g])=>[kg,g,Math.floor(BAG_G/g)]);
   const near=P?rows.reduce((a,r)=>Math.abs(r[0]-P.kg)<Math.abs(a[0]-P.kg)?r:a,rows[0])[0]:null;
   const an=Array.isArray(pr.analysis)?pr.analysis:[];
   sheet('<h3>맨슐랭 사료 정보</h3><div class="pinfo">'+
@@ -1864,10 +1873,10 @@ function productSheet(){
     (F?'<div class="box2"><span class="k">'+esc(P.name)+'에게 맞는 양</span><span class="v">하루 <b>'+F.g+'g</b> · 아침 '+Math.ceil(F.g/2)+'g + 저녁 '+Math.floor(F.g/2)+'g<br>1봉으로 약 <b>'+Math.floor(F.dpb)+'일</b> 먹어요'+(H&&H.list&&H.list.length>1?' (다른 아이와 함께면 '+Math.floor(H.dpb)+'일)':'')+'</span></div>':'')+
     '<div><div class="h2s" style="margin-bottom:6px">몸무게별 하루 급여량</div><table class="ptbl"><tr><th>몸무게</th><th style="text-align:right">하루</th><th style="text-align:right">1봉 기간</th></tr>'+
       rows.map(r=>'<tr class="'+(r[0]===near?'on':'')+'"><td>'+r[0]+'kg</td><td class="r">'+r[1]+'g</td><td class="r">약 '+r[2]+'일</td></tr>').join('')+'</table>'+
-      '<p class="lead" style="margin:6px 0 0;font-size:12px">중성화한 성견 기준이에요. 아기·노령견, 활동량, 체형에 따라 달라져요. 가입하면 우리 아이에게 맞춰 계산해 드려요.</p></div>'+
+      '<p class="lead" style="margin:6px 0 0;font-size:12px">포장지 권장량 (7개월 이상)이에요. 4개월 미만은 3kg 135g, 4~6개월은 3kg 115g처럼 더 먹어요. 활동량·체형에 따라 달라지고, 가입하면 우리 아이에게 맞춰 계산해 드려요.</p></div>'+
     (pr.ingredients?'<div><div class="h2s" style="margin-bottom:6px">원재료</div><p class="lead" style="margin:0;color:var(--ink)">'+esc(pr.ingredients)+'</p></div>':'')+
     (an.length?'<div><div class="h2s" style="margin-bottom:6px">등록 성분량</div><table class="ptbl">'+an.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="r">'+esc(a[1])+'</td></tr>').join('')+'</table></div>':'')+
-    '<div class="box2"><span class="k">보관 방법</span><span class="v">직사광선을 피해 서늘하고 건조한 곳에 두세요. 개봉 후에는 <b>지퍼를 꼭 닫고</b> 한 달 안에 먹이는 게 가장 신선해요.'+(pr.expiry?'<br>유통기한: '+esc(pr.expiry):'')+(pr.origin?'<br>제조: '+esc(pr.origin):'')+'</span></div>'+
+    '<div class="box2"><span class="k">보관 방법</span><span class="v">직사광선을 피해 서늘하고 건조한 곳에 두세요. 개봉 후에는 <b>지퍼를 꼭 닫고</b> 한 달 안에 먹이는 게 가장 신선해요.'+(pr.expiry?'<br>소비기한: '+esc(pr.expiry):'')+(pr.origin?'<br>제조: '+esc(pr.origin):'')+'</span></div>'+
     '<button class="sbtn" id="piMix">사료 바꾸는 법 · 7일 전환표</button>'+
     '<button class="primary" id="piOk">'+(S.owner?'확인':'가입하고 시작하기')+'</button></div>');
   $('piMix').onclick=mixSheet;$('piOk').onclick=()=>{close();if(!S.owner)$('su0Go').click()};

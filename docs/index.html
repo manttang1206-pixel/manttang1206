@@ -766,6 +766,11 @@ html.big .milestone{flex-wrap:wrap}
 .cele .seal2 svg{width:100%;height:100%}
 .cele h1{margin:6px 0 0;font-size:28px;line-height:1.3;color:#fff}
 .cele p{margin:0;font-size:15px;color:var(--on-green-2)}
+.celeroom{width:100%;box-sizing:border-box;margin-top:8px;padding:16px;border-radius:16px;border:1.5px solid var(--gold-g);background:rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;gap:4px;animation:fadeIn .5s ease .5s both}
+.celeroom[hidden]{display:none}
+.celeroom b{font-size:16px;color:#fff}.celeroom span{font-size:12.5px;color:var(--on-green-2)}
+.celeroom .rc{font-size:38px;font-weight:800;letter-spacing:10px;margin-right:-10px;color:var(--gold-g);font-variant-numeric:tabular-nums;line-height:1.2}
+.celeroom button{margin-top:6px;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-size:14.5px;font-weight:700;background:var(--gold-g);color:#15110A;width:100%}
 .cele ul{list-style:none;margin:10px 0 0;padding:0;width:100%;display:flex;flex-direction:column;gap:8px;text-align:left}
 .cele li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(212,182,124,.25);border-radius:14px;padding:12px 14px;font-size:14px;opacity:0;animation:rise .45s ease forwards}
 .cele li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold-g);color:#1D170C;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
@@ -1587,6 +1592,19 @@ function openMenu(){
   $('drOut').onclick=()=>{closeMenu();sheet('<h3>로그아웃할까요?</h3><p class="lead">이 폰에 저장된 정보가 지워지고 처음 화면으로 돌아가요.</p><button class="primary" id="outNo">취소</button><button class="danger" id="outYes">로그아웃</button>');$('outNo').onclick=close;$('outYes').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){};location.href=location.pathname}};
   $('drawer').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>menuGo(b.dataset.m));
 }
+// 회원 전용 단톡방: 서버에서 주소·참여코드를 받아 보여줘요
+async function roomSheet(){
+  if(!cfg().memberRoom)return toast('회원 단톡방을 준비하고 있어요. 열리면 알림으로 알려드릴게요');
+  let r={url:'https://open.kakao.com/',code:'0000'};
+  if(LIVE()){sheet('<div class="loading"><span></span>단톡방 정보를 불러오고 있어요</div>');
+    try{r=await MDB.memberRoom()}catch(e){r=null}
+    if(!r){close();return toast('단톡방 정보를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요')}}
+  sheet('<h3>맨슐랭 회원 전용 단톡방</h3><p class="lead">입장할 때 아래 <b>참여코드</b>를 넣어 주세요. 회원끼리만 쓰는 코드라 다른 분께는 알려주지 마세요.</p>'+
+    '<div class="bigcode" aria-label="참여코드">'+esc(r.code)+'</div>'+
+    '<button class="primary" id="rmGo">코드 복사하고 입장하기</button><button class="ghostbtn" id="rmX" style="padding:14px">닫기</button>');
+  $('rmX').onclick=close;
+  $('rmGo').onclick=()=>{copyTxt(r.code,'참여코드 '+r.code+'를 복사했어요');setTimeout(()=>openOut(r.url),400)};
+}
 function closeMenu(){$('dscrim').hidden=true}
 function menuGo(m){
   if(m==='room'&&!member()){toast((GOAL-S.bags)+'봉만 더 주문하면 단톡방이 열려요');return}
@@ -1594,7 +1612,7 @@ function menuGo(m){
   if(m==='invite')return inviteSheet();
   if(m==='product')return productSheet();
   if(m==='sub'){if(S.sub)return subSheet();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();return LIVE()?confirmSheet():needCard(confirmSheet);}
-  if(m==='room')return cfg().memberRoom?openOut(cfg().memberRoom):toast('회원 단톡방을 준비하고 있어요. 열리면 알림으로 알려드릴게요');
+  if(m==='room')return roomSheet();
   if(m==='orders')return ordersSheet();
   if(m==='coupons'){const r=[];
     const dleft=d=>{if(!d)return '';const t=new Date();t.setHours(0,0,0,0);const e=new Date(d);const n=Math.ceil((new Date(e.getFullYear(),e.getMonth(),e.getDate())-t)/DAY);return n<0?'기한 지남':'D-'+n+' · '+md(e)+'까지'};
@@ -1816,11 +1834,16 @@ function celebrate(){
   const el=$('cele'), nm=S.pet&&S.pet.name||'우리 아이';
   const list=[['맨슐랭 회원가','매 봉 '+won(MEMBER)+' (정가 '+won(PRICE)+')'],['10봉 사면 1봉 무료','지금까지 산 봉도 함께 세어져요']].concat(PERKS.map(p=>[p[0],p[1]]));
   el.innerHTML='<div class="in"><div class="seal2">'+stampSvg('cele','MEMBER')+'</div><h1>맨슐랭 회원이 되었어요</h1><p>'+esc(nm)+josa(nm,'과','와')+' 함께한 3봉, 이제 모든 혜택이 열렸어요</p>'+
+    (cfg().memberRoom?'<div class="celeroom"><b>회원 전용 단톡방이 열렸어요</b><span>입장 참여코드</span><div class="rc" id="celeCode">····</div><button id="celeRoom">코드 복사하고 입장하기</button></div>':'')+
     '<ul>'+list.map((x,i)=>'<li style="animation-delay:'+(0.6+i*0.12).toFixed(2)+'s"><i>✓</i><span><b>'+x[0]+'</b><br><span style="opacity:.7;font-size:12px">'+x[1]+'</span></span></li>').join('')+'</ul>'+
     '<button class="primary" id="celeOk">혜택 보러 가기</button></div>';
   const cols=['#D4B67C','#F3EDE1','#A6824A','#8FB59A'];
   for(let i=0;i<36;i++){const c=document.createElement('i');c.className='cf';c.style.left=(Math.random()*100)+'vw';c.style.background=cols[i%4];c.style.animationDuration=(2.2+Math.random()*2.2)+'s';c.style.animationDelay=(Math.random()*.8)+'s';el.appendChild(c)}
   el.hidden=false;document.body.style.overflow='hidden';
+  if($('celeRoom')){let R=LIVE()?null:{url:'https://open.kakao.com/',code:'0000'};
+    const fill=()=>{if(R&&$('celeCode'))$('celeCode').textContent=R.code};fill();
+    if(!R)MDB.memberRoom().then(x=>{R=x;fill();if(!x&&$('celeRoom'))$('celeRoom').parentNode.hidden=true}).catch(()=>{if($('celeRoom'))$('celeRoom').parentNode.hidden=true});
+    $('celeRoom').onclick=()=>{if(!R)return toast('잠시만요, 코드를 불러오고 있어요');copyTxt(R.code,'참여코드 '+R.code+'를 복사했어요');setTimeout(()=>openOut(R.url),400)}}
   $('celeOk').onclick=()=>{el.hidden=true;el.innerHTML='';document.body.style.overflow='';render();const pk=$('perks');if(pk)pk.scrollIntoView({behavior:'smooth',block:'start'})};
 }
 // =====================================================================
@@ -1863,6 +1886,7 @@ async function openDeep(u){
   if(k==='order'){if(LIVE())await MDB.refresh();const i=S.orders.findIndex(o=>o.id===q.get('id'));return i>=0?orderSheet(i):ordersSheet()}
   if(k==='sub'){if(LIVE())await MDB.refresh();return S.sub?subDateSheet():null}
   if(k==='bday'){window.scrollTo(0,0);return}
+  if(k==='member'){if(LIVE())await MDB.refresh();render();if(!member())return;return S.celebrated&&$('cele').hidden?roomSheet():null}
   if(k==='pay'){if(LIVE())await MDB.refresh();render();return menuGo('pay')}
   if(k==='order-now'){S.mode='once';return LIVE()?confirmSheet():needCard(confirmSheet)}
 }
@@ -2092,7 +2116,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1217.1413"</script>
+<script>window.MANCHELIN_BUILD="1217.1420"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

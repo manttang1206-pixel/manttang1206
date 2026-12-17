@@ -376,6 +376,13 @@
     if (r.error) throw r.error; return r.data === true;
   }
 
+  // ---------- 회원 전용 단톡방 (주소·참여코드는 서버가 회원에게만) ----------
+  async function memberRoom() {
+    await ready();
+    var r = await sb.rpc('member_room');
+    if (r.error) throw new Error(r.error.message);
+    return r.data;
+  }
   // ---------- 진단 기록 ----------
   var logN = 0;
   async function log(kind, msg) {
@@ -398,7 +405,7 @@
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { memberRoom: memberRoom, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });

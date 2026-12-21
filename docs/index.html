@@ -879,10 +879,10 @@ html.big .milestone{flex-wrap:wrap}
   <div class="field"><label for="rCode">친구 초대 코드 <em class="opt">있으면</em></label><input class="code" id="rCode" placeholder="MJ0000" autocomplete="off"></div>
   <div class="agree">
     <label class="chk all"><input type="checkbox" id="agAll"><span>전체 동의</span></label>
-    <label class="chk"><input type="checkbox" class="ag" data-req="1" id="agTerms"><span><b>[필수]</b> 이용약관 동의</span></label>
+    <label class="chk"><input type="checkbox" class="ag" data-req="1" id="agTerms"><span><b>[필수]</b> 이용약관 동의</span><button type="button" class="see" id="seeTerms">보기</button></label>
     <label class="chk"><input type="checkbox" class="ag" data-req="1" id="agPriv"><span><b>[필수]</b> 개인정보 수집·이용 동의</span><button type="button" class="see" id="seePriv">보기</button></label>
     <label class="chk"><input type="checkbox" class="ag" data-req="1" id="agAge"><span><b>[필수]</b> 만 14세 이상이에요</span></label>
-    <label class="chk"><input type="checkbox" class="ag" id="agMkt"><span>[선택] 혜택·이벤트 알림 받기 <small>카카오톡, 문자로 쿠폰과 사료 알림을 보내드려요</small></span></label>
+    <label class="chk"><input type="checkbox" class="ag" id="agMkt"><span>[선택] 혜택·이벤트 알림 받기 <small>쿠폰·이벤트 소식을 앱 알림, 문자, 카카오톡으로 보내드려요. 주문·배송 알림은 동의와 상관없이 가요</small></span></label>
   </div>
   <button class="primary" id="su3Done">가입 완료</button>
 </div>
@@ -2021,7 +2021,7 @@ async function settingsSheet(){
     if(r==='granted')toast('알림을 켰어요');else if(r==='denied')toast('알림이 거절됐어요. 휴대폰 설정에서 켜 주세요');settingsSheet()};
   $('sheet').querySelectorAll('[data-n]').forEach(c=>c.onchange=()=>{const k=c.dataset.n,on=c.checked;
     if(k==='big'){S.big=on;applyBig();save();return}
-    if(k==='mkt'){S.consent=Object.assign({},S.consent||{},{marketing:on,marketingAt:new Date().toISOString()});sync();toast(on?'혜택 소식을 받아요':'혜택 소식을 받지 않아요');return}
+    if(k==='mkt'){S.consent=Object.assign({},S.consent||{},{marketing:on,marketingAt:new Date().toISOString()});sync();toast(mktNotice(on));return}
     S.notify=Object.assign({},S.notify||{},{[k]:on});sync();toast(on?'알림을 켰어요':'알림을 껐어요')});
 }
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2000)}
@@ -2099,12 +2099,22 @@ $('su2Next').onclick=()=>{
 const ags=()=>[...document.querySelectorAll('.ag')];
 $('agAll').onchange=e=>ags().forEach(a=>a.checked=e.target.checked);
 ags().forEach(a=>a.onchange=()=>{$('agAll').checked=ags().every(x=>x.checked)});
+// 광고성 정보 수신 동의/거부 결과 알림 (보낸 곳 · 날짜 · 결과)
+function mktNotice(on){const d=new Date();return '맨땅컴퍼니 · '+d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 혜택 알림 수신 '+(on?'동의':'거부')+' 처리됐어요'}
+// 2년마다 수신 동의 다시 확인 (정보통신망법 시행령 62조의3)
+function mktRecheck(){const c=S.consent||{};if(!c.marketing)return;const at=Date.parse(c.marketingAt||c.at||'');
+  if(!at||Date.now()-at<730*864e5)return;
+  sheet('<h3>혜택 알림, 계속 받으실래요?</h3><p class="lead">'+new Date(at).getFullYear()+'년에 동의하신 혜택·이벤트 알림을 2년마다 한 번 다시 여쭤봐요.</p><button class="primary" id="mkKeep">계속 받기</button><button class="ghostbtn" id="mkStop" style="width:100%;margin-top:8px;padding:14px">그만 받기</button>');
+  const set=on=>{S.consent=Object.assign({},S.consent,{marketing:on,marketingAt:new Date().toISOString()});sync();close();toast(mktNotice(on))};
+  $('mkKeep').onclick=()=>set(true);$('mkStop').onclick=()=>set(false)}
 function privSheet(){sheet('<h3>개인정보 수집·이용 안내</h3><table class="ptable">'+
-  '<tr><th>수집 항목</th><td>보호자 이름, 휴대폰 번호, 이메일(선택), 배송지 주소 / 반려견 이름, 견종, 생일, 몸무게, 성별, 중성화, 체형, 활동량, 고민, 못 먹는 재료, 사진(선택)</td></tr>'+
+  '<tr><th>필수 항목</th><td>보호자 이름, 휴대폰 번호, 배송지 주소 / 반려견 이름, 견종, 생일, 몸무게, 성별, 중성화, 체형, 활동량</td></tr>'+
+  '<tr><th>선택 항목</th><td>이메일, 반려견 사진, 요즘 고민, 못 먹는 재료 (안 넣어도 가입할 수 있어요)</td></tr>'+
   '<tr><th>이용 목적</th><td>회원 관리, 주문·배송, 맞춤 급여량 계산과 배송 주기 추천, 회원 혜택(생일·기념일 선물) 제공, 고객 상담</td></tr>'+
   '<tr><th>보유 기간</th><td>회원 탈퇴 시까지. 단, 전자상거래법에 따라 주문·결제 기록은 5년, 상담 기록은 3년 보관해요.</td></tr></table>'+
-  '<p class="lead" style="margin:0">동의하지 않을 수 있지만, 동의하지 않으면 가입과 주문을 할 수 없어요.</p><button class="primary" id="pOk">확인</button>');$('pOk').onclick=close}
+  '<p class="lead" style="margin:0">동의하지 않을 수 있지만, 필수 항목에 동의하지 않으면 가입과 주문을 할 수 없어요. 자세한 내용은 <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>에서 볼 수 있어요.</p><button class="primary" id="pOk">확인</button>');$('pOk').onclick=close}
 $('seePriv').onclick=e=>{e.preventDefault();privSheet()};
+$('seeTerms').onclick=e=>{e.preventDefault();window.open('terms.html','_blank','noopener')};
 $('su3Done').onclick=async()=>{
   if(!ags().filter(a=>a.dataset.req).every(a=>a.checked))return toast('필수 항목에 동의해 주세요');
   const c=$('cCode').value.trim().toUpperCase(), r=$('rCode').value.trim().toUpperCase();
@@ -2115,11 +2125,13 @@ $('su3Done').onclick=async()=>{
     if(!ok){toast('사용할 수 없는 쿠폰 번호예요. 이미 사용됐거나 없는 번호예요');return $('cCode').focus()}}
   S.owner=S.ownerDraft; delete S.ownerDraft; S.pets=[S.pet]; S.cur=0;
   S.consent={terms:true,privacy:true,age14:true,marketing:$('agMkt').checked,at:new Date().toISOString()};
+  if(S.consent.marketing)S.consent.marketingAt=S.consent.at;
   S.source={coupon:c||null,ref:r||null};
   S.myCode='MJ'+Math.random().toString(36).slice(2,6).toUpperCase();
   if(c){Object.assign(S,{bags:1,tickets:3,stamped:[md(new Date()),null,null],first:new Date().toISOString()})}
   if(r&&!c){S.friendDisc=10000}
   sync(); show('home'); render(); setTimeout(setupPush,2500);
+  if(S.consent.marketing)setTimeout(()=>toast(mktNotice(true)),4200);
   toast(c?'가입 완료! 쿠폰 30,000원과 첫 주문 스탬프가 들어왔어요':r?'가입 완료! 첫 주문 10,000원 할인 쿠폰이 들어왔어요':'가입 완료! '+S.pet.name+josa(S.pet.name,'이','')+'를 위한 맨슐랭이 준비됐어요');
 };
 function editProfile(){
@@ -2161,12 +2173,12 @@ load();applyBig();
 // 토스에서 돌아왔으면: 결제 연결 모듈(db.js)이 다 불러와진 뒤에 마무리해요
 if(QS.get('billing')||QS.get('pay')){const fin=QS.get('pay')?payReturn:billingReturn;if(S.owner){show('home');render()}else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
   if(document.readyState==='complete')fin();else window.addEventListener('load',fin)}
-else if(S.owner){show('home');render();if(QS.get('open'))openDeep(location.search);setTimeout(setupPush,1500)}else su0();
+else if(S.owner){show('home');render();if(QS.get('open'))openDeep(location.search);else setTimeout(mktRecheck,3000);setTimeout(setupPush,1500)}else su0();
 if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(window.MANCHELIN_BUILD||'?')+' owner='+!!S.owner+' pushOn='+!!S.pushOn)},800);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1217.1425"</script>
+<script>window.MANCHELIN_BUILD="1221.1222"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

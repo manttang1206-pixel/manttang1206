@@ -53,18 +53,25 @@ console.log('\n[1] 신규 가입');
     must(await visible(pg, '#su1'), '보호자 정보 화면에 머물러야 해요');
   });
   await step('보호자 정보 입력', async () => {
-    await pg.fill('#oName', '테스트');
-    await pg.fill('#oPhone', '01012345678');
+    // 한 번에 하나씩: 앞 질문에 답하고 [다음]을 누르면 다음 질문이 나와요
+    must(!(await visible(pg, '#oPhone')), '처음엔 이름만 보여야 해요');
+    await pg.fill('#oName', '테스트'); await pg.click('#su1Next');
+    await pg.waitForSelector('#oPhone', { state: 'visible' });
+    await pg.fill('#oPhone', '01012345678'); await pg.click('#su1Next');
+    await pg.waitForSelector('#oAddr', { state: 'visible' });
     must((await pg.inputValue('#oPhone')) === '010-1234-5678', '전화번호 자동 하이픈');
     await pg.fill('#oAddr', '경기 수원시 영통구 광교중앙로248번길 40');
     await pg.click('#su1Next');
     await pg.waitForSelector('#su2', { state: 'visible' });
   });
   await step('반려견 정보 → 급여량 미리보기', async () => {
-    await pg.fill('#pName', '맨땅이'); await pg.fill('#pBreed', '말티즈');
-    await pg.fill('#pBirth', '2021-03-01'); await pg.fill('#pKg', '3.4');
+    await pg.fill('#pName', '맨땅이'); await pg.fill('#pBreed', '말티즈'); await pg.click('#su2Next');
+    await pg.waitForSelector('#pKg', { state: 'visible' });
+    await pg.fill('#pBirth', '2021-03-01'); await pg.fill('#pKg', '3.4'); await pg.click('#su2Next');
     await pg.click('.pick[data-k="sex"] button >> nth=0');
+    await pg.waitForSelector('.pick[data-k="neut"]', { state: 'visible' });
     await pg.click('.pick[data-k="neut"] button >> nth=0');
+    await pg.waitForSelector('.pick[data-k="body"]', { state: 'visible' });
     const t = await pg.textContent('#feedPrev');
     must(/하루 급여량/.test(t) && /\d+g/.test(t), '급여량이 계산돼야 해요: ' + t.slice(0, 60));
     await pg.click('#su2Next');

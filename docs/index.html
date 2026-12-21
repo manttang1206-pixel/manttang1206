@@ -524,6 +524,43 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .order .p{font-family:var(--body);font-weight:700}
 .qty{border:0;box-shadow:var(--shadow);height:58px}
 .ghostbtn{border-color:var(--line);font-weight:500}
+/* ===== 모션 · 핵심 버튼 강조 ===== */
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+.primary,.order,.ghostbtn,.sbtn,.btn2 button,.pick button,.tags button,.shipcard,.subpromo,.mlist button,.lnk,.linkbtn,.qty button{transition:transform .22s var(--ease),box-shadow .22s var(--ease),background-color .2s ease,color .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent}
+.primary,.order{position:relative;overflow:hidden;background-image:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 14px 30px -12px rgba(21,33,25,.7),0 3px 8px -3px rgba(21,33,25,.35)}
+.primary::after,.order::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);pointer-events:none;opacity:0}
+.primary.shine::after,.order.shine::after{animation:shine 1.1s var(--ease) .15s}
+@keyframes shine{0%{left:-60%;opacity:1}100%{left:130%;opacity:1}}
+.primary:active,.order:active{transform:scale(.965);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px -10px rgba(21,33,25,.7)}
+.ghostbtn:active,.sbtn:active,.btn2 button:active,.shipcard:active,.subpromo:active,.mlist button:active,.qty button:active{transform:scale(.97)}
+.pick button:active,.tags button:active{transform:scale(.94)}
+.pick button[aria-pressed="true"],.tags button[aria-pressed="true"]{animation:pop .34s var(--ease)}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:none}}
+.primary:disabled{opacity:.55;box-shadow:none}
+/* 한 번에 하나씩: 앞 질문에 답하면 다음 질문이 나와요 */
+.onb [data-g].gh{display:none!important}
+.onb [data-g].gin{animation:gin .55s var(--ease) both}
+@keyframes gin{from{opacity:0;transform:translateY(18px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.stepdots i{transition:background-color .4s ease,width .4s var(--ease)}
+.stepdots i.on{width:32px}
+/* 화면 전환 · 시트 */
+.scr-in{animation:scrIn .46s var(--ease) both}
+@keyframes scrIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.scr-back{animation:scrBack .46s var(--ease) both}
+@keyframes scrBack{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+.scrim:not([hidden]){animation:scrimIn .32s ease}
+@keyframes scrimIn{from{background-color:transparent}}
+.scrim:not([hidden]) .sheet{animation:sheetUp .48s var(--ease)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet.swap>*{animation:rise .38s var(--ease) both}
+.scrim.ghost{pointer-events:none;z-index:21;animation:scrimOut .3s ease forwards}
+@keyframes scrimOut{to{background-color:transparent}}
+.scrim.ghost .sheet{animation:sheetDown .3s cubic-bezier(.4,0,1,1) forwards}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+/* 홈 카드가 차례로 올라와요 */
+#home.stagger>section:not([hidden]){animation:rise .55s var(--ease) both}
+#home.stagger>section:nth-of-type(2){animation-delay:.04s}#home.stagger>section:nth-of-type(3){animation-delay:.08s}#home.stagger>section:nth-of-type(4){animation-delay:.12s}#home.stagger>section:nth-of-type(5){animation-delay:.16s}#home.stagger>section:nth-of-type(6){animation-delay:.2s}#home.stagger>section:nth-of-type(n+7){animation-delay:.24s}
 /* 하단 주문 바: 반투명 */
 .bar{background:linear-gradient(to top,var(--bg) 62%,color-mix(in srgb,var(--bg) 0%,transparent));-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
 /* 홈 머리 */
@@ -828,9 +865,9 @@ html.big .milestone{flex-wrap:wrap}
   <h1 id="su1Title">보호자님 정보를 알려주세요</h1>
   <p class="sub">주문하신 사료를 보내드릴 때 쓰여요</p>
   <div class="field"><label for="oName">이름</label><input id="oName" autocomplete="name" placeholder="홍길동"></div>
-  <div class="field"><label for="oPhone">휴대폰 번호</label><input id="oPhone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
-  <div class="field"><label for="oEmail">이메일 <em class="opt">선택</em></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="example@email.com"></div>
-  <div class="field"><label for="oAddr">배송지 주소</label>
+  <div class="field" data-g="1"><label for="oPhone">휴대폰 번호</label><input id="oPhone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
+  <div class="field" data-g="2"><label for="oEmail">이메일 <em class="opt">선택</em></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="example@email.com"></div>
+  <div class="field" data-g="2"><label for="oAddr">배송지 주소</label>
     <div class="addr"><input id="oZip" placeholder="우편번호" readonly><button type="button" id="addrBtn">주소 검색</button></div>
     <input id="oAddr" placeholder="주소 검색을 눌러주세요" autocomplete="street-address">
     <input id="oAddr2" placeholder="상세 주소 (동, 호수)">
@@ -855,19 +892,19 @@ html.big .milestone{flex-wrap:wrap}
     <div class="field"><label for="pBreed">견종</label><input id="pBreed" list="breeds" autocomplete="off" placeholder="말티즈"></div>
   </div>
   <datalist id="breeds"></datalist>
-  <div class="two">
+  <div class="two" data-g="1">
     <div class="field"><label for="pBirth">생일</label><input id="pBirth" type="date"></div>
     <div class="field"><label for="pKg">몸무게 (kg)</label><input id="pKg" inputmode="decimal" placeholder="3.5"></div>
   </div>
-  <div class="field"><span class="flab">성별</span><div class="pick" data-k="sex"><button data-v="m">남아</button><button data-v="f">여아</button></div></div>
-  <div class="field"><span class="flab">중성화</span><div class="pick" data-k="neut"><button data-v="1">했어요</button><button data-v="0">안 했어요</button></div></div>
-  <div class="field"><span class="flab">체형</span><div class="pick three" data-k="body">
+  <div class="field" data-g="2"><span class="flab">성별</span><div class="pick" data-k="sex"><button data-v="m">남아</button><button data-v="f">여아</button></div></div>
+  <div class="field" data-g="3"><span class="flab">중성화</span><div class="pick" data-k="neut"><button data-v="1">했어요</button><button data-v="0">안 했어요</button></div></div>
+  <div class="field" data-g="4"><span class="flab">체형</span><div class="pick three" data-k="body">
     <button data-v="thin">마른 편<small>갈비뼈가 보여요</small></button><button data-v="ok">적당해요<small>만지면 느껴져요</small></button><button data-v="chub">통통해요<small>잘 안 느껴져요</small></button></div></div>
-  <div class="field"><span class="flab">하루 활동량</span><div class="pick three" data-k="act">
+  <div class="field" data-g="4"><span class="flab">하루 활동량</span><div class="pick three" data-k="act">
     <button data-v="low">적어요<small>산책 30분 미만</small></button><button data-v="mid">보통<small>산책 30분~1시간</small></button><button data-v="high">많아요<small>1시간 이상</small></button></div></div>
-  <div class="field"><span class="flab">요즘 고민 <em class="opt">여러 개 선택</em></span><div class="tags" data-k="worry"></div></div>
-  <div class="field"><span class="flab">못 먹는 재료 <em class="opt">선택</em></span><div class="tags" data-k="allergy"></div></div>
-  <div class="feedbox" id="feedPrev" aria-live="polite"></div>
+  <div class="field" data-g="4"><span class="flab">요즘 고민 <em class="opt">여러 개 선택</em></span><div class="tags" data-k="worry"></div></div>
+  <div class="field" data-g="4"><span class="flab">못 먹는 재료 <em class="opt">선택</em></span><div class="tags" data-k="allergy"></div></div>
+  <div class="feedbox" id="feedPrev" aria-live="polite" data-g="1"></div>
   <button class="primary" id="su2Next">다음</button>
   <button class="linkbtn" id="petDel" hidden>이 아이 정보 지우기</button>
 </div>
@@ -1355,8 +1392,14 @@ function renderBar(){
   $('metaR').innerHTML=disc?'쿠폰 <b>-'+won(disc)+'</b>':(member()?'회원가 적용':'');
 }
 
-function sheet(html){$('sheet').innerHTML='<div class="grab"></div>'+html;$('scrim').hidden=false}
-function close(){$('scrim').hidden=true}
+function sheet(html){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden;sh.innerHTML='<div class="grab"></div>'+html;sc.hidden=false;
+  if(was){sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap');sh.scrollTop=0}else sh.classList.remove('swap');shine(sh)}
+// 닫을 때: 상태는 바로 닫고, 보이는 건 복사본이 아래로 내려가며 사라져요
+function close(){const sc=$('scrim');if(sc.hidden)return;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
+  sc.hidden=true}
+// 핵심 버튼에 빛이 한 번 스쳐 지나가요
+function shine(root){const b=(root||document).querySelector('.primary:not([hidden])');if(!b)return;b.classList.remove('shine');void b.offsetWidth;b.classList.add('shine')}
 // 결제 서버(토스 자동결제)가 연결돼 있으면 true
 const LIVE=()=>!!(window.MDB&&MDB.live);
 const shieldIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
@@ -2041,7 +2084,12 @@ async function settingsSheet(){
 }
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2000)}
 const SCREENS=['su0','su1','su2','su3'];
-function show(id){SCREENS.forEach(x=>$(x).hidden=x!==id);const hm=id==='home';$('home').hidden=!hm;$('bar').hidden=!hm;
+const SCR_ORDER=['su0','su1','su2','su3','home'];let SCR_CUR=null;
+function show(id){const back=SCR_CUR&&SCR_ORDER.indexOf(id)<SCR_ORDER.indexOf(SCR_CUR)&&id!=='home';
+  SCREENS.forEach(x=>$(x).hidden=x!==id);const hm=id==='home';$('home').hidden=!hm;$('bar').hidden=!hm;
+  if(SCR_CUR!==id){const el=$(id);el.classList.remove('scr-in','scr-back','stagger');void el.offsetWidth;el.classList.add(hm?'stagger':back?'scr-back':'scr-in');
+    clearTimeout(show.t);show.t=setTimeout(()=>el.classList.remove('scr-in','scr-back','stagger'),900);setTimeout(()=>shine(hm?$('bar'):el),120)}
+  SCR_CUR=id;stepInit(id);
   document.querySelectorAll('.stepdots').forEach(d=>[...d.children].forEach((i,k)=>i.classList.toggle('on',k<+d.dataset.step)));
   if(id==='su2')setTimeout(renderFeedPrev);window.scrollTo(0,0)}
 const WORRY=['눈물 자국','피부 · 가려움','알레르기','소화 · 변 상태','입이 짧아요','체중 관리','털 빠짐','없어요'];
@@ -2070,7 +2118,30 @@ function phoneFmt(v){const d=v.replace(/\D/g,'').slice(0,11);return d.length<4?d
 $('oPhone').addEventListener('input',e=>{e.target.value=phoneFmt(e.target.value)});
 // 주소 검색 (다음 우편번호 서비스, 무료)
 $('addrBtn').onclick=()=>postcode($('postWrap'),(z,a)=>{$('oZip').value=z;$('oAddr').value=a;$('oAddr2').focus()});
+// ---- 가입: 한 번에 하나씩 묻기 (새로 가입할 때만. 정보 수정 땐 한 번에 다 보여요)
+const STEP_OK={
+  su1:[()=>!!$('oName').value.trim(),()=>/^01[0-9]-?\d{3,4}-?\d{4}$/.test($('oPhone').value.trim())],
+  su2:[()=>!!($('pName').value.trim()&&$('pBreed').value.trim()),()=>!!$('pBirth').value&&parseFloat($('pKg').value)>0,()=>!!S.pet.sex,()=>!!S.pet.neut]};
+const stepMax=id=>Math.max(...[...$(id).querySelectorAll('[data-g]')].map(e=>+e.dataset.g));
+function stepShown(id){return [...$(id).querySelectorAll('[data-g]')].filter(e=>!e.classList.contains('gh')).reduce((m,e)=>Math.max(m,+e.dataset.g),0)}
+function stepInit(id){if(!STEP_OK[id])return;const all=EDIT||PETONLY;
+  $(id).querySelectorAll('[data-g]').forEach(e=>{e.classList.remove('gin');e.classList.toggle('gh',!all&&+e.dataset.g>0)});
+  if(!all)stepAdvance(id,true)}
+// 지금 보이는 질문에 다 답했으면 다음 질문을 보여줘요. 보여줬으면 true
+function stepAdvance(id,quiet){const ok=STEP_OK[id];let k=stepShown(id),moved=false;
+  while(k<stepMax(id)&&ok[k]&&ok[k]()){k++;moved=true;$(id).querySelectorAll('[data-g="'+k+'"]').forEach(e=>{e.classList.remove('gh');if(!quiet)e.classList.add('gin')})}
+  if(moved&&!quiet){const first=$(id).querySelector('[data-g="'+k+'"]');
+    setTimeout(()=>{first.scrollIntoView({behavior:'smooth',block:'center'});const inp=first.querySelector('input:not([readonly]):not([type=date])');if(inp&&id==='su1'&&k<2)inp.focus({preventScroll:true})},60)}
+  return moved}
+function stepNext(id){return stepShown(id)<stepMax(id)?stepAdvance(id):false}
+const stepSoon=(id,ms)=>{clearTimeout(stepSoon.t);stepSoon.t=setTimeout(()=>{if(!$(id).hidden&&!(EDIT||PETONLY))stepAdvance(id)},ms)};
+$('oName').addEventListener('blur',()=>stepSoon('su1',150));
+$('oPhone').addEventListener('input',()=>{if($('oPhone').value.replace(/\D/g,'').length>=10)stepSoon('su1',350)});
+['pName','pBreed'].forEach(i=>$(i).addEventListener('change',()=>stepSoon('su2',200)));
+$('pBirth').addEventListener('change',()=>stepSoon('su2',250));$('pKg').addEventListener('blur',()=>stepSoon('su2',150));
+['oName','oPhone','pName','pBreed','pKg'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();(i[0]==='o'?$('su1Next'):$('su2Next')).click()}}));
 $('su1Next').onclick=()=>{
+  if(!EDIT&&stepShown('su1')<stepMax('su1')){if(stepNext('su1'))return}
   const o={name:$('oName').value.trim(),phone:$('oPhone').value.trim(),email:$('oEmail').value.trim(),zip:$('oZip').value.trim(),addr:$('oAddr').value.trim(),addr2:$('oAddr2').value.trim()};
   if(!o.name){toast('이름을 입력해 주세요');return $('oName').focus()}
   if(!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(o.phone)){toast('휴대폰 번호를 확인해 주세요');return $('oPhone').focus()}
@@ -2095,11 +2166,12 @@ function renderFeedPrev(){
     '<div class="rec">'+ageTxt(F.months)+' '+F.stage+' · '+P.kg+'kg 기준으로<br><b>'+q+'봉씩 '+pl.w+'주마다</b> 받으면 사료가 떨어지기 전에 도착해요</div>'+
     '<div class="why2">수의영양학 표준 공식(기초대사량 × 생애주기·중성화·활동량·체형)으로 계산했어요. 간식을 많이 먹으면 조금 줄여주세요.</div>';
 }
-document.querySelectorAll('.pick').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pet[g.dataset.k]=b.dataset.v;renderFeedPrev()}));
+document.querySelectorAll('.pick').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pet[g.dataset.k]=b.dataset.v;renderFeedPrev();if(!(EDIT||PETONLY))stepSoon('su2',320)}));
 ['pName','pBreed','pBirth','pKg'].forEach(id=>$(id).addEventListener('input',renderFeedPrev));
 $('breeds').innerHTML=[].concat(BREEDS.small,BREEDS.medium,BREEDS.large,['믹스견']).map(b=>'<option value="'+b+'">').join('');
 $('pBirth').max=new Date().toISOString().slice(0,10);
 $('su2Next').onclick=()=>{
+  if(!(EDIT||PETONLY)&&stepShown('su2')<stepMax('su2')){readPet();if(stepNext('su2'))return}
   const P=readPet();
   if(!P.name){toast('아이 이름을 입력해 주세요');return $('pName').focus()}
   if(!P.breed){toast('견종을 입력해 주세요 (모르면 믹스견)');return $('pBreed').focus()}
@@ -2193,7 +2265,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1221.1511"</script>
+<script>window.MANCHELIN_BUILD="1221.2301"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

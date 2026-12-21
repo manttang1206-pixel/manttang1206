@@ -835,6 +835,7 @@ html.big .milestone{flex-wrap:wrap}
   <button class="primary" id="su0Go">회원가입하고 시작하기</button>
   <button class="linkbtn" id="su0Have">다른 폰에서 쓰던 계정이 있어요</button>
   <button class="linkbtn" id="su0Info" style="margin-top:0">맨슐랭은 어떤 사료인가요?</button>
+  <button class="linkbtn" id="su0Id" style="margin-top:0">아이디로 로그인</button>
   <ul class="perkmini">
     <li>스탬프 3개를 모으면 회원가 25,000원</li>
     <li>카드 한 번 등록하면 다음부터 버튼 한 번으로 주문</li>
@@ -2097,6 +2098,19 @@ function su0(){
 }
 $('su0Have').onclick=haveSheet;
 $('su0Info').onclick=productSheet;
+// 아이디·비밀번호 로그인 (결제사 심사용 등 따로 만든 계정만 있어요. 일반 고객은 가입만 하면 돼요)
+$('su0Id').onclick=()=>{
+  sheet('<h3>아이디로 로그인</h3><p class="lead">맨슐랭은 아이디 없이 가입해요. 따로 받은 아이디가 있을 때만 써 주세요.</p>'+
+    '<div class="field"><label for="idIn">아이디</label><input id="idIn" autocomplete="username" autocapitalize="none" spellcheck="false"></div>'+
+    '<div class="field"><label for="pwIn">비밀번호</label><input id="pwIn" type="password" autocomplete="current-password"></div>'+
+    '<button class="primary" id="idGo">로그인</button><button class="ghostbtn" id="idBack" style="padding:14px">돌아가기</button>');
+  $('idBack').onclick=close;
+  const go=async()=>{const id=$('idIn').value.trim(),pw=$('pwIn').value;if(!id||!pw)return toast('아이디와 비밀번호를 넣어 주세요');
+    if(!LIVE())return toast('인터넷 연결을 확인해 주세요');const b=$('idGo');b.disabled=true;b.textContent='로그인 중…';
+    try{await MDB.idLogin(id,pw);close();show('home');render();window.scrollTo(0,0);toast('어서 오세요, '+(S.owner&&S.owner.name||'')+'님!')}
+    catch(e){b.disabled=false;b.textContent='로그인';toast(e.message||'로그인하지 못했어요')}};
+  $('idGo').onclick=go;$('pwIn').onkeydown=e=>{if(e.key==='Enter')go()};
+};
 $('su0Go').onclick=()=>{EDIT=false;ADD=false;$('su1Title').textContent='보호자님 정보를 알려주세요';$('su2Title').textContent='우리 아이를 소개해 주세요';$('su2Next').textContent='다음';show('su1')};
 function phoneFmt(v){const d=v.replace(/\D/g,'').slice(0,11);return d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)}
 $('oPhone').addEventListener('input',e=>{e.target.value=phoneFmt(e.target.value)});

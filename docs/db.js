@@ -339,6 +339,15 @@
     uid = v.data.user.id;
     await restore();
   }
+  // 아이디·비밀번호 로그인 (심사용 등 따로 만든 계정). 아이디에 @가 없으면 내부 주소로 바꿔요
+  async function idLogin(id, pw) {
+    await ready();
+    var email = id.indexOf('@') >= 0 ? id : id.toLowerCase() + '@review.manchelin.app';
+    var r = await sb.auth.signInWithPassword({ email: email, password: pw });
+    if (r.error) throw new Error('아이디나 비밀번호가 맞지 않아요');
+    uid = r.data.user.id;
+    await restore();
+  }
   // 서버에 있는 내 정보로 앱 상태를 새로 채워요
   async function restore() {
     var st;
@@ -429,7 +438,7 @@
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { idLogin: idLogin, memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });

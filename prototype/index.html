@@ -2115,7 +2115,7 @@ function stepInit(id){if(!STEP_OK[id])return;const all=EDIT||PETONLY;
 function stepAdvance(id,quiet){const ok=STEP_OK[id];let k=stepShown(id),moved=false;
   while(k<stepMax(id)&&ok[k]&&ok[k]()){k++;moved=true;$(id).querySelectorAll('[data-g="'+k+'"]').forEach(e=>{e.classList.remove('gh');if(!quiet)e.classList.add('gin')})}
   if(moved&&!quiet){const first=$(id).querySelector('[data-g="'+k+'"]');
-    setTimeout(()=>{first.scrollIntoView({behavior:'smooth',block:'center'});const inp=first.querySelector('input:not([readonly]):not([type=date])');if(inp&&id==='su1'&&k<2)inp.focus({preventScroll:true})},60)}
+    setTimeout(()=>{const r=first.getBoundingClientRect(),nb=$(id).querySelector('.primary').getBoundingClientRect();if(r.top<70||Math.max(r.bottom,nb.bottom)>innerHeight-12)first.scrollIntoView({behavior:'smooth',block:'center'});const inp=first.querySelector('input:not([readonly]):not([type=date])');if(inp&&id==='su1'&&k<2)inp.focus({preventScroll:true})},60)}
   return moved}
 function stepNext(id){return stepShown(id)<stepMax(id)?stepAdvance(id):false}
 const stepSoon=(id,ms)=>{clearTimeout(stepSoon.t);stepSoon.t=setTimeout(()=>{if(!$(id).hidden&&!(EDIT||PETONLY))stepAdvance(id)},ms)};

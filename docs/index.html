@@ -429,6 +429,15 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .phero img{width:76px;height:76px;border-radius:16px;object-fit:cover;background:var(--raise)}
 .phero b{display:block;font-family:var(--serif);font-size:18px}
 .phero span{font-size:13px;color:var(--muted)}
+.cartitem{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.cartitem img{width:72px;height:72px;border-radius:14px;object-fit:cover;background:var(--raise);flex:none}
+.cartitem .ci{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cartitem .ci b{font-size:15px}
+.cartitem .ci span{font-size:12.5px;color:var(--muted)}
+.cartitem .qty{margin-top:6px;align-self:flex-start;height:40px}
+.cartitem .lp{font-weight:700;font-size:15px;align-self:flex-end;font-variant-numeric:tabular-nums}
+.cartnote{font-size:12.5px;color:var(--muted);margin:10px 2px 0}
+.cartnote b{color:var(--gold)}
 .ptbl{width:100%;border-collapse:collapse;font-size:13px}
 .ptbl th,.ptbl td{padding:9px 6px;border-top:1px solid var(--line);text-align:left}
 .ptbl th{color:var(--muted);font-weight:500}
@@ -1426,6 +1435,26 @@ function cardSheet(change){
 }
 // 서버 견적을 화면용 모양으로
 function mapQ(q){return {unit:q.unit,sub:q.sub,free:q.free,cpn:q.coupon,friend:q.friend,comeback:q.comeback,cb:q.friend+q.comeback,credit:q.credit,ship:q.ship,pay:q.amount,balance:q.credit_balance,member:q.member}}
+// ---------- 장바구니 ----------
+// 상품은 1가지라 수량만 고르면 돼요. 할인은 다음 화면(주문서)에서 서버가 정확히 계산해요.
+function cartSheet(){
+  const q=quote(), img=(document.querySelector('.brandimg')||{}).src||'';
+  sheet('<h3>장바구니</h3>'+
+    '<div class="cartitem"><img alt="" src="'+img+'"><div class="ci"><b>'+PRODUCT+'</b><span>'+(member()?'회원가 ':'정가 ')+won(q.unit)+' · 1봉</span>'+
+      '<div class="qty" aria-label="수량"><button id="cMinus" aria-label="한 봉 빼기"'+(S.qty<=1?' disabled':'')+'>−</button><output class="num">'+S.qty+'봉</output><button id="cPlus" aria-label="한 봉 더하기"'+(S.qty>=10?' disabled':'')+'>+</button></div></div>'+
+      '<div class="lp num">'+won(q.sub)+'</div></div>'+
+    '<p class="cartnote">'+(S.qty>=FREE_SHIP?'<b>3봉 무료배송</b>이 적용됐어요':'<b>'+(FREE_SHIP-S.qty)+'봉 더</b> 담으면 배송비가 무료예요')+'</p>'+
+    '<div class="lines">'+
+      '<div class="ln"><span>상품 금액</span><span class="num">'+won(q.sub)+'</span></div>'+
+      '<div class="ln"><span>배송비</span><span class="num">'+(q.ship?won(q.ship):'무료')+'</span></div>'+
+      '<div class="ln tot"><span>총 주문 금액</span><span class="num">'+won(q.sub+q.ship)+'</span></div></div>'+
+    '<p class="cartnote">쿠폰과 할인은 다음 화면에서 자동으로 적용돼요</p>'+
+    '<button class="primary" id="cGo">'+S.qty+'봉 주문하기</button><button class="ghostbtn" id="cBack" style="padding:14px">계속 둘러보기</button>');
+  $('cMinus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();cartSheet()}};
+  $('cPlus').onclick=()=>{if(S.qty<10){S.qty++;renderBar();cartSheet()}};
+  $('cBack').onclick=close;
+  $('cGo').onclick=()=>{if(!navigator.onLine)return toast('인터넷 연결을 확인해 주세요');S.mode='once';LIVE()?confirmSheet():needCard(confirmSheet)};
+}
 function confirmSheet(sq){
   if(LIVE()&&!sq){
     sheet('<h3>이대로 주문할까요?</h3><div class="loading"><span></span>금액을 계산하고 있어요</div>');
@@ -1633,7 +1662,7 @@ function openMenu(){
   $('drawer').innerHTML='<div class="dr-top"><button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정 ›</span></div></div>'+
     '<div class="mlist">'+item('product','bag','맨슐랭 사료 정보','<b>급여량 · 성분</b>')+'</div>'+
-    '<div class="mlist">'+item('orders','box','주문 · 배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card','결제 카드 · 배송지','')+'</div>'+
+    '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문 · 배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card','결제 카드 · 배송지','')+'</div>'+
     '<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>'+
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
     '<div class="mlist">'+item('help','help','고객센터',(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id))?'<b>새 답변</b>':'')+
@@ -1677,6 +1706,7 @@ function menuGo(m){
   if(m==='product')return productSheet();
   if(m==='sub'){if(S.sub)return subSheet();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();return LIVE()?confirmSheet():needCard(confirmSheet);}
   if(m==='room')return roomSheet();
+  if(m==='cart')return cartSheet();
   if(m==='orders')return ordersSheet();
   if(m==='coupons'){const r=[];
     const dleft=d=>{if(!d)return '';const t=new Date();t.setHours(0,0,0,0);const e=new Date(d);const n=Math.ceil((new Date(e.getFullYear(),e.getMonth(),e.getDate())-t)/DAY);return n<0?'기한 지남':'D-'+n+' · '+md(e)+'까지'};
@@ -2253,7 +2283,7 @@ $('petDel').onclick=()=>{const P=S.pet;
 $('minus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();if(S.qty===FREE_SHIP-1)toast('3봉 미만은 배송비 3,500원이 붙어요')}};
 $('plus').onclick=()=>{if(S.qty<10){S.qty++;renderBar()}};
 async function needCard(next){if(S.card)return next();if(LIVE()){sheet('<div class="loading"><span></span>등록된 카드를 확인하고 있어요</div>');await MDB.refresh();if(S.card)return next()}cardSheet()}
-$('orderBtn').onclick=()=>{if(!navigator.onLine)return toast('인터넷 연결을 확인해 주세요');S.mode='once';LIVE()?confirmSheet():needCard(confirmSheet)};
+$('orderBtn').onclick=cartSheet;
 // 인터넷이 끊기면 위쪽에 알려주고, 다시 연결되면 최신 정보를 불러와요
 const netUI=()=>{$('offline').hidden=navigator.onLine};
 addEventListener('offline',netUI);addEventListener('online',()=>{netUI();if(S.owner&&window.MDB)MDB.refresh().then(()=>render()).catch(()=>{})});netUI();
@@ -2279,7 +2309,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1221.2340"</script>
+<script>window.MANCHELIN_BUILD="1222.0019"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

@@ -6,7 +6,7 @@
 window.MANCHELIN_CONFIG = {
   supabaseUrl: 'https://ctmmbihxmbsjpecmxpal.supabase.co',
   // 토스페이먼츠 'API 개별 연동 키'의 클라이언트 키 (test_ck_... 또는 live_ck_...). 비워 두면 결제는 연습 모드예요.
-  tossClientKey: 'test_ck_GePWvyJnrKKlKwMvPW2OrgLzN97E',
+  tossClientKey: 'live_ck_c19wn5isDyurqr3Pzz7gZaSIcv8GHqFFew',
   // 고객센터 (비워 두면 그 버튼은 숨겨요)
   kakaoChannel: 'https://pf.kakao.com/_VpYrX/chat',   // 카카오톡 채널 채팅 주소, 예: https://pf.kakao.com/_xxxxxx/chat
   csPhone: '010-2650-9367',        // 고객센터 전화번호, 예: 010-0000-0000

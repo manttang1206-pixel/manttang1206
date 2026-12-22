@@ -22,14 +22,15 @@ Deno.serve(async (req) => {
 
     const { orderId, reason } = await req.json();
     const why = String(reason || "고객 요청").slice(0, 200);
-    const { data: o } = await db.from("orders").select("id,status,payment_key,amount").eq("id", orderId).maybeSingle();
+    const { data: o } = await db.from("orders").select("id,status,payment_key,amount,discounts").eq("id", orderId).maybeSingle();
     if (!o) return json({ error: "주문을 찾을 수 없어요" }, 404);
     if (o.status === "refunded") return json({ ok: true, already: true });
     if (!["paid", "preparing", "shipped", "delivered"].includes(o.status)) return json({ error: "결제된 주문만 환불할 수 있어요" }, 400);
 
     if (o.payment_key && o.amount > 0) {
-      const secret = Deno.env.get("TOSS_SECRET_KEY");
-      if (!secret) return json({ error: "TOSS_SECRET_KEY가 없어요" }, 500);
+      const keyName = o.discounts?.test ? "TOSS_TEST_SECRET_KEY" : "TOSS_SECRET_KEY"; // 심사용 계정 주문은 테스트 키
+      const secret = Deno.env.get(keyName);
+      if (!secret) return json({ error: keyName + "가 없어요" }, 500);
       const r = await fetch(`https://api.tosspayments.com/v1/payments/${encodeURIComponent(o.payment_key)}/cancel`, {
         method: "POST",
         headers: { Authorization: "Basic " + btoa(secret + ":"), "Content-Type": "application/json", "Idempotency-Key": "refund-" + o.id },

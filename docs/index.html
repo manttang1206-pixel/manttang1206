@@ -740,6 +740,8 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .pm .chipcard{width:52px;height:36px;border-radius:8px}
 .pm .chipcard::after{left:9px;top:12px;width:12px;height:9px}
 .pm .pmt{flex:1;min-width:0}
+.pm.soon{opacity:.45;cursor:default}
+.pm.soon .pmr{visibility:hidden}
 .pm .pmt b{display:block;font-size:16px;font-weight:600}
 .pm .pmt small{display:block;font-size:13px;color:var(--muted)}
 .pm .pmr{width:22px;height:22px;border-radius:50%;border:2px solid var(--faint);flex:none}
@@ -1505,9 +1507,10 @@ let LASTQ=null;
 // 토스와 계약된 결제수단만 보여줘요 (config.js의 payMethods, billing). 카드·간편결제·정기결제 심사가 끝나면 config만 바꾸면 돼요.
 const PAYM=()=>{const l=cfg().payMethods;return Array.isArray(l)&&l.length?l:['KAKAOPAY','NAVERPAY','TOSSPAY','CARD']};
 const BILL=()=>!LIVE()||cfg().billing!==false;
+const SOON=k=>LIVE()&&(cfg().soon||[]).includes(k)&&!(k==='CARD'&&cfg().reviewerId&&MDB.me&&MDB.me()===cfg().reviewerId);
 const PM={TRANSFER:['계좌이체','bank'],SAVED:['등록 카드','card'],KAKAOPAY:['카카오페이','kakao'],NAVERPAY:['네이버페이','naver'],TOSSPAY:['토스페이','toss'],CARD:['신용·체크카드','card']};
 const pmBadge=k=>'<i class="ep big '+PM[k][1]+'">'+(k==='KAKAOPAY'?'kakao':k==='NAVERPAY'?'N':k==='TOSSPAY'?'toss':k==='TRANSFER'?'BANK':'CARD')+'</i>';
-function curPM(){const ok=(S.card&&BILL()?['SAVED']:[]).concat(PAYM());let m=S.pm||(S.card?'SAVED':(S.lastMethod&&S.lastMethod!=='SAVED'?S.lastMethod:ok[0]));if(!ok.includes(m))m=ok[0];return m}
+function curPM(){const ok=(S.card&&BILL()?['SAVED']:[]).concat(PAYM().filter(k=>!SOON(k)));let m=S.pm||(S.card?'SAVED':(S.lastMethod&&S.lastMethod!=='SAVED'?S.lastMethod:ok[0]));if(!ok.includes(m))m=ok[0];return m}
 function payBlock(q,needSub){
   if(!LIVE())return (S.card?'<div class="cardrow"><div class="chipcard"></div><div class="tx">'+S.card.name+'<span>연습 모드 · 실제로 결제되지 않아요</span></div><button id="chg">변경</button></div>':'')+
     '<button class="primary" id="pay">'+(needSub?'정기배송 시작 · ':'')+won(q.pay)+' 결제하기</button>';
@@ -1518,8 +1521,8 @@ function payBlock(q,needSub){
       '<button class="primary" id="regSub">카드 등록하고 정기배송 시작</button>';
   }
   const cur=curPM(), keys=(S.card&&BILL()?['SAVED']:[]).concat(PAYM());
-  return '<div class="h2s">결제수단</div><div class="pmlist" role="radiogroup">'+keys.map(k=>'<button class="pm'+(k===cur?' on':'')+'" role="radio" aria-checked="'+(k===cur)+'" data-pm="'+k+'">'+
-      (k==='SAVED'?'<span class="chipcard"></span>':pmBadge(k))+'<span class="pmt"><b>'+(k==='SAVED'?S.card.name:PM[k][0])+'</b>'+(k==='SAVED'?'<small>버튼 한 번으로 바로 결제</small>':k==='CARD'?'<small>이번만 카드 번호 입력</small>':k==='TRANSFER'?'<small>내 은행 계좌에서 바로 결제</small>':'')+'</span><span class="pmr"></span></button>').join('')+'</div>'+
+  return '<div class="h2s">결제수단</div><div class="pmlist" role="radiogroup">'+keys.map(k=>'<button class="pm'+(k===cur?' on':'')+(SOON(k)?' soon':'')+'" role="radio" aria-checked="'+(k===cur)+'"'+(SOON(k)?' disabled aria-disabled="true"':' data-pm="'+k+'"')+'>'+
+      (k==='SAVED'?'<span class="chipcard"></span>':pmBadge(k))+'<span class="pmt"><b>'+(k==='SAVED'?S.card.name:PM[k][0])+'</b>'+(SOON(k)?'<small>준비 중이에요</small>':k==='SAVED'?'<small>버튼 한 번으로 바로 결제</small>':k==='CARD'?'<small>이번만 카드 번호 입력</small>':k==='TRANSFER'?'<small>내 은행 계좌에서 바로 결제</small>':'')+'</span><span class="pmr"></span></button>').join('')+'</div>'+
     (!S.card&&BILL()?'<button class="regcard" id="regCard">카드를 등록하면 다음부터 버튼 한 번으로 결제돼요 ›</button>':'')+
     '<button class="primary" id="pay">'+(cur==='SAVED'?'':PM[cur][0]+'로 ')+won(q.pay)+' 결제하기</button>';
 }
@@ -2326,7 +2329,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1222.1300"</script>
+<script>window.MANCHELIN_BUILD="1222.1528"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

@@ -8,9 +8,10 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
-const toss = (path: string, init: RequestInit = {}) => {
-  const secret = Deno.env.get("TOSS_SECRET_KEY");
-  if (!secret) throw new Error("TOSS_SECRET_KEY가 없어요");
+const toss = (path: string, init: RequestInit = {}, test = false) => {
+  const keyName = test ? "TOSS_TEST_SECRET_KEY" : "TOSS_SECRET_KEY"; // 심사용 계정 주문은 테스트 키
+  const secret = Deno.env.get(keyName);
+  if (!secret) throw new Error(keyName + "가 없어요");
   return fetch("https://api.tosspayments.com/v1/" + path, {
     ...init,
     headers: { Authorization: "Basic " + btoa(secret + ":"), "Content-Type": "application/json", ...(init.headers || {}) },
@@ -27,13 +28,13 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: "로그인이 필요해요" }, 401);
 
     const { action, orderId } = await req.json();
-    const { data: o } = await db.from("orders").select("id,customer_id,status,payment_key,amount")
+    const { data: o } = await db.from("orders").select("id,customer_id,status,payment_key,amount,discounts")
       .eq("id", orderId).eq("customer_id", user.id).maybeSingle();
     if (!o) return json({ error: "주문을 찾을 수 없어요" }, 404);
 
     if (action === "receipt") {
       if (!o.payment_key) return json({ error: "영수증이 없는 주문이에요 (0원 결제)" }, 400);
-      const r = await toss("payments/" + encodeURIComponent(o.payment_key));
+      const r = await toss("payments/" + encodeURIComponent(o.payment_key), {}, !!o.discounts?.test);
       const t = await r.json();
       if (!r.ok) return json({ error: t.message || "영수증을 불러오지 못했어요" }, 400);
       return json({ url: t.receipt?.url || null });
@@ -47,7 +48,7 @@ Deno.serve(async (req) => {
       if (o.payment_key && o.amount > 0) {
         const r = await toss("payments/" + encodeURIComponent(o.payment_key) + "/cancel", {
           method: "POST", headers: { "Idempotency-Key": "cancel-" + o.id }, body: JSON.stringify({ cancelReason: why }),
-        });
+        }, !!o.discounts?.test);
         const t = await r.json();
         if (!r.ok && t.code !== "ALREADY_CANCELED_PAYMENT") return json({ error: t.message || "결제 취소에 실패했어요" }, 400);
       }

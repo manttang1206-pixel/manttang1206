@@ -244,7 +244,8 @@
     if (d.done) { var st0 = S(), c0 = d.customer; if (c0) { st0.bags = c0.stamps; st0.tickets = c0.tickets; st0.credit = c0.credit; st0.freeBags = c0.free_bags; st0.first = c0.first_order_at; } return d; }
     await loadToss();
     var base = location.origin + location.pathname;
-    var tp = window.TossPayments(cfg.tossClientKey);
+    // 토스 심사용 계정은 테스트 키로 결제창을 열어요 (서버도 그 주문만 테스트 키로 승인해요)
+    var tp = window.TossPayments(uid && uid === cfg.reviewerId && cfg.tossTestClientKey ? cfg.tossTestClientKey : cfg.tossClientKey);
     var req = {
       method: method === 'TRANSFER' ? 'TRANSFER' : 'CARD', amount: { currency: 'KRW', value: d.amount }, orderId: d.orderId, orderName: d.orderName,
       successUrl: base + '?pay=ok', failUrl: base + '?pay=fail&orderId=' + d.orderId,
@@ -440,7 +441,7 @@
   }
 
   window.MDB = { idLogin: idLogin, memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
-    registerCard: registerCard, finishCard: finishCard, live: !!cfg.tossClientKey };
+    registerCard: registerCard, finishCard: finishCard, me: function () { return uid; }, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });
   document.addEventListener('visibilitychange', function () { var st = S(); if (document.visibilityState === 'visible' && st && st.owner) refresh(); });

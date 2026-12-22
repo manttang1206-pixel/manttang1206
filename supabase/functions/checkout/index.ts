@@ -13,6 +13,9 @@ const CORS = {
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const PRODUCT = "맨슐랭 전연령 1.2kg";
 
+// 토스 심사용 계정의 주문은 테스트 키로 결제해요 (카드 계약 승인 전에도 심사 담당자가 카드 결제창을 볼 수 있게)
+const REVIEWER = "65c597eb-e515-4ecf-bd48-35ee6cec6f69";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -30,7 +33,7 @@ Deno.serve(async (req) => {
       if (!cust) return json({ error: "회원 정보를 찾을 수 없어요" }, 400);
       const { data: q, error: qe } = await db.rpc("quote_for", { cid: user.id, qty, use_credit: !!body.useCredit });
       if (qe) return json({ error: qe.message }, 400);
-      const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit, method: String(body.method || "CARD").slice(0, 20) };
+      const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit, method: String(body.method || "CARD").slice(0, 20), ...(user.id === REVIEWER ? { test: true } : {}) };
       const ins = await db.from("orders").insert({
         customer_id: user.id, qty, unit_price: q.unit, shipping: q.ship, amount: q.amount, discounts, status: "pending",
         addr_snapshot: { name: cust.name, phone: cust.phone, zip: cust.zip, addr: cust.addr, addr2: cust.addr2 },
@@ -49,7 +52,7 @@ Deno.serve(async (req) => {
       const { paymentKey, orderId } = body;
       const amount = Math.trunc(Number(body.amount));
       if (!paymentKey || !orderId) return json({ error: "잘못된 요청이에요" }, 400);
-      const { data: o } = await db.from("orders").select("id,status,amount,qty").eq("id", orderId).maybeSingle();
+      const { data: o } = await db.from("orders").select("id,status,amount,qty,discounts").eq("id", orderId).maybeSingle();
       if (!o) return json({ error: "주문을 찾을 수 없어요" }, 404);
       if (o.status === "paid") {
         const { data: c } = await db.rpc("apply_paid_order", { oid: o.id });
@@ -57,8 +60,9 @@ Deno.serve(async (req) => {
       }
       if (o.status !== "pending") return json({ error: "이미 처리된 주문이에요" }, 400);
       if (o.amount !== amount) return json({ error: "결제 금액이 주문과 달라요" }, 400);
-      const secret = Deno.env.get("TOSS_SECRET_KEY");
-      if (!secret) return json({ error: "결제 설정이 아직 안 됐어요 (TOSS_SECRET_KEY)" }, 500);
+      const keyName = o.discounts?.test ? "TOSS_TEST_SECRET_KEY" : "TOSS_SECRET_KEY";
+      const secret = Deno.env.get(keyName);
+      if (!secret) return json({ error: "결제 설정이 아직 안 됐어요 (" + keyName + ")" }, 500);
       const r = await fetch("https://api.tosspayments.com/v1/payments/confirm", {
         method: "POST",
         headers: { Authorization: "Basic " + btoa(secret + ":"), "Content-Type": "application/json", "Idempotency-Key": "confirm-" + o.id },

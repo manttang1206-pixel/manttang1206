@@ -390,6 +390,11 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .perkmini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--muted)}
 .perkmini li{display:flex;gap:10px;align-items:baseline}
 .perkmini li::before{content:"✓";color:var(--gold);font-weight:700}
+.landfoot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;font-size:12px;line-height:1.6;color:var(--muted)}
+.landfoot p{margin:0}
+.landfoot b{color:var(--ink);font-weight:600}
+.landfoot a{color:var(--muted);text-decoration:underline}
+.landfoot .lf-links{display:flex;gap:14px}
 .stepdots i.on{background:var(--gold)}
 .addr{display:flex;gap:8px}
 .addr input{flex:1;min-width:0}
@@ -863,9 +868,15 @@ html.big .milestone{flex-wrap:wrap}
   <button class="linkbtn" id="su0Id" style="margin-top:0">아이디로 로그인</button>
   <ul class="perkmini">
     <li>스탬프 3개를 모으면 회원가 25,000원</li>
-    <li>카드 한 번 등록하면 다음부터 버튼 한 번으로 주문</li>
+    <li>결제 후 영업일 기준 1~2일 안에 문 앞까지</li>
     <li>사료가 떨어지기 전에 알아서 알려드려요</li>
   </ul>
+  <div class="landfoot">
+    <p><b>배송 안내</b> · 결제 완료 후 영업일 기준 1~2일 안에 받아요. 평일에 출고하고, 금·토·일요일 주문은 다음 주 월요일에 출고해요. 택배사 사정이나 지역에 따라 하루 이틀 늦어질 수 있어요.</p>
+    <p><b>교환·환불</b> · 상품을 받은 날부터 7일 안에 취소할 수 있어요. 처음 주문한 고객은 아이가 안 먹으면 100% 환불해 드려요. <a href="terms.html#refund">자세히 보기</a></p>
+    <p class="lf-links"><a href="terms.html">이용약관</a><a href="privacy.html">개인정보 처리방침</a></p>
+    <p class="lf-biz">맨땅컴퍼니 · 대표 손영성 · 사업자등록번호 205-40-27819<br>통신판매업 제2026-수원영통-1251호<br>경기도 수원시 영통구 광교중앙로248번길 40, 3층 3116호<br>고객센터 010-2650-9367 · manttang1206@gmail.com</p>
+  </div>
 </div>
 
 <!-- ===== 가입 1: 보호자 정보 ===== -->
@@ -1449,7 +1460,7 @@ function cartSheet(){
       '<div class="ln"><span>상품 금액</span><span class="num">'+won(q.sub)+'</span></div>'+
       '<div class="ln"><span>배송비</span><span class="num">'+(q.ship?won(q.ship):'무료')+'</span></div>'+
       '<div class="ln tot"><span>총 주문 금액</span><span class="num">'+won(q.sub+q.ship)+'</span></div></div>'+
-    '<p class="cartnote">쿠폰과 할인은 다음 화면에서 자동으로 적용돼요</p>'+
+    '<p class="cartnote">쿠폰과 할인은 다음 화면에서 자동으로 적용돼요</p><p class="cartnote">배송: 결제 후 영업일 기준 1~2일 안에 받아요 (금~일 주문은 월요일 출고)</p>'+
     '<button class="primary" id="cGo">'+S.qty+'봉 주문하기</button><button class="ghostbtn" id="cBack" style="padding:14px">계속 둘러보기</button>');
   $('cMinus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();cartSheet()}};
   $('cPlus').onclick=()=>{if(S.qty<10){S.qty++;renderBar();cartSheet()}};
@@ -1668,7 +1679,7 @@ function openMenu(){
     '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정 ›</span></div></div>'+
     '<div class="mlist">'+item('product','bag','맨슐랭 사료 정보','<b>급여량 · 성분</b>')+'</div>'+
     '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문 · 배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card','결제 카드 · 배송지','')+'</div>'+
-    '<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>'+
+    (BILL()||S.sub?'<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>':'')+
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
     '<div class="mlist">'+item('help','help','고객센터',(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id))?'<b>새 답변</b>':'')+
       item('settings','gear','설정 · 알림','')+'</div>'+
@@ -2020,6 +2031,7 @@ function productSheet(){
       '<p class="lead" style="margin:6px 0 0;font-size:12px">포장지 권장량 (7개월 이상)이에요. 4개월 미만은 3kg 135g, 4~6개월은 3kg 115g처럼 더 먹어요. 활동량·체형에 따라 달라지고, 가입하면 우리 아이에게 맞춰 계산해 드려요.</p></div>'+
     (pr.ingredients?'<div><div class="h2s" style="margin-bottom:6px">원재료</div><p class="lead" style="margin:0;color:var(--ink)">'+esc(pr.ingredients)+'</p></div>':'')+
     (an.length?'<div><div class="h2s" style="margin-bottom:6px">등록 성분량</div><table class="ptbl">'+an.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="r">'+esc(a[1])+'</td></tr>').join('')+'</table></div>':'')+
+    '<div class="box2"><span class="k">배송 안내</span><span class="v">결제 후 <b>영업일 기준 1~2일 안에</b> 받아요. 평일에 출고하고, 금·토·일요일 주문은 다음 주 월요일에 출고해요.<br>배송비 3,500원 · 3봉부터 무료</span></div>'+
     '<div class="box2"><span class="k">보관 방법</span><span class="v">직사광선을 피해 서늘하고 건조한 곳에 두세요. 개봉 후에는 <b>지퍼를 꼭 닫고</b> 한 달 안에 먹이는 게 가장 신선해요.'+(pr.expiry?'<br>소비기한: '+esc(pr.expiry):'')+(pr.origin?'<br>제조: '+esc(pr.origin):'')+'</span></div>'+
     (S.owner&&S.orders.some(o=>o.status!=='refunded')?'<button class="sbtn" id="piRev">우리 아이 후기 남기기</button>':'')+
     '<button class="sbtn" id="piMix">사료 바꾸는 법 · 7일 전환표</button>'+
@@ -2314,7 +2326,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1222.1100"</script>
+<script>window.MANCHELIN_BUILD="1222.1300"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

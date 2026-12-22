@@ -8,8 +8,8 @@ window.MANCHELIN_CONFIG = {
   // 토스페이먼츠 'API 개별 연동 키'의 클라이언트 키 (test_ck_... 또는 live_ck_...). 비워 두면 결제는 연습 모드예요.
   tossClientKey: 'live_ck_c19wn5isDyurqr3Pzz7gZaSIcv8GHqFFew',
   // 결제창에 보여줄 결제수단. 토스와 계약된 것만 넣어요: TRANSFER(계좌이체) KAKAOPAY NAVERPAY TOSSPAY CARD
-  // 2026-12: 카드·간편결제 심사 중이라 계좌이체만 열어둬요. 승인되면 ['KAKAOPAY','NAVERPAY','TOSSPAY','CARD','TRANSFER'] 로 바꿔요.
-  payMethods: ['TRANSFER'],
+  // 2026-12: 카드 심사 중(심사에 카드 결제창 연동이 필요해서 CARD도 보여줘요). 승인되면 ['KAKAOPAY','NAVERPAY','TOSSPAY','CARD','TRANSFER'] 로 바꿔요.
+  payMethods: ['TRANSFER', 'CARD'],
   // 카드 등록(빌링)·정기배송. 토스 빌링 계약이 승인되면 true 로 바꿔요.
   billing: false,
   // 고객센터 (비워 두면 그 버튼은 숨겨요)

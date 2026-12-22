@@ -159,7 +159,7 @@ console.log('\n[2] 기존 회원 화면');
   await step('몸무게 기록', async () => {
     await pg.waitForTimeout(300);
     if (!(await pg.$('#scrim[hidden]'))) await closeSheet(pg);
-    await pg.click('#wRow'); await sheetOpen(pg);
+    await pg.click('#qW'); await sheetOpen(pg);
     await pg.fill('#wIn', '3.6'); await pg.click('#wSave');
     const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('manchelin.v1')));
     must(st.pets[0].kg === 3.6, '몸무게 저장: ' + st.pets[0].kg);

@@ -205,6 +205,45 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .inviterow .it b{font-size:15px;font-weight:600}
 .inviterow .it small{font-size:12.5px;color:var(--muted)}
 .inviterow>svg{color:var(--muted)}
+.v2{gap:14px!important}
+#home.v2 #runout,#home.v2 #petBlk,#home.v2 #stampSec,#home.v2 #perkSec,#home.v2 #inviteSec{display:none!important}
+#orbit{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:0 0 6px}
+.o-greet{margin:0;font-size:14px;color:var(--muted)}
+.o-greet b{color:var(--gold);font-weight:700}
+.ring{position:relative;width:min(240px,64vw);aspect-ratio:1;margin:6px 0 2px}
+.ring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .oav svg{width:28px;height:28px}
+.ring .trk{stroke:var(--line)}
+.ring .val{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset 1.4s var(--ease)}
+.ring.none .trk{stroke-dasharray:2 7}
+.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ring .oav{width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--raise);display:grid;place-items:center;margin-bottom:8px;color:var(--gold)}
+.ring .oav img{width:100%;height:100%;object-fit:cover}
+.ring .big{font-family:var(--serif);font-size:54px;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ring .big small{font-size:20px;margin-left:2px;font-weight:600}
+.ring .big.word{font-size:26px;letter-spacing:-.01em}
+.ring .lbl{font-size:13px;color:var(--muted)}
+.o-cap{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.o-cap.hot{color:var(--gold);font-weight:600}
+.o-sub{margin:0;font-size:12.5px;color:var(--muted)}
+.octa{border:0;border-radius:999px;padding:11px 20px;background:var(--gold);color:#1D170C;font-weight:700;font-size:14px}
+#orbit .petsw{justify-content:center;margin-top:2px}
+.ostamp,#quick .ostamp{width:100%;display:flex;flex-direction:row;align-items:center;font-size:14px;gap:12px;padding:15px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-align:left}
+.ostamp .dots{display:flex;gap:6px;flex:none}
+.ostamp .dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--gold)}
+.ostamp .dots i.on{background:var(--gold)}
+.ostamp .tx{flex:1;min-width:0;font-size:14px;font-weight:500}
+.ostamp .tx b{color:var(--gold)}
+.ostamp .obar{width:64px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}
+.ostamp .obar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.ostamp>svg{color:var(--muted);flex:none}
+#quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#quick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 2px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:500;transition:transform .22s var(--ease)}
+#quick button:active{transform:scale(.94)}
+#quick .qi{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--raise);color:var(--gold)}
+.sheet .stsheet .lead{margin:6px 0 16px}
+.stsheet .scard{margin-bottom:6px}
+.stsheet .stack{margin-top:14px}
 .fr-h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 8px;font-size:13px;color:var(--muted)}
 .fr-h b{color:var(--gold)}
 .friends{display:flex;flex-direction:column;gap:8px}
@@ -965,10 +1004,13 @@ html.big .milestone{flex-wrap:wrap}
 </div>
 
 <!-- ===== 홈 ===== -->
-<div class="wrap" id="home">
+<div class="wrap v2" id="home">
   <header>
     <button class="menu" id="menuBtn" aria-label="메뉴"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16M4 16h16"/></svg></button>
   </header>
+
+  <section id="orbit" aria-label="우리 아이 사료"></section>
+  <section id="quick" aria-label="바로가기"></section>
 
   <section class="back greencard" id="back" hidden aria-label="다시 만나요"></section>
 
@@ -983,7 +1025,7 @@ html.big .milestone{flex-wrap:wrap}
 
   <section id="subSec" aria-label="정기배송"></section>
 
-  <section class="blk" aria-label="함께한 날">
+  <section class="blk" id="petBlk" aria-label="함께한 날">
     <div class="pet">
       <div class="av" id="av"></div>
       <div class="tx"><div class="a" id="petLine"></div><div class="d" id="dday"></div></div>
@@ -993,7 +1035,7 @@ html.big .milestone{flex-wrap:wrap}
     <button class="wrow" id="wRow"></button>
   </section>
 
-  <section class="hero blk" aria-label="스탬프">
+  <section class="hero blk" id="stampSec" aria-label="스탬프">
     <div class="scard greencard">
       <div class="sc-top"><span class="nm" id="cardTitle"></span><span class="stars">★★★</span></div>
       <div class="slots" id="slots"></div>
@@ -1009,7 +1051,7 @@ html.big .milestone{flex-wrap:wrap}
     <div class="stack" id="perks" hidden></div>
   </section>
 
-  <section class="sec" aria-label="친구 초대">
+  <section class="sec" id="inviteSec" aria-label="친구 초대">
     <button class="inviterow" id="inviteBtn"><span class="ii"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span class="it"><b>친구 초대하고 1명당 3만 원</b><small>친구도 첫 주문 10,000원 할인</small></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg></button>
     <div id="frWrap" hidden><div class="fr-h"><span>초대한 친구</span><span>쓸 수 있는 초대 쿠폰 <b class="num" id="creditTxt"></b></span></div>
     <div class="friends" id="friends"></div></div>
@@ -1231,6 +1273,54 @@ function renderPets(){
 function runoutInfo(){const o=S.orders[0];if(!o||!fedPets().length)return null;const H=household();
   const end=addDays(new Date(o.at),Math.floor(o.qty*H.dpb));const t=new Date();t.setHours(0,0,0,0);
   return {end,left:Math.ceil((new Date(end.getFullYear(),end.getMonth(),end.getDate())-t)/DAY)}}
+// ---------- 홈 v2: 남은 사료 링 + 스탬프 한 줄 + 바로가기 ----------
+let ORBIT_LAST=null;
+function renderOrbit(){
+  const el=$('orbit'); if(!el)return;
+  const P=S.pet, r=runoutInfo(), H=household(), o=S.orders[0];
+  const today=new Date();today.setHours(0,0,0,0);const FD=firstDate();
+  const dplus=FD?Math.round((today-new Date(FD.getFullYear(),FD.getMonth(),FD.getDate()))/DAY)+1:0;
+  const total=o?Math.max(1,Math.floor(o.qty*H.dpb)):1, left=r?Math.max(0,r.left):0, frac=r?Math.min(1,left/total):0;
+  const R=46, C=2*Math.PI*R, off=C*(1-frac), from=ORBIT_LAST===null?C:C*(1-ORBIT_LAST);
+  const greet=FD?esc(P.name)+josa(P.name,'과','와')+' 맨슐랭 <b class="num">D+'+dplus+'</b>':esc(S.owner?S.owner.name:'')+'님, 반가워요';
+  const center=r?'<div class="big num">'+left+'<small>일</small></div><div class="lbl">'+(left>0?'사료가 남았어요':'사료가 떨어졌을 시기예요')+'</div>'
+               :'<div class="big word">첫 주문</div><div class="lbl">을 기다리고 있어요</div>';
+  const hot=r&&!S.sub&&left<=7;
+  const cap=S.sub?'정기배송 중 · 다음 배송 <b>'+md(new Date(S.sub.next))+'</b>'
+           :r?md(r.end)+'('+dow(r.end)+')쯤 떨어져요 · 오늘 주문하면 내일 도착'
+           :'주문하면 남은 사료를 매일 계산해서 알려드려요';
+  const sw=$('petSw');
+  el.innerHTML='<p class="o-greet">'+greet+'</p>'+
+    '<div class="ring'+(r?'':' none')+'" role="img" aria-label="'+(r?'남은 사료 약 '+left+'일':'아직 주문 전')+'"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="'+R+'" fill="none" stroke-width="3.5"/>'+
+      (r?'<circle class="val" cx="50" cy="50" r="'+R+'" fill="none" stroke-width="3.5" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+from.toFixed(2)+'"/>':'')+'</svg>'+
+      '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div>'+center+'</div></div>'+
+    '<p class="o-cap'+(hot?' hot':'')+'">'+cap+'</p>'+
+    '<p class="o-sub">'+esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g</p>'+
+    (hot?'<button class="octa" id="oBuy">'+bestQty()+'봉 바로 주문하기</button>':'')+
+    '<div class="osw"></div>';
+  el.querySelector('.osw').appendChild(sw);
+  if(r){const v=el.querySelector('.val');if(ORBIT_LAST!==frac&&!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(()=>requestAnimationFrame(()=>v.setAttribute('stroke-dashoffset',off.toFixed(2))));else v.setAttribute('stroke-dashoffset',off.toFixed(2))}
+  ORBIT_LAST=frac;
+  if($('oBuy'))$('oBuy').onclick=()=>{S.mode='once';S.qty=bestQty();renderBar();cartSheet()};
+  // 스탬프 한 줄 + 바로가기
+  let st;
+  if(!member()){const lf=Math.max(0,GOAL-S.bags);st='<span class="dots">'+Array.from({length:GOAL},(_,i)=>'<i class="'+(i<S.bags?'on':'')+'"></i>').join('')+'</span><span class="tx">스탬프 '+S.bags+'/'+GOAL+' · 회원가까지 <b>'+lf+'봉</b></span>';}
+  else{const b=S.bags%BAGS,cnt=b===0?BAGS:b;st='<span class="obar"><i style="width:'+(cnt/BAGS*100)+'%"></i></span><span class="tx">'+(S.freeBags?'<b>무료 1봉</b>이 준비됐어요':'회원 · 무료 1봉까지 <b>'+(BAGS-cnt)+'봉</b>')+'</span>';}
+  const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
+  $('quick').innerHTML=
+    '<button class="ostamp" id="oStamp" style="grid-column:1/-1">'+st+chev+'</button>'+
+    '<button id="qW">'+qi('<path d="M5 7h14l-1.5 13h-11z"/><path d="M9 11a3 3 0 0 0 6 0"/>')+'몸무게</button>'+
+    '<button id="qO">'+qi(IC.box)+'주문 내역</button>'+
+    '<button id="qB">'+qi('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>')+'회원 혜택</button>'+
+    '<button id="qI">'+qi(IC.gift)+'친구 초대</button>';
+  $('oStamp').onclick=stampSheet;$('qB').onclick=stampSheet;$('qI').onclick=inviteSheet;
+  $('qO').onclick=()=>menuGo('orders');$('qW').onclick=()=>$('wRow').click();
+}
+function stampSheet(){
+  const card=$('stampSec').querySelector('.scard').cloneNode(true);card.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  const pk=$('perks').cloneNode(true);pk.removeAttribute('id');pk.hidden=false;
+  sheet('<div class="stsheet"><h3>'+$('perkTitle').textContent+'</h3><p class="lead">'+$('perkLead').textContent+'</p>'+card.outerHTML+'<div class="stack">'+pk.innerHTML+'</div></div>');
+}
 function renderRunout(){
   const r=runoutInfo(), el=$('runout'), names=fedPets().map(p=>p.name).join('·');
   el.hidden=!(r&&!S.sub&&!S.dormant&&r.left<=7);
@@ -1356,7 +1446,7 @@ function render(){
   $('milestone').hidden=!FD;
   $('milestone').innerHTML='<span>'+nx[0]+(member()?'':' (회원 혜택)')+'</span><span><b class="num">D-'+Math.round((nx[1]-today)/DAY)+'</b> · '+md(nx[1])+'</span>';
 
-  renderWRow(); applyBig();
+  renderWRow(); applyBig(); renderOrbit();
   if(member()&&!S.celebrated&&$('cele').hidden&&$('scrim').hidden)setTimeout(()=>{if(member()&&!S.celebrated&&$('scrim').hidden)celebrate()},400);
   // stamp card
   const sl=$('slots'); sl.innerHTML='';
@@ -1960,7 +2050,7 @@ function celebrate(){
     const fill=()=>{if(R&&$('celeCode'))$('celeCode').textContent=R.code};fill();
     if(!R)MDB.memberRoom().then(x=>{R=x;fill();if(!x&&$('celeRoom'))$('celeRoom').parentNode.hidden=true}).catch(()=>{if($('celeRoom'))$('celeRoom').parentNode.hidden=true});
     $('celeRoom').onclick=()=>{if(!R)return toast('잠시만요, 코드를 불러오고 있어요');copyTxt(R.code,'참여코드 '+R.code+'를 복사했어요');setTimeout(()=>openOut(R.url),400)}}
-  $('celeOk').onclick=()=>{el.hidden=true;el.innerHTML='';document.body.style.overflow='';render();perkFold(true);const pk=$('perkSec');if(pk)pk.scrollIntoView({behavior:'smooth',block:'start'})};
+  $('celeOk').onclick=()=>{el.hidden=true;el.innerHTML='';document.body.style.overflow='';render();stampSheet()};
 }
 // =====================================================================
 // 푸시 알림 (안드로이드 앱) · 알림을 누르면 해당 화면으로
@@ -2330,7 +2420,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1222.1726"</script>
+<script>window.MANCHELIN_BUILD="1222.1735"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

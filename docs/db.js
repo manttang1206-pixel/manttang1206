@@ -246,11 +246,12 @@
     var base = location.origin + location.pathname;
     var tp = window.TossPayments(cfg.tossClientKey);
     var req = {
-      method: 'CARD', amount: { currency: 'KRW', value: d.amount }, orderId: d.orderId, orderName: d.orderName,
+      method: method === 'TRANSFER' ? 'TRANSFER' : 'CARD', amount: { currency: 'KRW', value: d.amount }, orderId: d.orderId, orderName: d.orderName,
       successUrl: base + '?pay=ok', failUrl: base + '?pay=fail&orderId=' + d.orderId,
       customerName: d.customerName || undefined, customerEmail: d.customerEmail || undefined,
-      card: EASY[method] ? { flowMode: 'DIRECT', easyPay: EASY[method] } : { flowMode: 'DEFAULT' }
     };
+    if (method === 'TRANSFER') req.transfer = { cashReceipt: { type: '소득공제' }, useEscrow: false };
+    else req.card = EASY[method] ? { flowMode: 'DIRECT', easyPay: EASY[method] } : { flowMode: 'DEFAULT' };
     await tp.payment({ customerKey: uid }).requestPayment(req);
     return { redirected: true };
   }

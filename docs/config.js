@@ -7,6 +7,11 @@ window.MANCHELIN_CONFIG = {
   supabaseUrl: 'https://ctmmbihxmbsjpecmxpal.supabase.co',
   // 토스페이먼츠 'API 개별 연동 키'의 클라이언트 키 (test_ck_... 또는 live_ck_...). 비워 두면 결제는 연습 모드예요.
   tossClientKey: 'live_ck_c19wn5isDyurqr3Pzz7gZaSIcv8GHqFFew',
+  // 결제창에 보여줄 결제수단. 토스와 계약된 것만 넣어요: TRANSFER(계좌이체) KAKAOPAY NAVERPAY TOSSPAY CARD
+  // 2026-12: 카드·간편결제 심사 중이라 계좌이체만 열어둬요. 승인되면 ['KAKAOPAY','NAVERPAY','TOSSPAY','CARD','TRANSFER'] 로 바꿔요.
+  payMethods: ['TRANSFER'],
+  // 카드 등록(빌링)·정기배송. 토스 빌링 계약이 승인되면 true 로 바꿔요.
+  billing: false,
   // 고객센터 (비워 두면 그 버튼은 숨겨요)
   kakaoChannel: 'https://pf.kakao.com/_VpYrX/chat',   // 카카오톡 채널 채팅 주소, 예: https://pf.kakao.com/_xxxxxx/chat
   csPhone: '010-2650-9367',        // 고객센터 전화번호, 예: 010-0000-0000

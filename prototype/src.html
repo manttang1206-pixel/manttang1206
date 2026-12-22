@@ -706,7 +706,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .altpay{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--sub);font-size:14px;font-weight:600;padding:6px}
 .altpay span{display:flex;gap:4px}
 .ep{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:-.02em}
-.ep.kakao{background:#FEE500;color:#191600}.ep.naver{background:#03C75A;color:#fff}.ep.toss{background:#0064FF;color:#fff}.ep.card{background:var(--raise);color:var(--ink)}
+.ep.kakao{background:#FEE500;color:#191600}.ep.naver{background:#03C75A;color:#fff}.ep.toss{background:#0064FF;color:#fff}.ep.card,.ep.bank{background:var(--raise);color:var(--ink)}
 .ep.big{min-width:52px;height:36px;border-radius:10px;font-size:13px}
 .altlist{display:flex;flex-direction:column;gap:8px}
 .altopt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--raise);border:0;border-radius:16px;padding:14px 16px;color:var(--ink)}
@@ -1148,7 +1148,7 @@ function renderSub(){
     $('subDate').onclick=subDateSheet;
     $('subEdit').onclick=subSheet;
   }
-  el.hidden=!S.sub; $('subPromoSec').hidden=!!S.sub;
+  el.hidden=!S.sub; $('subPromoSec').hidden=!!S.sub||!BILL();
   if(!S.sub){
     $('subPromoSec').innerHTML='<button class="subpromo" id="subPromo">'+repeatIco+'<div class="tx">정기배송으로 사료 걱정 끝<span>정해진 날 자동으로 결제되고 배송돼요</span></div><span class="go">알아보기</span></button>';
     $('subPromo').onclick=()=>{S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();LIVE()?confirmSheet():needCard(confirmSheet)};
@@ -1399,6 +1399,7 @@ const LIVE=()=>!!(window.MDB&&MDB.live);
 const shieldIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
 function cardSheet(change){
   try{change?sessionStorage.setItem('mCardFrom','pay'):sessionStorage.removeItem('mCardFrom')}catch(e){}
+  if(!BILL()){sheet('<h3>카드 등록은 준비 중이에요</h3><p class="lead">카드 등록과 정기배송은 곧 열려요. 지금은 주문할 때 결제수단을 골라 바로 결제할 수 있어요.</p><button class="primary" id="cbOk">확인</button>');$('cbOk').onclick=close;return}
   if(LIVE()){
     sheet('<h3>'+(change?'결제 카드를 바꿀까요?':'카드를 한 번만 등록해 주세요')+'</h3><p class="lead">등록해 두면 다음부터는 버튼 한 번으로 결제돼요</p>'+
       '<div class="steps3"><div><b>1</b><span>토스 화면에서<br>카드 정보 입력</span></div><div><b>2</b><span>맨슐랭으로<br>자동으로 돌아와요</span></div><div><b>3</b><span>다음부턴<br>버튼 한 번 결제</span></div></div>'+
@@ -1440,6 +1441,7 @@ function cartSheet(){
   $('cGo').onclick=()=>{if(!navigator.onLine)return toast('인터넷 연결을 확인해 주세요');S.mode='once';LIVE()?confirmSheet():needCard(confirmSheet)};
 }
 function confirmSheet(sq){
+  if(!BILL()&&S.mode==='sub'&&!S.sub){S.mode='once';toast('정기배송은 곧 열려요. 지금은 한 번만 받기로 주문할 수 있어요')}
   if(LIVE()&&!sq){
     sheet('<h3>이대로 주문할까요?</h3><div class="loading"><span></span>금액을 계산하고 있어요</div>');
     Promise.all([MDB.quote(S.qty,S.useCredit),S.card?null:MDB.refresh().catch(()=>{})]).then(([q])=>{if(!$('scrim').hidden){LASTQ=mapQ(q);confirmSheet(LASTQ)}}).catch(e=>{close();toast('금액을 불러오지 못했어요. 다시 눌러주세요')});
@@ -1447,7 +1449,7 @@ function confirmSheet(sq){
   }
   const q=sq||quote(), isMem=sq?sq.member:member(), credBal=sq?sq.balance:S.credit;
   const sub=S.mode==='sub', rec=recWeeks(S.qty), first=addDays(new Date(),1), nxt=addDays(first,S.weeks*7);
-  const subUi=S.sub?'':'<div class="seg"><button id="mOnce" aria-pressed="'+(!sub)+'">한 번만 받기</button><button id="mSub" aria-pressed="'+sub+'">정기배송<small>자동으로 계속 받기</small></button></div>'+
+  const subUi=S.sub||!BILL()?'':'<div class="seg"><button id="mOnce" aria-pressed="'+(!sub)+'">한 번만 받기</button><button id="mSub" aria-pressed="'+sub+'">정기배송<small>자동으로 계속 받기</small></button></div>'+
     (sub?'<div class="subbox"><div class="subnote">'+feedLine()+'</div><div class="h">얼마나 자주 받을까요?</div>'+plansHtml(S.qty,S.weeks)+
       '<div class="subnote">사료가 떨어지기 2~3일 전에 도착하도록 맞췄어요. 다음 배송은 <b>'+md(nxt)+' ('+dow(nxt)+')</b>에 자동으로 결제돼요. 결제 3일 전에 알려드리고, 언제든 건너뛰거나 해지할 수 있어요.</div></div>':'');
   const cbLabel=sq?(q.friend?'친구 초대 첫 주문 쿠폰':'다시 만나서 반가워요 쿠폰'):(S.friendDisc?'친구 초대 첫 주문 쿠폰':'다시 만나서 반가워요 쿠폰');
@@ -1473,9 +1475,12 @@ function confirmSheet(sq){
 // 첫 주문부터 카드 등록 없이 간편결제로 바로 결제. 카드를 등록한 고객은 등록 카드로 버튼 한 번.
 // 정기배송만 자동결제가 필요해서 카드 등록을 요청해요.
 let LASTQ=null;
-const PM={SAVED:['등록 카드','card'],KAKAOPAY:['카카오페이','kakao'],NAVERPAY:['네이버페이','naver'],TOSSPAY:['토스페이','toss'],CARD:['신용·체크카드','card']};
-const pmBadge=k=>'<i class="ep big '+PM[k][1]+'">'+(k==='KAKAOPAY'?'kakao':k==='NAVERPAY'?'N':k==='TOSSPAY'?'toss':'CARD')+'</i>';
-function curPM(){let m=S.pm||(S.card?'SAVED':(S.lastMethod&&S.lastMethod!=='SAVED'?S.lastMethod:'KAKAOPAY'));if(m==='SAVED'&&!S.card)m='KAKAOPAY';return m}
+// 토스와 계약된 결제수단만 보여줘요 (config.js의 payMethods, billing). 카드·간편결제·정기결제 심사가 끝나면 config만 바꾸면 돼요.
+const PAYM=()=>{const l=cfg().payMethods;return Array.isArray(l)&&l.length?l:['KAKAOPAY','NAVERPAY','TOSSPAY','CARD']};
+const BILL=()=>!LIVE()||cfg().billing!==false;
+const PM={TRANSFER:['계좌이체','bank'],SAVED:['등록 카드','card'],KAKAOPAY:['카카오페이','kakao'],NAVERPAY:['네이버페이','naver'],TOSSPAY:['토스페이','toss'],CARD:['신용·체크카드','card']};
+const pmBadge=k=>'<i class="ep big '+PM[k][1]+'">'+(k==='KAKAOPAY'?'kakao':k==='NAVERPAY'?'N':k==='TOSSPAY'?'toss':k==='TRANSFER'?'BANK':'CARD')+'</i>';
+function curPM(){const ok=(S.card&&BILL()?['SAVED']:[]).concat(PAYM());let m=S.pm||(S.card?'SAVED':(S.lastMethod&&S.lastMethod!=='SAVED'?S.lastMethod:ok[0]));if(!ok.includes(m))m=ok[0];return m}
 function payBlock(q,needSub){
   if(!LIVE())return (S.card?'<div class="cardrow"><div class="chipcard"></div><div class="tx">'+S.card.name+'<span>연습 모드 · 실제로 결제되지 않아요</span></div><button id="chg">변경</button></div>':'')+
     '<button class="primary" id="pay">'+(needSub?'정기배송 시작 · ':'')+won(q.pay)+' 결제하기</button>';
@@ -1485,10 +1490,10 @@ function payBlock(q,needSub){
     return '<div class="subcard-note"><b>정기배송은 카드 등록이 필요해요</b><span>정해진 날 자동으로 결제되도록 카드를 한 번만 등록해 주세요. 카드 번호는 토스페이먼츠에만 보관돼요.</span></div>'+
       '<button class="primary" id="regSub">카드 등록하고 정기배송 시작</button>';
   }
-  const cur=curPM(), keys=(S.card?['SAVED']:[]).concat(['KAKAOPAY','NAVERPAY','TOSSPAY','CARD']);
+  const cur=curPM(), keys=(S.card&&BILL()?['SAVED']:[]).concat(PAYM());
   return '<div class="h2s">결제수단</div><div class="pmlist" role="radiogroup">'+keys.map(k=>'<button class="pm'+(k===cur?' on':'')+'" role="radio" aria-checked="'+(k===cur)+'" data-pm="'+k+'">'+
-      (k==='SAVED'?'<span class="chipcard"></span>':pmBadge(k))+'<span class="pmt"><b>'+(k==='SAVED'?S.card.name:PM[k][0])+'</b>'+(k==='SAVED'?'<small>버튼 한 번으로 바로 결제</small>':k==='CARD'?'<small>이번만 카드 번호 입력</small>':'')+'</span><span class="pmr"></span></button>').join('')+'</div>'+
-    (!S.card?'<button class="regcard" id="regCard">카드를 등록하면 다음부터 버튼 한 번으로 결제돼요 ›</button>':'')+
+      (k==='SAVED'?'<span class="chipcard"></span>':pmBadge(k))+'<span class="pmt"><b>'+(k==='SAVED'?S.card.name:PM[k][0])+'</b>'+(k==='SAVED'?'<small>버튼 한 번으로 바로 결제</small>':k==='CARD'?'<small>이번만 카드 번호 입력</small>':k==='TRANSFER'?'<small>내 은행 계좌에서 바로 결제</small>':'')+'</span><span class="pmr"></span></button>').join('')+'</div>'+
+    (!S.card&&BILL()?'<button class="regcard" id="regCard">카드를 등록하면 다음부터 버튼 한 번으로 결제돼요 ›</button>':'')+
     '<button class="primary" id="pay">'+(cur==='SAVED'?'':PM[cur][0]+'로 ')+won(q.pay)+' 결제하기</button>';
 }
 function bindPay(q,needSub){

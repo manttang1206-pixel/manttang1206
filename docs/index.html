@@ -192,6 +192,19 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .invite .total b{font-family:var(--serif);font-size:24px;color:var(--gold-g)}
 .invite .total p{margin:0;font-size:12px;color:var(--on-green)}
 .invite button{border:0;border-radius:14px;padding:15px;background:var(--gold-g);color:#1D170C;font-weight:700;font-size:15px}
+.foldhead{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.foldhead span{display:flex;flex-direction:column;gap:4px}
+.foldhead b{font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.4}
+.foldhead small{font-size:13px;color:var(--muted)}
+.foldhead svg{flex:none;color:var(--gold);transition:transform .3s var(--ease)}
+.fold.open .foldhead svg{transform:rotate(180deg)}
+.fold.open #perks{margin-top:18px}
+.inviterow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;color:var(--ink)}
+.inviterow .ii{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--raise);color:var(--gold);flex:none}
+.inviterow .it{flex:1;display:flex;flex-direction:column;gap:2px}
+.inviterow .it b{font-size:15px;font-weight:600}
+.inviterow .it small{font-size:12.5px;color:var(--muted)}
+.inviterow>svg{color:var(--muted)}
 .fr-h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 8px;font-size:13px;color:var(--muted)}
 .fr-h b{color:var(--gold)}
 .friends{display:flex;flex-direction:column;gap:8px}
@@ -492,6 +505,7 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .tips b{color:var(--ink)}
 .offline{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:90;background:#3A2E1E;color:#FFF;font-size:12.5px;padding:8px 14px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap}
 .runout .ro-a{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px}
+.runout .ro-a:has(> :only-child){grid-template-columns:1fr}
 .runout .primary{padding:14px;font-size:15px}
 .ghostbtn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:14px;font-weight:600;font-size:14px}
 .backbtn{align-self:flex-start;background:none;border:0;color:var(--muted);font-size:14px;padding:4px 0;margin-bottom:-12px}
@@ -990,31 +1004,15 @@ html.big .milestone{flex-wrap:wrap}
 
   <section id="subPromoSec" aria-label="정기배송 안내"></section>
 
-  <section class="sec blk">
-    <h2 id="perkTitle"></h2>
-    <p class="lead" id="perkLead"></p>
-    <div class="stack" id="perks"></div>
+  <section class="sec blk fold" id="perkSec">
+    <button class="foldhead" id="perkMore" aria-expanded="false" aria-controls="perks"><span><b id="perkTitle"></b><small id="perkLead"></small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="stack" id="perks" hidden></div>
   </section>
 
   <section class="sec" aria-label="친구 초대">
-    <div class="invite greencard">
-      <div>
-        <div class="ey">FRIEND INVITE</div>
-        <h3>친구를 맨슐랭 회원으로 만들면<br><b>1명당 30,000원</b></h3>
-      </div>
-      <div>
-        <div class="fs"><div class="n">1</div><div class="w"><b>친구가 내 코드로 첫 주문</b><span>친구도 10,000원 할인받아요</span></div><div class="r">+1만</div></div>
-        <div class="fs"><div class="n">2</div><div class="w"><b>친구가 3봉을 채워 회원이 되면</b><span>친구는 회원 혜택 시작</span></div><div class="r">+2만</div></div>
-      </div>
-      <div class="total">
-        <div><span>친구 1명당 받는 쿠폰</span><b class="num">30,000원</b></div>
-        <div><span>친구 10명이 회원이 되면</span><b class="num">300,000원</b></div>
-        <p>받은 쿠폰은 나눠 쓸 필요 없이 한 번에 모두 쓸 수 있어요</p>
-      </div>
-      <button id="inviteBtn">초대 코드 보내기</button>
-    </div>
-    <div class="fr-h"><span>초대한 친구</span><span>쓸 수 있는 초대 쿠폰 <b class="num" id="creditTxt"></b></span></div>
-    <div class="friends" id="friends"></div>
+    <button class="inviterow" id="inviteBtn"><span class="ii"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span class="it"><b>친구 초대하고 1명당 3만 원</b><small>친구도 첫 주문 10,000원 할인</small></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div id="frWrap" hidden><div class="fr-h"><span>초대한 친구</span><span>쓸 수 있는 초대 쿠폰 <b class="num" id="creditTxt"></b></span></div>
+    <div class="friends" id="friends"></div></div>
   </section>
 
   <div class="demo" id="demoBar" hidden>
@@ -1240,9 +1238,9 @@ function renderRunout(){
   const q=bestQty();
   el.innerHTML='<div class="ro-h">'+(r.left>0?names+' 사료가 <b>'+r.left+'일 뒤</b> 떨어져요':names+' 사료가 <b>떨어졌을 시기</b>예요')+'</div>'+
     '<p>'+md(r.end)+'('+dow(r.end)+')쯤 · 오늘 주문하면 내일 도착해요</p>'+
-    '<div class="ro-a"><button class="primary" id="roBuy">'+q+'봉 바로 주문하기</button><button class="ghostbtn" id="roSub">정기배송으로 받기</button></div>';
+    '<div class="ro-a"><button class="primary" id="roBuy">'+q+'봉 바로 주문하기</button>'+(BILL()?'<button class="ghostbtn" id="roSub">정기배송으로 받기</button>':'')+'</div>';
   $('roBuy').onclick=()=>{S.mode='once';S.qty=q;renderBar();LIVE()?confirmSheet():needCard(confirmSheet)};
-  $('roSub').onclick=()=>{S.mode='sub';S.qty=q;S.weeks=recWeeks(q);renderBar();LIVE()?confirmSheet():needCard(confirmSheet)};
+  if($('roSub'))$('roSub').onclick=()=>{S.mode='sub';S.qty=q;S.weeks=recWeeks(q);renderBar();LIVE()?confirmSheet():needCard(confirmSheet)};
 }
 // ---- 첫 2주 케어: 사료 전환 가이드(7일) → "잘 먹나요?" 확인
 const MIX=[25,25,50,50,75,75,100];
@@ -1372,7 +1370,7 @@ function render(){
       sl.insertAdjacentHTML('beforeend','<div class="slot'+(on?' on':'')+(n?' next':'')+(goal?' goal':'')+'"><div class="hole">'+inner+'</div><div class="t">'+lab+'</div></div>');
     }
     $('scFoot').innerHTML='스탬프 <b>'+S.bags+'</b> / '+GOAL+' · 1봉에 스탬프 1개';
-    $('cue').innerHTML='<p><b>'+left+'봉만 더</b> 주문하면<br>아래 혜택이 모두 열려요</p><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>';
+    $('cue').innerHTML='<p><b>'+left+'봉만 더</b> 주문하면<br>회원 혜택이 모두 열려요</p>';
   }else{
     sl.className='slots ten';
     $('cardTitle').textContent=(S.owner?S.owner.name+'님':P.name)+'의 10봉 카드';
@@ -1387,8 +1385,8 @@ function render(){
 
   // perks
   const lk=member()?'open':'lock', ic=member()?openIco:lockIco;
-  $('perkTitle').textContent=member()?'지금 받고 있는 10가지 혜택':'스탬프 3개를 채우면 열리는 10가지 혜택';
-  $('perkLead').textContent=member()?'모든 주문에 자동으로 적용돼요':left+'봉만 더 주문하면 모두 열려요';
+  $('perkTitle').textContent=member()?'지금 받고 있는 회원 혜택 10가지':'회원이 되면 받는 혜택 10가지';
+  $('perkLead').textContent=member()?'모든 주문에 자동으로 적용돼요':'회원가 25,000원 · 10봉 사면 1봉 무료 외 8가지';
   let bh='';const filled=Math.min(S.bags,BAGS-1);
   for(let i=0;i<BAGS;i++)bh+='<i class="'+(i===BAGS-1?'free':i<filled?'on':'')+'">'+(i===BAGS-1?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>':'')+'</i>';
   $('perks').innerHTML=
@@ -1398,6 +1396,7 @@ function render(){
     '<div class="plist">'+PERKS.map(x=>'<div class="pr '+lk+'"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+x[2]+'</svg></div><div class="tx"><b>'+x[0]+'</b><span>'+x[1]+'</span></div><div class="lk">'+ic+'</div></div>').join('')+'</div>';
 
   // friends
+  $('frWrap').hidden=!(S.friends.length||S.credit);
   $('creditTxt').textContent=won(S.credit);
   $('friends').innerHTML=S.friends.length?S.friends.map(f=>'<div class="fr"><div class="nm"><b>'+f.n+'님</b><span>'+f.s+'</span></div><div class="mini">'+[0,1,2].map(i=>'<i class="'+(i<f.o?'on':'')+'"></i>').join('')+'</div><div class="got">'+(f.got?'+'+won(f.got):'-')+'</div></div>').join(''):'<div class="empty">아직 초대한 친구가 없어요. 위의 버튼으로 첫 친구를 초대해 보세요.</div>';
   save();
@@ -1961,7 +1960,7 @@ function celebrate(){
     const fill=()=>{if(R&&$('celeCode'))$('celeCode').textContent=R.code};fill();
     if(!R)MDB.memberRoom().then(x=>{R=x;fill();if(!x&&$('celeRoom'))$('celeRoom').parentNode.hidden=true}).catch(()=>{if($('celeRoom'))$('celeRoom').parentNode.hidden=true});
     $('celeRoom').onclick=()=>{if(!R)return toast('잠시만요, 코드를 불러오고 있어요');copyTxt(R.code,'참여코드 '+R.code+'를 복사했어요');setTimeout(()=>openOut(R.url),400)}}
-  $('celeOk').onclick=()=>{el.hidden=true;el.innerHTML='';document.body.style.overflow='';render();const pk=$('perks');if(pk)pk.scrollIntoView({behavior:'smooth',block:'start'})};
+  $('celeOk').onclick=()=>{el.hidden=true;el.innerHTML='';document.body.style.overflow='';render();perkFold(true);const pk=$('perkSec');if(pk)pk.scrollIntoView({behavior:'smooth',block:'start'})};
 }
 // =====================================================================
 // 푸시 알림 (안드로이드 앱) · 알림을 누르면 해당 화면으로
@@ -2308,6 +2307,8 @@ $('orderBtn').onclick=cartSheet;
 const netUI=()=>{$('offline').hidden=navigator.onLine};
 addEventListener('offline',netUI);addEventListener('online',()=>{netUI();if(S.owner&&window.MDB)MDB.refresh().then(()=>render()).catch(()=>{})});netUI();
 $('inviteBtn').onclick=inviteSheet;
+function perkFold(open){const sc=$('perkSec');sc.classList.toggle('open',open);$('perks').hidden=!open;$('perkMore').setAttribute('aria-expanded',open)}
+$('perkMore').onclick=()=>perkFold($('perks').hidden);
 $('menuBtn').onclick=openMenu;
 $('dscrim').onclick=e=>{if(e.target===$('dscrim'))closeMenu()};
 $('scrim').onclick=e=>{if(e.target===$('scrim'))close()};
@@ -2329,7 +2330,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1222.1528"</script>
+<script>window.MANCHELIN_BUILD="1222.1726"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

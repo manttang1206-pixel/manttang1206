@@ -1289,10 +1289,8 @@ function renderOrbit(){
     '<div class="ring" role="img" aria-label="스탬프 '+k+'/'+n+'"><svg viewBox="0 0 100 100">'+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
     '<p class="o-goal">'+goal+'</p>'+
-    '<p class="o-feed'+(hot?' hot':'')+'"><i></i>'+feedTx+'</p>'+
-    '<button class="octa" id="oBuy">'+cta+'</button></div><div class="osw"></div>';
+    '<p class="o-feed'+(hot?' hot':'')+'"><i></i>'+feedTx+'</p>'+'</div><div class="osw"></div>';
   el.querySelector('.osw').appendChild(sw);
-  $('oBuy').onclick=cartSheet;
   el.querySelector('.ring').onclick=stampSheet;
   const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
   $('quick').innerHTML=

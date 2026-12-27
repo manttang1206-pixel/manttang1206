@@ -33,11 +33,11 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E1410; --surface:#151D17; --raise:#1C261F; --ink:#EFE9DE; --muted:#9AA196; --faint:#3E4A41; --line:#212C24;
-  --gold:#D4B67C; --warn:#E58468; --btn:#D4B67C; --btn-ink:#15110A; --scrim:rgba(0,0,0,.6);
+  --gold:#D4B67C; --warn:#E58468; --btn:#2F4A38; --btn-ink:#F3EDE1; --scrim:rgba(0,0,0,.6);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px -16px rgba(0,0,0,.6); color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#0E1410; --surface:#151D17; --raise:#1C261F; --ink:#EFE9DE; --muted:#9AA196; --faint:#3E4A41; --line:#212C24;
-  --gold:#D4B67C; --warn:#E58468; --btn:#D4B67C; --btn-ink:#15110A; --scrim:rgba(0,0,0,.6);
+  --gold:#D4B67C; --warn:#E58468; --btn:#2F4A38; --btn-ink:#F3EDE1; --scrim:rgba(0,0,0,.6);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px -16px rgba(0,0,0,.6); color-scheme:dark }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -207,41 +207,42 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .inviterow>svg{color:var(--muted)}
 .v2{gap:14px!important}
 #home.v2 #runout,#home.v2 #petBlk,#home.v2 #stampSec,#home.v2 #perkSec,#home.v2 #inviteSec{display:none!important}
-#orbit{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:0 0 6px}
-.o-greet{margin:0;font-size:14px;color:var(--muted)}
-.o-greet b{color:var(--gold);font-weight:700}
-.ring{position:relative;width:min(240px,64vw);aspect-ratio:1;margin:6px 0 2px}
+#orbit{display:flex;flex-direction:column;gap:12px}
+.ohero{border-radius:28px;padding:20px 20px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;overflow:hidden;box-shadow:0 22px 44px -26px rgba(21,33,25,.75)}
+.ohero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,rgba(212,182,124,.16),transparent 60%);pointer-events:none}
+.ohero>*{position:relative}
+.o-top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--on-green-2)}
+.o-top b{color:var(--gold-g);font-weight:700}
+.o-brand{font-family:var(--serif);letter-spacing:.18em;font-size:11px;color:var(--gold-g)}
+.ring{position:relative;width:min(220px,58vw);aspect-ratio:1;margin:6px 0 4px}
 .ring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.ring .oav svg{width:28px;height:28px}
-.ring .trk{stroke:var(--line)}
-.ring .val{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset 1.4s var(--ease)}
-.ring.none .trk{stroke-dasharray:2 7}
+.ring .rs{stroke:rgba(243,237,225,.14);stroke-linecap:round}
+.ring .rs.on{stroke:var(--gold-g)}
+.ring .rs.nx{stroke:rgba(212,182,124,.5);animation:blink 1.8s ease-in-out infinite}
 .ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.ring .oav{width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--raise);display:grid;place-items:center;margin-bottom:8px;color:var(--gold)}
+.ring .oav{width:46px;height:46px;border-radius:50%;overflow:hidden;background:rgba(243,237,225,.1);display:grid;place-items:center;margin-bottom:6px;color:var(--gold-g)}
 .ring .oav img{width:100%;height:100%;object-fit:cover}
-.ring .big{font-family:var(--serif);font-size:54px;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.ring .big small{font-size:20px;margin-left:2px;font-weight:600}
-.ring .big.word{font-size:26px;letter-spacing:-.01em}
-.ring .lbl{font-size:13px;color:var(--muted)}
-.o-cap{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
-.o-cap.hot{color:var(--gold);font-weight:600}
-.o-sub{margin:0;font-size:12.5px;color:var(--muted)}
-.octa{border:0;border-radius:999px;padding:11px 20px;background:var(--gold);color:#1D170C;font-weight:700;font-size:14px}
-#orbit .petsw{justify-content:center;margin-top:2px}
-.ostamp,#quick .ostamp{width:100%;display:flex;flex-direction:row;align-items:center;font-size:14px;gap:12px;padding:15px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-align:left}
-.ostamp .dots{display:flex;gap:6px;flex:none}
-.ostamp .dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--gold)}
-.ostamp .dots i.on{background:var(--gold)}
-.ostamp .tx{flex:1;min-width:0;font-size:14px;font-weight:500}
-.ostamp .tx b{color:var(--gold)}
-.ostamp .obar{width:64px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}
-.ostamp .obar i{display:block;height:100%;background:var(--gold);border-radius:3px}
-.ostamp>svg{color:var(--muted);flex:none}
+.ring .oav svg{width:24px;height:24px}
+.ring .lbl{font-size:12.5px;color:var(--on-green-2)}
+.ring .big{font-family:var(--serif);font-size:50px;font-weight:700;line-height:1.05;letter-spacing:-.03em;color:var(--on-green);font-variant-numeric:tabular-nums}
+.ring .big small{font-size:19px;margin-left:2px;font-weight:600}
+.ring .big.word{font-size:24px}
+.o-goal{margin:0;font-size:15px;font-weight:600;color:var(--on-green)}
+.o-goal b{color:var(--gold-g)}
+.o-feed{margin:2px 0 0;font-size:12.5px;color:var(--on-green-2);display:flex;align-items:center;gap:6px}
+.o-feed.hot{color:var(--gold-g);font-weight:600}
+.o-feed i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.o-feed.hot i{animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.octa{margin-top:12px;width:100%;height:56px;border:0;border-radius:16px;background:var(--on-green);color:var(--green-deep);font-weight:800;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px -10px rgba(0,0,0,.55);transition:transform .2s var(--ease)}
+.octa:active{transform:scale(.97)}
+.octa small{font-weight:600;font-size:13px;color:var(--gold)}
+#orbit .petsw{justify-content:center}
 #quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #quick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 2px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:500;transition:transform .22s var(--ease)}
 #quick button:active{transform:scale(.94)}
-#quick .qi{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--raise);color:var(--gold)}
-.sheet .stsheet .lead{margin:6px 0 16px}
+#quick .qi{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(150deg,var(--green),var(--green-deep));color:var(--gold-g)}
+.stsheet .stack{margin-top:14px}
 .stsheet .scard{margin-bottom:6px}
 .stsheet .stack{margin-top:14px}
 .fr-h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 8px;font-size:13px;color:var(--muted)}
@@ -589,6 +590,11 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .primary:active,.order:active{transform:translateY(1px)}
 .order{height:58px}
 .order .p{font-family:var(--body);font-weight:700}
+.bar .order{height:62px;border-radius:18px;font-size:17px;background:linear-gradient(150deg,#35523F,var(--green-deep));color:var(--on-green);border:1px solid rgba(212,182,124,.35)}
+.bar .order .p{color:var(--gold-g);font-size:18px}
+.bar .order.pulse{animation:ctaPulse 2.8s ease-in-out infinite}
+@keyframes ctaPulse{0%,100%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 0 rgba(212,182,124,0)}50%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 6px rgba(212,182,124,.18)}}
+@media (prefers-reduced-motion: reduce){.bar .order.pulse,.o-feed.hot i{animation:none}}
 .qty{border:0;box-shadow:var(--shadow);height:58px}
 .ghostbtn{border-color:var(--line);font-weight:500}
 /* ===== 모션 · 핵심 버튼 강조 ===== */
@@ -1274,47 +1280,45 @@ function runoutInfo(){const o=S.orders[0];if(!o||!fedPets().length)return null;c
   const end=addDays(new Date(o.at),Math.floor(o.qty*H.dpb));const t=new Date();t.setHours(0,0,0,0);
   return {end,left:Math.ceil((new Date(end.getFullYear(),end.getMonth(),end.getDate())-t)/DAY)}}
 // ---------- 홈 v2: 남은 사료 링 + 스탬프 한 줄 + 바로가기 ----------
-let ORBIT_LAST=null;
 function renderOrbit(){
   const el=$('orbit'); if(!el)return;
-  const P=S.pet, r=runoutInfo(), H=household(), o=S.orders[0];
-  const today=new Date();today.setHours(0,0,0,0);const FD=firstDate();
+  const P=S.pet, r=runoutInfo(), today=new Date();today.setHours(0,0,0,0);const FD=firstDate();
   const dplus=FD?Math.round((today-new Date(FD.getFullYear(),FD.getMonth(),FD.getDate()))/DAY)+1:0;
-  const total=o?Math.max(1,Math.floor(o.qty*H.dpb)):1, left=r?Math.max(0,r.left):0, frac=r?Math.min(1,left/total):0;
-  const R=46, C=2*Math.PI*R, off=C*(1-frac), from=ORBIT_LAST===null?C:C*(1-ORBIT_LAST);
-  const greet=FD?esc(P.name)+josa(P.name,'과','와')+' 맨슐랭 <b class="num">D+'+dplus+'</b>':esc(S.owner?S.owner.name:'')+'님, 반가워요';
-  const center=r?'<div class="big num">'+left+'<small>일</small></div><div class="lbl">'+(left>0?'사료가 남았어요':'사료가 떨어졌을 시기예요')+'</div>'
-               :'<div class="big word">첫 주문</div><div class="lbl">을 기다리고 있어요</div>';
-  const hot=r&&!S.sub&&left<=7;
-  const cap=S.sub?'정기배송 중 · 다음 배송 <b>'+md(new Date(S.sub.next))+'</b>'
-           :r?md(r.end)+'('+dow(r.end)+')쯤 떨어져요 · 오늘 주문하면 내일 도착'
-           :'주문하면 남은 사료를 매일 계산해서 알려드려요';
+  const mem=member(), n=mem?BAGS:GOAL, k=mem?(S.freeBags?BAGS:S.bags%BAGS):Math.min(S.bags,GOAL), lf=n-k;
+  // 링: 칸마다 한 조각 (회원 전 3칸, 회원 10칸)
+  const R=45, C=2*Math.PI*R, gap=n>3?3.2:6, L=C/n-gap;
+  let segs='';for(let i=0;i<n;i++){const cls=i<k?'rs on':(i===k?'rs nx':'rs');segs+='<circle class="'+cls+'" cx="50" cy="50" r="'+R+'" fill="none" stroke-width="'+(n>3?5:6)+'" stroke-dasharray="'+L.toFixed(2)+' '+(C-L).toFixed(2)+'" stroke-dashoffset="'+(-(i*C/n+gap/2)).toFixed(2)+'"/>';}
+  let lbl,big,goal,cta;
+  if(!mem){lbl='회원가까지';big=lf+'<small>봉</small>';
+    goal=lf===GOAL?'<b>'+GOAL+'봉</b>만 사면 다음부터 쭉 <b>'+won(MEMBER)+'</b>':'<b>'+lf+'봉</b>만 더 사면 회원가 <b>'+won(MEMBER)+'</b>';
+    cta=lf+'봉 주문하고 회원 되기';}
+  else if(S.freeBags){lbl='선물 도착';big='<span class="word">무료 1봉</span>';goal='다음 주문에 <b>1봉이 무료</b>로 담겨요';cta='무료 1봉 받으러 가기';}
+  else{lbl='무료 1봉까지';big=lf+'<small>봉</small>';goal='회원가 <b>'+won(MEMBER)+'</b> · 10봉째는 <b>선물</b>';cta=S.qty+'봉 주문하기 <small>스탬프 +'+S.qty+'</small>';}
+  const hot=r&&!S.sub&&r.left<=7;
+  const feedTx=S.sub?'정기배송 중 · 다음 배송 '+md(new Date(S.sub.next))
+    :r?(r.left>0?'사료 약 '+r.left+'일분 남았어요 · '+md(r.end)+'('+dow(r.end)+')쯤 떨어져요':'사료가 떨어졌을 시기예요 · 지금 주문하면 내일 도착')
+    :'1봉 살 때마다 스탬프 1개 · 남은 사료도 알려드려요';
+  const greet=FD?esc(P.name)+josa(P.name,'과','와')+' 맨슐랭 <b>D+'+dplus+'</b>':esc(P.name)+'의 맨슐랭';
   const sw=$('petSw');
-  el.innerHTML='<p class="o-greet">'+greet+'</p>'+
-    '<div class="ring'+(r?'':' none')+'" role="img" aria-label="'+(r?'남은 사료 약 '+left+'일':'아직 주문 전')+'"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="'+R+'" fill="none" stroke-width="3.5"/>'+
-      (r?'<circle class="val" cx="50" cy="50" r="'+R+'" fill="none" stroke-width="3.5" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+from.toFixed(2)+'"/>':'')+'</svg>'+
-      '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div>'+center+'</div></div>'+
-    '<p class="o-cap'+(hot?' hot':'')+'">'+cap+'</p>'+
-    '<p class="o-sub">'+esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g</p>'+
-    (hot?'<button class="octa" id="oBuy">'+bestQty()+'봉 바로 주문하기</button>':'')+
-    '<div class="osw"></div>';
+  el.innerHTML='<div class="ohero greencard">'+
+    '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
+    '<div class="ring" role="img" aria-label="스탬프 '+k+'/'+n+'"><svg viewBox="0 0 100 100">'+segs+'</svg>'+
+      '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
+    '<p class="o-goal">'+goal+'</p>'+
+    '<p class="o-feed'+(hot?' hot':'')+'"><i></i>'+feedTx+'</p>'+
+    '<button class="octa" id="oBuy">'+cta+'</button></div><div class="osw"></div>';
   el.querySelector('.osw').appendChild(sw);
-  if(r){const v=el.querySelector('.val');if(ORBIT_LAST!==frac&&!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(()=>requestAnimationFrame(()=>v.setAttribute('stroke-dashoffset',off.toFixed(2))));else v.setAttribute('stroke-dashoffset',off.toFixed(2))}
-  ORBIT_LAST=frac;
-  if($('oBuy'))$('oBuy').onclick=()=>{S.mode='once';S.qty=bestQty();renderBar();cartSheet()};
-  // 스탬프 한 줄 + 바로가기
-  let st;
-  if(!member()){const lf=Math.max(0,GOAL-S.bags);st='<span class="dots">'+Array.from({length:GOAL},(_,i)=>'<i class="'+(i<S.bags?'on':'')+'"></i>').join('')+'</span><span class="tx">스탬프 '+S.bags+'/'+GOAL+' · 회원가까지 <b>'+lf+'봉</b></span>';}
-  else{const b=S.bags%BAGS,cnt=b===0?BAGS:b;st='<span class="obar"><i style="width:'+(cnt/BAGS*100)+'%"></i></span><span class="tx">'+(S.freeBags?'<b>무료 1봉</b>이 준비됐어요':'회원 · 무료 1봉까지 <b>'+(BAGS-cnt)+'봉</b>')+'</span>';}
+  $('oBuy').onclick=()=>{if(!mem){S.qty=lf;S.mode='once';renderBar()}cartSheet()};
+  el.querySelector('.ring').onclick=stampSheet;
   const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
   $('quick').innerHTML=
-    '<button class="ostamp" id="oStamp" style="grid-column:1/-1">'+st+chev+'</button>'+
     '<button id="qW">'+qi('<path d="M5 7h14l-1.5 13h-11z"/><path d="M9 11a3 3 0 0 0 6 0"/>')+'몸무게</button>'+
     '<button id="qO">'+qi(IC.box)+'주문 내역</button>'+
     '<button id="qB">'+qi('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>')+'회원 혜택</button>'+
     '<button id="qI">'+qi(IC.gift)+'친구 초대</button>';
-  $('oStamp').onclick=stampSheet;$('qB').onclick=stampSheet;$('qI').onclick=inviteSheet;
+  $('qB').onclick=stampSheet;$('qI').onclick=inviteSheet;
   $('qO').onclick=()=>menuGo('orders');$('qW').onclick=()=>$('wRow').click();
+  const ob=$('orderBtn');if(ob)ob.classList.add('pulse');
 }
 function stampSheet(){
   const card=$('stampSec').querySelector('.scard').cloneNode(true);card.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
@@ -1501,6 +1505,7 @@ function renderBar(){
   document.querySelector('.qty').classList.toggle('short',S.qty<FREE_SHIP);
   $('metaL').innerHTML=S.qty>=FREE_SHIP?'<span class="ok">3봉 무료배송</span> · 배송비 3,500원 아꼈어요':'<span class="warn">배송비 3,500원 별도</span> · 3봉이면 무료';
   const disc=q.free+q.cpn+q.cb+q.credit;
+  if(member()&&!S.freeBags&&$('oBuy'))$('oBuy').innerHTML=S.qty+'봉 주문하기 <small>스탬프 +'+S.qty+'</small>';
   $('metaR').innerHTML=disc?'쿠폰 <b>-'+won(disc)+'</b>':(member()?'회원가 적용':'');
 }
 
@@ -2420,7 +2425,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1222.1735"</script>
+<script>window.MANCHELIN_BUILD="1227.1845"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

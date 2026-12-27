@@ -1291,9 +1291,9 @@ function renderOrbit(){
   let lbl,big,goal,cta;
   if(!mem){lbl='회원가까지';big=lf+'<small>봉</small>';
     goal=lf===GOAL?'<b>'+GOAL+'봉</b>만 사면 다음부터 쭉 <b>'+won(MEMBER)+'</b>':'<b>'+lf+'봉</b>만 더 사면 회원가 <b>'+won(MEMBER)+'</b>';
-    cta=lf+'봉 주문하고 회원 되기';}
-  else if(S.freeBags){lbl='선물 도착';big='<span class="word">무료 1봉</span>';goal='다음 주문에 <b>1봉이 무료</b>로 담겨요';cta='무료 1봉 받으러 가기';}
-  else{lbl='무료 1봉까지';big=lf+'<small>봉</small>';goal='회원가 <b>'+won(MEMBER)+'</b> · 10봉째는 <b>선물</b>';cta=S.qty+'봉 주문하기 <small>스탬프 +'+S.qty+'</small>';}
+    cta='주문하기';}
+  else if(S.freeBags){lbl='선물 도착';big='<span class="word">무료 1봉</span>';goal='다음 주문에 <b>1봉이 무료</b>로 담겨요';cta='주문하기';}
+  else{lbl='10봉 사면 1봉 무료';big=k+'<small>/10봉</small>';goal='<b>'+lf+'봉</b>만 더 사면 다음 1봉은 <b>무료</b>예요';cta='주문하기';}
   const hot=r&&!S.sub&&r.left<=7;
   const feedTx=S.sub?'정기배송 중 · 다음 배송 '+md(new Date(S.sub.next))
     :r?(r.left>0?'사료 약 '+r.left+'일분 남았어요 · '+md(r.end)+'('+dow(r.end)+')쯤 떨어져요':'사료가 떨어졌을 시기예요 · 지금 주문하면 내일 도착')
@@ -1308,7 +1308,7 @@ function renderOrbit(){
     '<p class="o-feed'+(hot?' hot':'')+'"><i></i>'+feedTx+'</p>'+
     '<button class="octa" id="oBuy">'+cta+'</button></div><div class="osw"></div>';
   el.querySelector('.osw').appendChild(sw);
-  $('oBuy').onclick=()=>{if(!mem){S.qty=lf;S.mode='once';renderBar()}cartSheet()};
+  $('oBuy').onclick=cartSheet;
   el.querySelector('.ring').onclick=stampSheet;
   const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
   $('quick').innerHTML=
@@ -1485,7 +1485,7 @@ function render(){
   for(let i=0;i<BAGS;i++)bh+='<i class="'+(i===BAGS-1?'free':i<filled?'on':'')+'">'+(i===BAGS-1?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>':'')+'</i>';
   $('perks').innerHTML=
     '<div class="pk '+lk+'"><div class="top"><div><div class="n">맨슐랭 회원가</div><div class="v num"><s>정가 '+won(PRICE)+'</s>'+won(MEMBER)+'</div><div class="save">매 봉 '+won(PRICE-MEMBER)+'씩 아껴요</div></div>'+ic+'</div></div>'+
-    '<div class="pk '+lk+'"><div class="top"><div><div class="n">10봉 사면 1봉 무료</div><div class="v" style="font-size:20px">10번째 봉지는 선물</div></div>'+ic+'</div>'+
+    '<div class="pk '+lk+'"><div class="top"><div><div class="n">10봉 사면 1봉 무료</div><div class="v" style="font-size:20px">10봉 채우면 다음 1봉은 선물</div></div>'+ic+'</div>'+
       '<div class="bags">'+bh+'</div><div class="bags-cap"><span>지금까지 산 '+S.bags+'봉도 함께 세어져요</span><span class="gold">+1봉</span></div></div>'+
     '<div class="plist">'+PERKS.map(x=>'<div class="pr '+lk+'"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+x[2]+'</svg></div><div class="tx"><b>'+x[0]+'</b><span>'+x[1]+'</span></div><div class="lk">'+ic+'</div></div>').join('')+'</div>';
 
@@ -1505,7 +1505,6 @@ function renderBar(){
   document.querySelector('.qty').classList.toggle('short',S.qty<FREE_SHIP);
   $('metaL').innerHTML=S.qty>=FREE_SHIP?'<span class="ok">3봉 무료배송</span> · 배송비 3,500원 아꼈어요':'<span class="warn">배송비 3,500원 별도</span> · 3봉이면 무료';
   const disc=q.free+q.cpn+q.cb+q.credit;
-  if(member()&&!S.freeBags&&$('oBuy'))$('oBuy').innerHTML=S.qty+'봉 주문하기 <small>스탬프 +'+S.qty+'</small>';
   $('metaR').innerHTML=disc?'쿠폰 <b>-'+won(disc)+'</b>':(member()?'회원가 적용':'');
 }
 
@@ -2425,7 +2424,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1227.1845"</script>
+<script>window.MANCHELIN_BUILD="1227.1916"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

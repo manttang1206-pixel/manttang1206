@@ -1852,7 +1852,7 @@ function menuGo(m){
 const cfg=()=>window.MANCHELIN_CONFIG||{};
 const OST={paid:['결제 완료','go'],preparing:['상품 준비 중','go'],shipped:['배송 중','go'],delivered:['배송 완료','done2'],refunded:['환불 완료','off'],canceled:['주문 취소','off']};
 function ost(o){if(o.status==='refunded'&&/고객 취소/.test(o.refund||''))return ['주문 취소','off'];return OST[o.status]||OST.paid}
-const PAYLB={SAVED_CARD:'등록 카드',SUBSCRIPTION:'정기배송 자동결제',KAKAOPAY:'카카오페이',NAVERPAY:'네이버페이',TOSSPAY:'토스페이',CARD:'신용·체크카드',FREE:'0원 결제'};
+const PAYLB={SAVED_CARD:'등록 카드',SUBSCRIPTION:'정기배송 자동결제',KAKAOPAY:'카카오페이',NAVERPAY:'네이버페이',TOSSPAY:'토스페이',CARD:'신용·체크카드',TRANSFER:'계좌이체',FREE:'0원 결제'};
 const ordNo=o=>o.id?o.id.replace(/-/g,'').slice(0,10).toUpperCase():'-';
 const ymd=d=>d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate());
 // 택배사 상관없이 송장 번호로 바로 조회 (네이버 배송조회)
@@ -1874,7 +1874,7 @@ function orderSheet(i){
   sheet('<h3>'+t[0]+'</h3>'+
     '<p class="lead">'+ymd(at)+' 주문 · 주문번호 <span class="num">'+ordNo(o)+'</span></p>'+tl+
     (o.tracking?'<button class="primary" id="oTrack">배송 조회하기</button><p class="lead" style="margin:-12px 0 0;text-align:center">'+esc(o.courier||'택배')+' <span class="num">'+esc(o.tracking)+'</span></p>':'')+
-    (off&&o.refundedAt?'<div class="notice">'+ymd(new Date(o.refundedAt))+'에 '+(t[0]==='주문 취소'?'주문을 취소했어요':'환불했어요')+'. 카드사에 따라 결제 취소가 보이기까지 3~5영업일 걸릴 수 있어요. 쓴 쿠폰과 스탬프는 되돌려 드렸어요.</div>':'')+
+    (off&&o.refundedAt?'<div class="notice">'+ymd(new Date(o.refundedAt))+'에 '+(t[0]==='주문 취소'?'주문을 취소했어요':'환불했어요')+'. '+(d.method==='TRANSFER'?'결제한 계좌로 돌려드려요. 은행에 따라 1~2영업일 걸릴 수 있어요.':'카드사에 따라 결제 취소가 보이기까지 3~5영업일 걸릴 수 있어요.')+' 쓴 쿠폰과 스탬프는 되돌려 드렸어요.</div>':'')+
     '<div class="lines">'+
       '<div class="ln"><span>상품</span><span>'+PRODUCT+' × '+o.qty+'</span></div>'+
       (unit?'<div class="ln"><span>'+won(unit)+' × '+o.qty+'</span><span class="num">'+won(unit*o.qty)+'</span></div>':'')+
@@ -1959,7 +1959,7 @@ function helpSheet(){
     ((cfg().kakaoChannel||cfg().csPhone)?'<div class="btn2">'+(cfg().kakaoChannel?'<button id="hKakao"'+(cfg().csPhone?'':' style="grid-column:1/-1"')+'>카카오톡 상담</button>':'')+(cfg().csPhone?'<button id="hCall"'+(cfg().kakaoChannel?'':' style="grid-column:1/-1"')+'>전화하기</button>':'')+'</div>':'')+
     (qs.length?'<button class="sbtn" id="hMine">내 문의 내역 '+qs.length+'건'+(wait?' · 답변 대기 '+wait:'')+'</button>':'')+
     '<button class="sbtn" id="hMix">사료 바꾸는 법 · 7일 전환표</button>'+
-    '<div><div class="h2s" style="margin-bottom:4px">자주 묻는 질문</div><div class="faq">'+FAQ.map(f=>'<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>').join('')+'</div></div>');
+    '<div><div class="h2s" style="margin-bottom:4px">자주 묻는 질문</div><div class="faq">'+FAQ.filter(f=>!/정기배송|결제 카드를 바꾸/.test(f[0])||BILL()||S.sub).map(f=>'<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>').join('')+'</div></div>');
   $('hAsk').onclick=()=>inquirySheet('etc',null,helpSheet);
   if($('hKakao'))$('hKakao').onclick=()=>openOut(cfg().kakaoChannel);
   if($('hCall'))$('hCall').onclick=()=>{location.href='tel:'+cfg().csPhone.replace(/[^\d+]/g,'')};
@@ -2141,9 +2141,9 @@ function productSheet(){
     '<div class="box2"><span class="k">보관 방법</span><span class="v">직사광선을 피해 서늘하고 건조한 곳에 두세요. 개봉 후에는 <b>지퍼를 꼭 닫고</b> 한 달 안에 먹이는 게 가장 신선해요.'+(pr.expiry?'<br>소비기한: '+esc(pr.expiry):'')+(pr.origin?'<br>제조: '+esc(pr.origin):'')+'</span></div>'+
     (S.owner&&S.orders.some(o=>o.status!=='refunded')?'<button class="sbtn" id="piRev">우리 아이 후기 남기기</button>':'')+
     '<button class="sbtn" id="piMix">사료 바꾸는 법 · 7일 전환표</button>'+
-    '<button class="primary" id="piOk">'+(S.owner?'확인':'가입하고 시작하기')+'</button></div>');
+    '<button class="primary" id="piOk">'+(S.owner?'주문하기':'가입하고 시작하기')+'</button></div>');
   loadReviews($('revBox'));if($('piRev'))$('piRev').onclick=()=>reviewSheet(productSheet);
-  $('piMix').onclick=mixSheet;$('piOk').onclick=()=>{close();if(!S.owner)$('su0Go').click()};
+  $('piMix').onclick=mixSheet;$('piOk').onclick=()=>{if(S.owner)return cartSheet();close();$('su0Go').click()};
 }
 // ---- 보호자 후기: 산 사람만 쓰고, 관리자가 승인한 것만 보여요 (꾸며낸 후기 없음)
 const starRow=n=>'<span class="rst" aria-label="별 '+n+'개">'+'★★★★★'.slice(0,n)+'<i>'+'★★★★★'.slice(n)+'</i></span>';

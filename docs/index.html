@@ -734,6 +734,8 @@ header{height:48px;margin-bottom:-4px!important}
 .fr-h{margin:18px 2px 10px;font-size:14px}
 .fr{box-shadow:none!important;background:var(--raise);border-radius:14px;padding:14px 16px}
 .empty{background:var(--raise);border:0;border-radius:14px;font-size:14px}
+.empty small{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.empty .primary{margin-top:14px;width:100%}
 .subpromo{background:var(--surface);border-radius:20px;padding:18px 20px;box-shadow:none!important}
 .subpromo .tx{font-size:15px;font-weight:600}
 .subpromo .tx span{font-size:13px;font-weight:400}
@@ -1800,7 +1802,7 @@ function openMenu(){
   $('drawer').innerHTML='<div class="dr-top"><button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정 ›</span></div></div>'+
     '<div class="mlist">'+item('product','bag','맨슐랭 사료 정보','<b>급여량 · 성분</b>')+'</div>'+
-    '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문 · 배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card','결제 카드 · 배송지','')+'</div>'+
+    '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문 · 배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
     (BILL()||S.sub?'<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>':'')+
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
     '<div class="mlist">'+item('help','help','고객센터',(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id))?'<b>새 답변</b>':'')+
@@ -1853,8 +1855,8 @@ function menuGo(m){
     if(S.credit)r.push(['친구 초대 쿠폰',won(S.credit)+' · 한 번에 모두 사용 가능','기한 없음']);
     if(S.friendDisc)r.push(['친구 초대 첫 주문 쿠폰','10,000원','첫 주문']);
     if(S.comeback)r.push(['다시 만나서 반가워요 쿠폰','10,000원','다음 주문']);
-    return sheet('<h3>쿠폰함</h3><div class="olist">'+(r.length?r.map(x=>'<div class="oi"><div>'+x[0]+'<span>'+x[1]+'</span></div><span class="st">'+x[2]+'</span></div>').join(''):'<p class="lead" style="margin:0">지금 쓸 수 있는 쿠폰이 없어요</p>')+'</div>');}
-  if(m==='pay'){sheet('<h3>결제 카드 · 배송지</h3><div class="cardrow"><div class="chipcard"></div><div class="tx">'+(S.card?S.card.name:'등록된 카드 없음')+'<span>'+(S.card?'간편결제'+(S.sub?' · 정기배송':'')+'에 쓰는 카드':'첫 주문 때 한 번만 등록해요')+'</span></div><button id="cardEdit">'+(S.card?'변경':'등록')+'</button></div>'+
+    sheet('<h3>쿠폰함</h3><div class="olist">'+(r.length?r.map(x=>'<div class="oi"><div>'+x[0]+'<span>'+x[1]+'</span></div><span class="st">'+x[2]+'</span></div>').join(''):'<div class="empty">지금 쓸 수 있는 쿠폰이 없어요<small>친구를 초대하면 1명당 30,000원 쿠폰을 드려요</small><button class="primary" id="emInv">친구 초대하기</button></div>')+'</div>');if($('emInv'))$('emInv').onclick=inviteSheet;return}
+  if(m==='pay'){const showCard=BILL()||S.card;sheet('<h3>'+(showCard?'결제 카드 · 배송지':'배송지')+'</h3>'+(showCard?'<div class="cardrow"><div class="chipcard"></div><div class="tx">'+(S.card?S.card.name:'등록된 카드 없음')+'<span>'+(S.card?'간편결제'+(S.sub?' · 정기배송':'')+'에 쓰는 카드':'첫 주문 때 한 번만 등록해요')+'</span></div><button id="cardEdit">'+(S.card?'변경':'등록')+'</button></div>':'')+
     '<div class="cardrow"><div class="tx">'+(S.owner?S.owner.addr+' '+(S.owner.addr2||''):'-')+'<span>기본 배송지 · '+(S.owner?S.owner.name+' · '+S.owner.phone:'')+'</span></div><button id="addrEdit">변경</button></div>');
   if($('addrEdit'))$('addrEdit').onclick=()=>{close();editProfile()};
   if($('cardEdit'))$('cardEdit').onclick=()=>cardSheet(true);
@@ -1876,7 +1878,8 @@ const trackUrl=o=>'https://m.search.naver.com/search.naver?query='+encodeURIComp
 function openOut(u){try{const w=window.open(u,'_blank','noopener');if(!w)location.href=u}catch(e){location.href=u}}
 function ordersSheet(){
   sheet('<h3>주문 · 배송 조회</h3><div class="olist">'+(S.orders.length?S.orders.map((o,i)=>{const d=new Date(o.at),t=ost(o);
-    return '<button class="oi" data-o="'+i+'"><div>'+PRODUCT+' × '+o.qty+'<span>'+md(d)+' 주문 · '+won(o.pay||0)+(o.sub?' · 정기배송':'')+'</span></div><span class="oi-r"><span class="st '+t[1]+'">'+t[0]+'</span>'+chev+'</span></button>'}).join(''):'<div class="empty">아직 주문이 없어요</div>')+'</div>');
+    return '<button class="oi" data-o="'+i+'"><div>'+PRODUCT+' × '+o.qty+'<span>'+md(d)+' 주문 · '+won(o.pay||0)+(o.sub?' · 정기배송':'')+'</span></div><span class="oi-r"><span class="st '+t[1]+'">'+t[0]+'</span>'+chev+'</span></button>'}).join(''):'<div class="empty">아직 주문이 없어요<small>1봉 살 때마다 스탬프 1개 · 3개면 회원가 25,000원</small><button class="primary" id="emBuy">첫 주문하기</button></div>')+'</div>');
+  if($('emBuy'))$('emBuy').onclick=cartSheet;
   $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>orderSheet(+b.dataset.o));
 }
 function orderSheet(i){
@@ -2450,7 +2453,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1229.0105"</script>
+<script>window.MANCHELIN_BUILD="1229.0145"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

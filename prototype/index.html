@@ -218,9 +218,6 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .o-feed i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 .o-feed.hot i{animation:blink 1.4s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25}}
-.octa{margin-top:12px;width:100%;height:56px;border:0;border-radius:16px;background:var(--on-green);color:var(--green-deep);font-weight:800;font-size:16.5px;letter-spacing:-.01em;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px -10px rgba(0,0,0,.55);transition:transform .2s var(--ease)}
-.octa:active{transform:scale(.97)}
-.octa small{font-weight:600;font-size:13px;color:var(--gold)}
 #orbit .petsw{justify-content:center}
 #quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #quick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 2px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:500;transition:transform .22s var(--ease)}
@@ -962,7 +959,7 @@ html.big .milestone{flex-wrap:wrap}
   <button class="backbtn" id="su2Back">← 이전</button>
   <div class="stepdots" data-step="2"><i></i><i></i><i></i></div>
   <h1 id="su2Title">우리 아이를 소개해 주세요</h1>
-  <p class="sub">하루 급여량을 계산해서 딱 맞는 정기배송 주기를 추천해 드려요</p>
+  <p class="sub">하루 급여량과 사료가 떨어지는 날을 계산해 드려요</p>
   <div class="photo">
     <label class="pv" for="photo" id="pv" tabindex="0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
     <input type="file" id="photo" accept="image/*" hidden>
@@ -1943,12 +1940,12 @@ const FAQ=[
   ['주문을 취소하고 싶어요','상품 준비가 시작되기 전에는 [주문 · 배송 조회] → 주문 선택 → [주문 취소]로 바로 취소돼요. 결제 금액은 자동으로 취소되고, 쓴 쿠폰과 스탬프도 되돌려 드려요. 준비가 시작된 뒤에는 1:1 문의로 알려주세요.'],
   ['교환·반품은 어떻게 하나요?','상품을 받은 날부터 7일 안에 주문 화면의 [교환 · 반품 신청]으로 알려주세요. 단순 변심은 왕복 배송비가 들고, 개봉한 사료는 위생상 반품이 어려울 수 있어요. 상품에 문제가 있으면 배송비 없이 바꿔 드려요.'],
   ['아이가 잘 안 먹어요','첫 주문이라면 받은 날부터 14일 안에 100% 환불 보장을 신청할 수 있어요 (가구당 1번, 뜯은 1봉 기준). 1:1 문의로 남은 사료 사진과 아이 상태를 알려주시면 맨땅이가 직접 연락드릴게요. 처음 바꿀 때는 7일 정도에 걸쳐 원래 사료와 섞어서 바꾸면 잘 적응해요.'],
-  ['급여량은 어떻게 정해지나요?','생일, 몸무게, 중성화, 활동량, 체형으로 수의영양학 표준 공식에 맞춰 계산해요. 몸무게를 기록하면 급여량과 정기배송 주기를 다시 계산해 드려요. 간식을 많이 먹는 날은 조금 줄여주세요.'],
+  ['급여량은 어떻게 정해지나요?','생일, 몸무게, 중성화, 활동량, 체형으로 수의영양학 표준 공식에 맞춰 계산해요. 몸무게를 기록하면 급여량과 사료가 떨어지는 날을 다시 계산해 드려요. 간식을 많이 먹는 날은 조금 줄여주세요.'],
   ['정기배송을 건너뛰거나 쉬고 싶어요','홈 화면의 정기배송 카드에서 [건너뛰기]나 [날짜 변경]을 누르면 돼요. [날짜 변경] 아래에서 1~3개월 쉬기도 할 수 있어요. 결제일 전날까지 바꾸면 그대로 적용돼요. 해지도 [주기·수량]에서 언제든 할 수 있어요.'],
   ['쿠폰은 어떻게 쓰나요?','명함 쿠폰은 주문마다 1장(10,000원)씩 자동으로 적용돼요. 친구 초대 쿠폰은 결제할 때 [초대 쿠폰 쓰기]를 켜면 한 번에 모두 쓸 수 있어요.'],
   ['결제 카드를 바꾸고 싶어요','메뉴 → [결제 카드 · 배송지] → 카드 옆 [변경]을 누르면 토스 화면에서 새 카드를 등록해요. 정기배송도 새 카드로 결제돼요. 카드 번호는 토스페이먼츠에만 보관되고 맨슐랭에는 남지 않아요.'],
   ['폰을 바꿨어요 · 폰을 잃어버렸어요','폰을 바꾸기 전에 [설정 · 알림] → [다른 폰으로 옮기기]에서 코드를 받아 새 폰 첫 화면의 [다른 폰에서 쓰던 계정이 있어요]에 넣으면 스탬프·쿠폰·아이 정보가 그대로 옮겨져요. 폰을 잃어버렸다면 카카오톡이나 전화로 알려주세요. 본인 확인 후 옮기기 코드를 보내 드려요.'],
-  ['여러 마리를 키워요','홈 화면 아이 이름 옆 [+ 아이 추가]로 등록하면 급여량과 정기배송 주기가 모든 아이 기준으로 계산돼요. 아이 이름을 한 번 더 누르면 그 아이 정보를 고치거나 지울 수 있어요.'],
+  ['여러 마리를 키워요','홈 화면 아이 이름 옆 [+ 아이 추가]로 등록하면 급여량과 사료가 떨어지는 날이 모든 아이 기준으로 계산돼요. 아이 이름을 한 번 더 누르면 그 아이 정보를 고치거나 지울 수 있어요.'],
   ['사료는 어떻게 보관하나요?','개봉 후에는 지퍼를 꼭 닫아 햇빛이 없고 서늘한 곳에 두세요. 냉장 보관은 습기가 생길 수 있어서 권하지 않아요. 개봉 후 한 달 안에 먹이는 게 가장 좋아요.'],
 ];
 const QCAT=[['order','주문'],['delivery','배송'],['return','교환·반품'],['product','상품·급여'],['pay','결제·쿠폰'],['etc','기타']];

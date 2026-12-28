@@ -589,7 +589,8 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .bar .order{height:62px;border-radius:18px;font-size:17px;background:linear-gradient(150deg,#35523F,var(--green-deep));color:var(--on-green);border:1px solid rgba(212,182,124,.35)}
 .bar .order .p{color:var(--gold-g);font-size:18px}
 .bar .order.pulse{animation:ctaPulse 2.8s ease-in-out infinite}
-@keyframes ctaPulse{0%,100%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 0 rgba(212,182,124,0)}50%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 6px rgba(212,182,124,.18)}}
+@keyframes ctaPulse{0%,100%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 0 rgba(212,182,124,0)}50%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 4px rgba(212,182,124,.14)}}
+@media (max-width:359px){.bar .qty button{width:32px}.bar .qty output{min-width:30px;font-size:14px}.bar .order{padding:0 12px;font-size:15px;gap:4px}.bar .order .p{font-size:15.5px}}
 @media (prefers-reduced-motion: reduce){.bar .order.pulse,.o-feed.hot i{animation:none}}
 .qty{border:0;box-shadow:var(--shadow);height:58px}
 .ghostbtn{border-color:var(--line);font-weight:500}

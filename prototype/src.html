@@ -1306,12 +1306,12 @@ function renderOrbit(){
   const sw=$('petSw');
   el.innerHTML='<div class="ohero greencard">'+
     '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
-    '<div class="ring'+(intro?' intro':'')+'" role="img" aria-label="스탬프 '+k+'/'+n+'"><svg viewBox="0 0 100 100">'+segs+'</svg>'+
+    '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="스탬프 '+k+'/'+n+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100">'+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
     '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+
     (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문 ›</b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g</p>';
   el.querySelector('.osw').appendChild(sw);
-  el.querySelector('.ring').onclick=stampSheet;
+  const rg=el.querySelector('.ring');rg.onclick=stampSheet;rg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stampSheet()}};
   if($('oFeed'))$('oFeed').onclick=()=>{S.qty=Math.max(S.qty,bestQty());renderBar();cartSheet()};
   const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
   $('quick').innerHTML=
@@ -2218,11 +2218,11 @@ async function settingsSheet(){
       :perm==='denied'?'<div class="box2"><span class="v"><b>알림이 꺼져 있어요</b></span><span class="k">휴대폰 <b>설정 → 애플리케이션 → 맨슐랭 → 알림</b>에서 켜 주세요. 켠 뒤 이 화면을 다시 열면 돼요.</span></div>'
       :'<button class="primary" id="stPush">알림 켜기</button>')
     :inApp()?'<div class="box2"><span class="v"><b>앱을 업데이트하면 알림을 받을 수 있어요</b></span><span class="k">새 버전 앱을 설치해 주세요</span></div>'
-    :'<div class="box2"><span class="v"><b>알림은 맨슐랭 앱에서 받을 수 있어요</b></span><span class="k">앱스토어·플레이스토어에서 "맨슐랭"을 설치하면 배송·사료 알림을 받아요</span></div>';
+    :'<div class="box2"><span class="v"><b>알림은 맨슐랭 앱에서 받을 수 있어요</b></span><span class="k">앱을 설치하면 배송·사료 알림을 받아요 (앱스토어·플레이스토어 출시 준비 중)</span></div>';
   const sw=(id,t,d,on)=>'<label class="mi swi" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1">'+t+'<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">'+d+'</small></span><input type="checkbox" data-n="'+id+'"'+(on?' checked':'')+'></label>';
   sheet('<h3>설정</h3>'+
     '<div><div class="h2s" style="margin-bottom:8px">알림</div>'+permRow+'</div>'+
-    '<div class="mlist" style="border:0">'+NOTI.map(x=>sw(x[0],x[1],x[2],n[x[0]]!==false)).join('')+sw('mkt','혜택 · 이벤트 소식','쿠폰, 신상품, 이벤트를 알려드려요 (마케팅 수신 동의)',mk)+'</div>'+
+    '<div class="mlist" style="border:0">'+NOTI.filter(x=>x[0]!=='sub'||BILL()||S.sub).map(x=>sw(x[0],x[1],x[2],n[x[0]]!==false)).join('')+sw('mkt','혜택 · 이벤트 소식','쿠폰, 신상품, 이벤트를 알려드려요 (마케팅 수신 동의)',mk)+'</div>'+
     '<div><div class="h2s" style="margin-bottom:8px">화면</div><div class="mlist" style="border:0">'+sw('big','큰 글씨로 보기','글자와 버튼을 크게 보여드려요',!!S.big)+'</div></div>'+
     '<div><div class="h2s" style="margin-bottom:8px">계정</div><div class="mlist" style="border:0"><button class="mi" id="stMove" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">다른 폰으로 옮기기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">폰을 바꾸거나 앱을 다시 깔아도 스탬프·쿠폰이 그대로예요</small></span><span class="rt">›</span></button></div></div>'+
     '<div class="box2"><span class="k">앱 정보</span><span class="v">맨슐랭 '+(inApp()?'앱':'웹')+' · 화면 버전 '+(window.MANCHELIN_BUILD||'-')+'<br>앱 버전: '+((navigator.userAgent.match(/ManchelinApp\/?([\d.]*)/)||[])[1]||(inApp()?'1.0':'-'))+'<br>알림 연결: '+(P?(perm==='granted'?(S.pushOn?'연결됨':'등록 중'):'꺼짐'):'지원 안 함')+'</span></div>'+

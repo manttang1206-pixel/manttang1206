@@ -247,6 +247,7 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .addup{border:0;margin-left:6px;padding:5px 10px;border-radius:999px;background:var(--green);color:var(--on-green);font-size:12px;font-weight:700;white-space:nowrap;vertical-align:middle}
 .addup.g{background:var(--gold-g);color:var(--green-deep)}
 .o-pet{margin:-4px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
+.o-pet b{color:var(--ink);font-weight:600}
 .spv-i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(212,182,124,.18);color:var(--gold-g);font-size:12px;flex:none}
 .ring{cursor:pointer}
 .ring.intro .rs.on{animation:segIn .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}
@@ -1316,14 +1317,15 @@ function renderOrbit(){
   const feedTx=S.sub?'정기배송 중 · 다음 배송 '+md(new Date(S.sub.next))
     :r?(r.left<=0?'사료가 떨어졌을 시기예요':hot?'사료 약 '+r.left+'일분 남았어요':'사료 약 '+r.left+'일분 남았어요 · '+md(r.end)+'('+dow(r.end)+')쯤 떨어져요')
     :'1봉 살 때마다 스탬프 1개 · 남은 사료도 알려드려요';
-  const greet=FD?esc(P.name)+josa(P.name,'과','와')+' 맨슐랭 <b>D+'+dplus+'</b>':esc(P.name)+'의 맨슐랭';
+  const NM=S.pets.length>1?S.pets.map(x=>x.name).join('·'):P.name;
+  const greet=FD?esc(NM)+josa(NM,'과','와')+' 맨슐랭 <b>D+'+dplus+'</b>':esc(NM)+'의 맨슐랭';
   const sw=$('petSw');
   el.innerHTML='<div class="ohero greencard">'+
     '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
     '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="스탬프 '+k+'/'+n+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100">'+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
     '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+
-    (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문 ›</b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g</p>';
+    (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문 ›</b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
   el.querySelector('.osw').appendChild(sw);
   const rg=el.querySelector('.ring');rg.onclick=stampSheet;rg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stampSheet()}};
   if($('oFeed'))$('oFeed').onclick=()=>{S.qty=Math.max(S.qty,bestQty());renderBar();cartSheet()};
@@ -2448,7 +2450,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1228.2025"</script>
+<script>window.MANCHELIN_BUILD="1229.0105"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

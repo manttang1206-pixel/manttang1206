@@ -237,6 +237,7 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .o-pet b{color:var(--ink);font-weight:600}
 .wtrend{margin:10px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
 .wtrend b{color:var(--ink)}
+#quick button{position:relative}.qdot{position:absolute;top:-7px;right:-4px;box-shadow:0 2px 6px rgba(0,0,0,.12);font-style:normal;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--gold-g);color:var(--green-deep)}
 .donedl{margin:10px auto 0;display:inline-block;padding:7px 12px;border-radius:999px;background:var(--raise);font-size:12.5px;color:var(--ink)}
 .invfoot{position:sticky;bottom:calc(-1 * env(safe-area-inset-bottom,0px) - 24px);margin:0 -22px calc(-24px - env(safe-area-inset-bottom,0px));padding:12px 22px calc(16px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;z-index:2}
 .invfoot .codebox{margin:0}
@@ -1330,7 +1331,7 @@ function renderOrbit(){
   if($('oFeed'))$('oFeed').onclick=()=>{S.qty=Math.max(S.qty,bestQty());renderBar();cartSheet()};
   const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
   $('quick').innerHTML=
-    '<button id="qW">'+qi('<path d="M5 7h14l-1.5 13h-11z"/><path d="M9 11a3 3 0 0 0 6 0"/>')+'몸무게</button>'+
+    '<button id="qW">'+qi('<path d="M5 7h14l-1.5 13h-11z"/><path d="M9 11a3 3 0 0 0 6 0"/>')+'몸무게'+((()=>{const L=wList(S.pet),t=L.length?new Date(L[L.length-1].d):null;return t&&Date.now()-t>30*DAY?'<i class="qdot" aria-label="잴 때예요">잴 때예요</i>':''})())+'</button>'+
     '<button id="qO">'+qi(IC.box)+'주문 내역</button>'+
     '<button id="qB">'+qi('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>')+'회원 혜택</button>'+
     '<button id="qI">'+qi(IC.gift)+'친구 초대</button>';

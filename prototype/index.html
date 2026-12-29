@@ -1877,7 +1877,7 @@ const ordNo=o=>o.id?o.id.replace(/-/g,'').slice(0,10).toUpperCase():'-';
 const ymd=d=>d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate());
 // 택배사 상관없이 송장 번호로 바로 조회 (네이버 배송조회)
 const trackUrl=o=>'https://m.search.naver.com/search.naver?query='+encodeURIComponent((o.courier||'')+' '+o.tracking+' 배송조회');
-function openOut(u){try{const w=window.open(u,'_blank','noopener');if(!w)location.href=u}catch(e){location.href=u}}
+function openOut(u){try{const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(e){}}else location.href=u}catch(e){location.href=u}}
 function ordersSheet(){
   sheet('<h3>주문 · 배송 조회</h3><div class="olist">'+(S.orders.length?S.orders.map((o,i)=>{const d=new Date(o.at),t=ost(o);
     return '<button class="oi" data-o="'+i+'"><div>'+PRODUCT+' × '+o.qty+'<span>'+md(d)+' 주문 · '+won(o.pay||0)+(o.sub?' · 정기배송':'')+'</span></div><span class="oi-r"><span class="st '+t[1]+'">'+t[0]+'</span>'+chev+'</span></button>'}).join(''):'<div class="empty">아직 주문이 없어요<small>1봉 살 때마다 스탬프 1개 · 3개면 회원가 25,000원</small><button class="primary" id="emBuy">첫 주문하기</button></div>')+'</div>'+(S.orders.length?'<button class="primary" id="reBuy" style="margin-top:14px">지난번처럼 '+S.orders[0].qty+'봉 다시 주문</button>':''));

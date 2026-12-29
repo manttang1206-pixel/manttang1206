@@ -1314,8 +1314,8 @@ function renderOrbit(){
     cta='주문하기';}
   else if(S.freeBags){lbl='선물 도착';big='<span class="word">무료 1봉</span>';goal='다음 주문에 <b>1봉이 무료</b>로 담겨요';cta='주문하기';}
   else{lbl='10봉 사면 1봉 무료';big=k+'<small>/10봉</small>';goal='<b>'+lf+'봉</b>만 더 사면 다음 1봉은 <b>무료</b>예요';cta='주문하기';}
-  const hot=r&&!S.sub&&!S.dormant&&r.left<=7;
-  const feedTx=S.dormant?'다시 오시면 10,000원 쿠폰을 드려요':S.sub?'정기배송 중 · 다음 배송 '+md(new Date(S.sub.next))
+  const hot=r&&!S.sub&&r.left<=7;
+  const feedTx=S.dormant&&!S.comeback?'다시 오시면 10,000원 쿠폰을 드려요':S.sub?'정기배송 중 · 다음 배송 '+md(new Date(S.sub.next))
     :r?(r.left<=0?'사료가 떨어졌을 시기예요':hot?'사료 약 '+r.left+'일분 남았어요':'사료 약 '+r.left+'일분 남았어요 · '+md(r.end)+'('+dow(r.end)+')쯤 떨어져요')
     :'1봉 살 때마다 스탬프 1개 · 남은 사료도 알려드려요';
   const NM=S.pets.length>1?S.pets.map(x=>x.name).join('·'):P.name;

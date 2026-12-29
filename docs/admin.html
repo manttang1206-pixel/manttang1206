@@ -334,7 +334,7 @@ function renderKpis(){
     ['누적 매출',won(paid.reduce((s,o)=>s+o.amount,0)),paid.reduce((s,o)=>s+o.qty,0)+'봉 판매']];
   if(subN)k.push(['정기배송',subN+'명','']);
   $('kpis').innerHTML=k.map(x=>x[3]?'<button class="kpi go'+(todo?' hot':'')+'" data-go="'+x[3]+'"><span>'+x[0]+'</span><b class="num">'+x[1]+'</b><small>'+x[2]+'</small></button>':'<div class="kpi"><span>'+x[0]+'</span><b class="num">'+x[1]+'</b><small>'+x[2]+'</small></div>').join('');
-  $('kpis').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=document.querySelector('.tabs [data-tab="'+b.dataset.go+'"]');if(t){t.click();t.scrollIntoView({behavior:'smooth',block:'start'})}});
+  $('kpis').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=document.querySelector('.tabs [data-tab="'+b.dataset.go+'"]');if(t){t.click();if(b.dataset.go==='orders'){F.ostatus='todo';renderChips();renderOrders()}const g=document.querySelector('.chips[data-f="ostatus"]');(g||t).scrollIntoView({behavior:'smooth',block:'start'})}});
 }
 function chipSet(key,opts){const g=document.querySelector('.chips[data-f="'+key+'"]');
   g.innerHTML=opts.map(([v,l])=>'<button class="chip" data-v="'+esc(v)+'" aria-pressed="'+(F[key]===v)+'">'+esc(l)+'</button>').join('');
@@ -344,7 +344,7 @@ function renderChips(){
   chipSet('stage',[['none','첫 주문 전'],['stamp','스탬프 중'],['member','회원']]);
   chipSet('mkt',[['y','동의'],['n','미동의']]);
   chipSet('worry',WORRY.map(w=>[w,w+' '+C.filter(c=>(c.pets||[]).some(p=>(p.worries||[]).includes(w))).length]));
-  chipSet('ostatus',Object.entries(STATUS).filter(([k])=>k!=='pending'));
+  chipSet('ostatus',[['todo','보낼 주문 '+O.filter(o=>['paid','preparing'].includes(o.status)).length]].concat(Object.entries(STATUS).filter(([k])=>k!=='pending')));
 }
 function filtered(){
   const q=$('q').value.trim().toLowerCase();
@@ -410,7 +410,8 @@ function renderFails(){
 function renderOrders(){renderBdays();renderFails();
   const byId=Object.fromEntries(C.map(c=>[c.id,c]));
   // 결제 실패·처리 중인 시도는 기본으로 숨겨요 (상태 필터로 골라 볼 수 있어요)
-  const L=O.filter(o=>F.ostatus?o.status===F.ostatus:!['pending','canceled'].includes(o.status));
+  const L=O.filter(o=>F.ostatus==='todo'?['paid','preparing'].includes(o.status):F.ostatus?o.status===F.ostatus:!['pending','canceled'].includes(o.status));
+  if(F.ostatus==='todo')L.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   $('oCnt').textContent=O.filter(o=>['paid','preparing'].includes(o.status)).length||'';
   $('oBody').innerHTML=L.length?L.map(o=>{const c=byId[o.customer_id]||{},a=o.addr_snapshot||c;return '<tr class="ordrow" data-id="'+o.id+'"><td class="num">'+ymd(o.created_at)+'</td><td><b>'+esc(a.name||c.name||'-')+'</b><br><span class="num" style="color:var(--muted);font-size:12px">'+esc(a.phone||'')+'</span></td><td class="num">'+o.qty+'봉</td><td class="num">'+won(o.amount)+'</td><td class="wrap2">'+esc((a.addr||'')+' '+(a.addr2||''))+'</td><td>'+(o.is_subscription?'<span class="pill ok">정기</span>':'일반')+'<br><span style="font-size:12px;color:var(--muted)">'+payLabel(o)+'</span></td>'+
     (SHIPPABLE.includes(o.status)?'<td><select data-k="status">'+SHIPPABLE.map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STATUS[k]+'</option>').join('')+'</select></td>'

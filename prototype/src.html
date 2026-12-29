@@ -236,6 +236,7 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .o-pet b{color:var(--ink);font-weight:600}
 .wtrend{margin:10px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
 .wtrend b{color:var(--ink)}
+.donedl{margin:10px auto 0;display:inline-block;padding:7px 12px;border-radius:999px;background:var(--raise);font-size:12.5px;color:var(--ink)}
 .invfoot{position:sticky;bottom:calc(-1 * env(safe-area-inset-bottom,0px) - 24px);margin:0 -22px calc(-24px - env(safe-area-inset-bottom,0px));padding:12px 22px calc(16px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;z-index:2}
 .invfoot .codebox{margin:0}
 .spv-i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(212,182,124,.18);color:var(--gold-g);font-size:12px;flex:none}
@@ -1712,13 +1713,14 @@ function pay(){
   if(S.mode==='sub'&&!S.sub){S.sub={weeks:S.weeks,qty:S.qty,next:addDays(addDays(new Date(),1),S.weeks*7)};subMsg='<br>다음 배송은 '+md(S.sub.next)+'에 자동으로 보내드려요.'}
   paidUI(was,before,qty,subMsg);
 }
+function shipEta(){const d=new Date().getDay();return d===5||d===6||d===0?'다음 주 월요일에 출발해요':'보통 1~2일 안에 도착해요'}
 function paidUI(was,before,qty,subMsg){
   S.mode='once';
   const became=!was&&member(), gotFree=Math.floor(S.bags/BAGS)>Math.floor(before/BAGS);
   if(became){S.qty=FREE_SHIP;sync();close();celebrate();return}
   const seal=member()?(became?'MEMBER':(S.bags%BAGS||BAGS)+' / 10<br>봉'):'STAMP<br>'+S.bags+' / '+GOAL;
   const msg=became?'잠겨 있던 혜택이 모두 열렸어요. 이제 10봉 카드가 시작돼요.':gotFree?'10봉을 채웠어요. 다음 주문에 1봉이 무료예요':member()?(BAGS-(S.bags%BAGS))+'봉만 더 사면 다음 1봉은 무료예요':'회원까지 '+(GOAL-S.bags)+'봉 남았어요';
-  sheet('<div class="done"><div class="seal">'+seal+'</div><h3>'+(became?'맨슐랭 회원이 되었어요':'주문이 완료됐어요')+'</h3><p>스탬프 '+qty+'개가 찍혔어요. '+msg+subMsg+'</p></div><button class="primary" id="ok">확인</button>');
+  sheet('<div class="done"><div class="seal">'+seal+'</div><h3>'+(became?'맨슐랭 회원이 되었어요':'주문이 완료됐어요')+'</h3><p>스탬프 '+qty+'개가 찍혔어요. '+msg+subMsg+'</p><p class="donedl">🚚 '+shipEta()+' · 송장은 주문 내역에서 볼 수 있어요</p></div><button class="primary" id="ok">확인</button>');
   S.qty=FREE_SHIP; sync();
   $('ok').onclick=()=>{close();render();window.scrollTo({top:0,behavior:'smooth'});
     if(!became){const idx=member()?((S.bags%BAGS)||BAGS)-1:S.bags-1;const el=$('slots').querySelectorAll('.slot')[idx];if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),600)}}};

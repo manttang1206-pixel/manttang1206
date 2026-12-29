@@ -936,7 +936,7 @@ html.big .milestone{flex-wrap:wrap}
 .cele li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(212,182,124,.25);border-radius:14px;padding:12px 14px;font-size:14px;opacity:0;animation:rise .45s ease forwards}
 .cele li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold-g);color:#1D170C;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
 .cele li b{color:#fff}
-.cele .primary{margin-top:14px;background:var(--gold-g);color:#1D170C;position:sticky;bottom:0}
+.cele .primary{margin-top:14px;background:var(--gold-g);color:#1D170C;position:sticky;bottom:max(12px,env(safe-area-inset-bottom));box-shadow:0 -28px 24px 4px #1b2a20,0 10px 24px -8px rgba(0,0,0,.5)}
 .cele .cf{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;opacity:.9;animation:fall linear forwards;pointer-events:none}
 @keyframes drop{from{transform:scale(2.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -2487,7 +2487,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1229.2214"</script>
+<script>window.MANCHELIN_BUILD="1229.2217"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

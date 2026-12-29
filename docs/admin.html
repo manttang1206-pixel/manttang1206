@@ -57,6 +57,7 @@ main{padding-block:20px 60px;display:flex;flex-direction:column;gap:20px}
 .rvrow{display:grid;grid-template-columns:88px 1fr auto;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.rvrow img{width:88px;height:88px;object-fit:cover;border-radius:8px}.rvrow p{margin:6px 0;font-size:14px;line-height:1.5}.rvrow .meta{font-size:12px;color:var(--muted)}.rvrow .act{display:flex;flex-direction:column;gap:6px}
 @media(max-width:700px){.rvrow{grid-template-columns:64px 1fr}.rvrow img{width:64px;height:64px}.rvrow .act{grid-column:1/-1;flex-direction:row}}
 .bdbox.fail{border-left-color:var(--warn)}
+@media(max-width:700px){.otbl{background:none;border:0;overflow:visible}.otbl thead{display:none}.otbl table,.otbl tbody{display:block;width:100%;min-width:0}.otbl td{white-space:normal}.otbl tr.ordrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-sizing:border-box}.otbl tr.ordrow td{display:block;padding:0;border:0;min-width:0}.otbl tr.ordrow td:nth-child(n+5){flex:1 1 100%}.otbl tr.ordrow td:nth-child(1){flex:1 1 100%;font-size:12px;color:var(--muted)}.otbl tr.ordrow td:nth-child(4){margin-left:auto;font-weight:700}.otbl tr.ordrow select,.otbl tr.ordrow input{width:100%;max-width:100%;box-sizing:border-box;min-height:40px;margin:2px 0}.otbl tr.ordrow td:last-child{display:flex;gap:8px}}
 @media(max-width:700px){.bdrow{grid-template-columns:52px 1fr}.bdrow>*:nth-child(n+3){grid-column:2}.bdrow .ad{grid-column:2}}
 .cpmk{display:grid;grid-template-columns:2fr 110px 1fr auto;gap:12px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .cpmk p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
@@ -90,6 +91,7 @@ main{padding-block:20px 60px;display:flex;flex-direction:column;gap:20px}
 
 .tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
 table{width:100%;border-collapse:collapse;min-width:860px}
+@media(max-width:700px){.otbl table{min-width:0}}
 th,td{padding:11px 12px;text-align:left;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
 th{border-top:0;font-size:12px;font-weight:600;color:var(--muted);background:var(--raise)}
 tbody tr{cursor:pointer}
@@ -216,7 +218,7 @@ td.wrap2{white-space:normal;min-width:160px}
         <button class="btn sm" id="ocsv">발송할 주문 엑셀</button>
         <button class="btn ghost sm" id="oImp">송장 엑셀 올리기</button><input type="file" id="oImpF" accept=".csv,.xlsx,.xls" hidden>
       </div>
-      <div class="tblwrap" style="margin-top:12px"><table>
+      <div class="tblwrap otbl" style="margin-top:12px"><table>
         <thead><tr><th>주문일</th><th>보호자</th><th>수량</th><th>결제</th><th>배송지</th><th>구분 · 결제</th><th>상태</th><th>택배사 · 송장번호</th><th></th></tr></thead>
         <tbody id="oBody"></tbody></table></div>
     </section>

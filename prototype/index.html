@@ -1893,7 +1893,7 @@ function orderSheet(i){
   const unit=o.unit||0;
   const dl=[['10봉 카드 무료 1봉',d.free],['명함 쿠폰',d.coupon],['친구 초대 첫 주문 쿠폰',d.friend],['다시 만나서 반가워요 쿠폰',d.comeback],['초대 쿠폰',d.credit]].filter(x=>x[1]>0);
   const a=o.addr||(S.owner?{name:S.owner.name,phone:S.owner.phone,addr:S.owner.addr,addr2:S.owner.addr2}:null);
-  sheet('<h3>'+t[0]+'</h3>'+
+  sheet('<h3>'+(t[0]==='취소됨'?'취소된 주문':t[0])+'</h3>'+
     '<p class="lead">'+ymd(at)+' 주문 · 주문번호 <span class="num">'+ordNo(o)+'</span></p>'+tl+
     (o.tracking?'<button class="primary" id="oTrack">배송 조회하기</button><p class="lead" style="margin:-12px 0 0;text-align:center">'+esc(o.courier||'택배')+' <span class="num">'+esc(o.tracking)+'</span></p>':'')+
     (off&&o.refundedAt?'<div class="notice">'+ymd(new Date(o.refundedAt))+'에 '+(t[0]==='취소됨'?'주문을 취소했어요':'환불했어요')+'. '+(d.method==='TRANSFER'?'결제한 계좌로 돌려드려요. 은행에 따라 1~2영업일 걸릴 수 있어요.':'카드사에 따라 결제 취소가 보이기까지 3~5영업일 걸릴 수 있어요.')+' 쓴 쿠폰과 스탬프는 되돌려 드렸어요.</div>':'')+

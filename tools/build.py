@@ -16,6 +16,16 @@ head = '''<!doctype html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="맨슐랭">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="우리 아이 몸무게에 딱 맞는 급여량을 계산해 주는 맨슐랭 사료. 3봉이면 회원가 25,000원.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="맨슐랭">
+<meta property="og:title" content="맨슐랭 · 우리 아이 맞춤 사료">
+<meta property="og:description" content="우리 아이 몸무게에 딱 맞춘 급여량 · 3봉이면 회원가 25,000원 · 초대받으면 첫 주문 10,000원 할인">
+<meta property="og:image" content="https://manttang1206-pixel.github.io/manttang1206/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:url" content="https://manttang1206-pixel.github.io/manttang1206/">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">

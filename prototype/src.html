@@ -2339,7 +2339,7 @@ function renderFeedPrev(){
   const F=feed(P), q=bestQty(P), pl=plan(q,P);
   $('feedPrev').innerHTML='<div class="k">'+nm+'의 급여량 미리보기</div>'+
     '<div class="g3"><div><b class="num">'+F.g+'g</b><span>하루 급여량</span></div><div><b class="num">'+F.kcal+'</b><span>하루 kcal</span></div><div><b class="num">'+Math.floor(F.dpb)+'일</b><span>1봉 먹는 기간</span></div></div>'+
-    '<div class="rec">'+ageTxt(F.months)+' '+F.stage+' · '+P.kg+'kg 기준으로<br><b>'+q+'봉씩 '+pl.w+'주마다</b> 받으면 사료가 떨어지기 전에 도착해요</div>'+
+    '<div class="rec">'+ageTxt(F.months)+' '+F.stage+' · '+P.kg+'kg 기준으로<br>'+(BILL()?'<b>'+q+'봉씩 '+pl.w+'주마다</b> 받으면 사료가 떨어지기 전에 도착해요':'<b>'+q+'봉</b>이면 약 <b>'+pl.days+'일</b> 먹어요 · 떨어지기 전에 알려드려요')+'</div>'+
     '<div class="why2">수의영양학 표준 공식(기초대사량 × 생애주기·중성화·활동량·체형)으로 계산했어요. 간식을 많이 먹으면 조금 줄여주세요.</div>';
 }
 document.querySelectorAll('.pick').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pet[g.dataset.k]=b.dataset.v;renderFeedPrev();if(!(EDIT||PETONLY))stepSoon('su2',320)}));

@@ -69,7 +69,7 @@ svg{display:block}
 .onb .brandimg{width:132px;margin:0 auto;border-radius:18px}
 .onb h1{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.4;margin:0;text-wrap:balance}
 .onb .sub{margin:-10px 0 0;font-size:14px;color:var(--muted)}
-.stepdots{display:flex;gap:6px}
+.stepdots{display:flex;gap:6px}body.editing .stepdots{display:none}
 .stepdots i{width:18px;height:3px;border-radius:2px;background:var(--line)}
 .stepdots i.on{background:var(--gold)}
 .giftcard{border-radius:18px;padding:22px;aspect-ratio:1.7;max-width:100%;display:flex;flex-direction:column;justify-content:space-between}
@@ -2293,7 +2293,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTime
 const SCREENS=['su0','su1','su2','su3'];
 const SCR_ORDER=['su0','su1','su2','su3','home'];let SCR_CUR=null;
 function show(id){const back=SCR_CUR&&SCR_ORDER.indexOf(id)<SCR_ORDER.indexOf(SCR_CUR)&&id!=='home';
-  SCREENS.forEach(x=>$(x).hidden=x!==id);const hm=id==='home';$('home').hidden=!hm;$('bar').hidden=!hm;
+  SCREENS.forEach(x=>$(x).hidden=x!==id);document.body.classList.toggle('editing',!!EDIT);const hm=id==='home';$('home').hidden=!hm;$('bar').hidden=!hm;
   if(SCR_CUR!==id){const el=$(id);el.classList.remove('scr-in','scr-back','stagger');void el.offsetWidth;el.classList.add(hm?'stagger':back?'scr-back':'scr-in');
     clearTimeout(show.t);show.t=setTimeout(()=>el.classList.remove('scr-in','scr-back','stagger'),900);setTimeout(()=>shine(hm?$('bar'):el),120)}
   SCR_CUR=id;stepInit(id);
@@ -2487,7 +2487,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1229.2220"</script>
+<script>window.MANCHELIN_BUILD="1229.2224"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

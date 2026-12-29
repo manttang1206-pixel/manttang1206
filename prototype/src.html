@@ -232,6 +232,8 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .addup.g{background:var(--gold-g);color:var(--green-deep)}
 .o-pet{margin:-4px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
 .o-pet b{color:var(--ink);font-weight:600}
+.wtrend{margin:10px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+.wtrend b{color:var(--ink)}
 .spv-i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(212,182,124,.18);color:var(--gold-g);font-size:12px;flex:none}
 .ring{cursor:pointer}
 .ring.intro .rs.on{animation:segIn .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}
@@ -2024,7 +2026,7 @@ function weightSheet(){
   const draw=()=>{
     sheet('<h3>'+esc(P.name)+' 몸무게 기록</h3><p class="lead">한 달에 한 번 재면 급여량을 정확하게 맞춰 드려요</p>'+
       '<div class="wbig"><button id="wM" aria-label="0.1kg 빼기">−</button><input id="wIn" inputmode="decimal" value="'+kg+'" aria-label="몸무게"><small>kg</small><button id="wP" aria-label="0.1kg 더하기">+</button></div>'+
-      '<div class="box2">'+wChart(L)+'</div>'+
+      '<div class="box2">'+wChart(L)+(L.length>1?(()=>{const f=L[0],l=L[L.length-1],dk=Math.round((l.kg-f.kg)*10)/10,mo=Math.max(1,Math.round((new Date(l.d)-new Date(f.d))/DAY/30));return '<p class="wtrend">'+mo+'개월 동안 <b>'+(dk>0?'+':'')+dk+'kg</b> ('+f.kg+' → '+l.kg+'kg) · 지금 하루 <b>'+feed(P).g+'g</b></p>'})():'')+'</div>'+
       '<button class="primary" id="wSave">오늘 몸무게 저장</button>');
     const rd=()=>{const v=Math.round((parseFloat($('wIn').value)||0)*10)/10;return v};
     $('wM').onclick=()=>{kg=Math.max(.5,Math.round((rd()-.1)*10)/10);$('wIn').value=kg};

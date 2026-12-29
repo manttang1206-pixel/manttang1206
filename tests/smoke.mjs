@@ -118,6 +118,22 @@ console.log('\n[2] 기존 회원 화면');
     must(await pg.$('.ink.seal3, .slot.on'), '찍힌 스탬프가 보여야 해요');
   });
   await shot(pg, '02-home-member');
+  await step('새 홈: 스탬프 링 · 바로가기 4개', async () => {
+    must(await pg.$('#orbit .ring .rs.on'), '스탬프 링에 채워진 칸이 있어야 해요');
+    must((await pg.$$('#quick button')).length === 4, '바로가기 4개');
+    await pg.click('#orbit .ring'); await sheetOpen(pg);
+    must(await pg.$('#sheet .stsheet'), '링을 누르면 회원 혜택 시트');
+    await closeSheet(pg);
+  });
+  await step('장바구니: 스탬프 미리보기 · +N봉 담기', async () => {
+    await pg.click('#orderBtn'); await sheetOpen(pg);
+    must(await pg.$('#sheet .spv'), '스탬프 미리보기 띠');
+    while (await pg.$('#cMinus:not([disabled])')) { await pg.click('#cMinus'); await pg.waitForTimeout(150); }
+    const b = await pg.$('#sheet .addup'); must(b, '+N봉 담기 버튼');
+    await b.click(); await pg.waitForTimeout(300);
+    must((await pg.textContent('#sheet .cartitem output')).trim() === '3봉', '담기 후 3봉');
+    await closeSheet(pg);
+  });
   await step('메뉴 열기 (항목이 잘리지 않음)', async () => {
     await pg.click('#menuBtn');
     await pg.waitForSelector('#drawer:not([hidden])');

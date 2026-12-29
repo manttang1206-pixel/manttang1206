@@ -1406,8 +1406,8 @@ function renderShip(){
   const el=$('shipSec'), L=S.orders||[], i=L.findIndex(o=>['paid','preparing','shipped'].includes(o.status||'paid')&&Date.now()-new Date(o.at)<21*DAY);
   el.hidden=i<0;if(i<0)return;const o=L[i], st=o.status||'paid';
   const h={paid:'결제 완료 · 곧 준비해요',preparing:'상품을 준비하고 있어요',shipped:'배송 중이에요'}[st];
-  const sub=st==='shipped'?(o.tracking?esc(o.courier||'택배')+' '+esc(o.tracking)+' · 보통 내일 도착':'보통 내일 도착해요'):'도착 '+arrivalTxt();
-  el.innerHTML='<button class="shipcard" id="shipGo"><span class="si" aria-hidden="true">'+(st==='shipped'?'🚚':'📦')+'</span><span class="tx"><b>'+h+'</b><span>'+md(new Date(o.at))+' 주문 · '+o.qty+'봉 · '+sub+'</span></span><span class="go">자세히 ›</span></button>';
+  const sub=st==='shipped'?'보통 내일 도착'+(o.courier?' · '+esc(o.courier):''):'도착 '+arrivalTxt();
+  el.innerHTML='<button class="shipcard" id="shipGo"><span class="si" aria-hidden="true">'+(st==='shipped'?'🚚':'📦')+'</span><span class="tx"><b>'+h+'</b><span>'+sub+' · '+o.qty+'봉</span></span><span class="go">자세히 ›</span></button>';
   $('shipGo').onclick=()=>orderSheet(i);
 }
 function renderPayWarn(){
@@ -1750,7 +1750,7 @@ function pay(){
   if(S.mode==='sub'&&!S.sub){S.sub={weeks:S.weeks,qty:S.qty,next:addDays(addDays(new Date(),1),S.weeks*7)};subMsg='<br>다음 배송은 '+md(S.sub.next)+'에 자동으로 보내드려요.'}
   paidUI(was,before,qty,subMsg);
 }
-function shipEta(){const d=new Date().getDay();return d===5||d===6||d===0?'다음 주 월요일에 출발해요':'보통 1~2일 안에 도착해요'}
+function shipEta(){const d=new Date().getDay();return d===5||d===6||d===0?'월요일에 출발해서 화~수요일쯤 도착해요':'보통 1~2일 안에 도착해요'}
 function paidUI(was,before,qty,subMsg){
   S.mode='once';
   const became=!was&&member(), gotFree=Math.floor(S.bags/BAGS)>Math.floor(before/BAGS);
@@ -2487,7 +2487,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1229.2205"</script>
+<script>window.MANCHELIN_BUILD="1229.2209"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

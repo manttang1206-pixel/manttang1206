@@ -1872,8 +1872,9 @@ const trackUrl=o=>'https://m.search.naver.com/search.naver?query='+encodeURIComp
 function openOut(u){try{const w=window.open(u,'_blank','noopener');if(!w)location.href=u}catch(e){location.href=u}}
 function ordersSheet(){
   sheet('<h3>주문 · 배송 조회</h3><div class="olist">'+(S.orders.length?S.orders.map((o,i)=>{const d=new Date(o.at),t=ost(o);
-    return '<button class="oi" data-o="'+i+'"><div>'+PRODUCT+' × '+o.qty+'<span>'+md(d)+' 주문 · '+won(o.pay||0)+(o.sub?' · 정기배송':'')+'</span></div><span class="oi-r"><span class="st '+t[1]+'">'+t[0]+'</span>'+chev+'</span></button>'}).join(''):'<div class="empty">아직 주문이 없어요<small>1봉 살 때마다 스탬프 1개 · 3개면 회원가 25,000원</small><button class="primary" id="emBuy">첫 주문하기</button></div>')+'</div>');
+    return '<button class="oi" data-o="'+i+'"><div>'+PRODUCT+' × '+o.qty+'<span>'+md(d)+' 주문 · '+won(o.pay||0)+(o.sub?' · 정기배송':'')+'</span></div><span class="oi-r"><span class="st '+t[1]+'">'+t[0]+'</span>'+chev+'</span></button>'}).join(''):'<div class="empty">아직 주문이 없어요<small>1봉 살 때마다 스탬프 1개 · 3개면 회원가 25,000원</small><button class="primary" id="emBuy">첫 주문하기</button></div>')+'</div>'+(S.orders.length?'<button class="primary" id="reBuy" style="margin-top:14px">지난번처럼 '+S.orders[0].qty+'봉 다시 주문</button>':''));
   if($('emBuy'))$('emBuy').onclick=cartSheet;
+  if($('reBuy'))$('reBuy').onclick=()=>{S.qty=S.orders[0].qty;renderBar();cartSheet()};
   $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>orderSheet(+b.dataset.o));
 }
 function orderSheet(i){

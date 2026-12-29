@@ -2111,6 +2111,10 @@ async function openDeep(u){
   const q=new URLSearchParams(String(u).replace(/^[^?]*\?/,'')), k=q.get('open');
   if(!k||!S.owner)return;
   show('home');render();
+  if(k==='cart')return cartSheet();
+  if(k==='orders'){if(LIVE())await MDB.refresh();return ordersSheet()}
+  if(k==='invite')return inviteSheet();
+  if(k==='weight')return weightSheet();
   if(k==='inquiries'){if(LIVE())await MDB.refresh();return myInquiries()}
   if(k==='order'){if(LIVE())await MDB.refresh();const i=S.orders.findIndex(o=>o.id===q.get('id'));return i>=0?orderSheet(i):ordersSheet()}
   if(k==='sub'){if(LIVE())await MDB.refresh();return S.sub?subDateSheet():null}

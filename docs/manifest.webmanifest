@@ -26,5 +26,52 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "description": "우리 아이 몸무게에 딱 맞춘 급여량 · 3봉이면 회원가",
+  "shortcuts": [
+    {
+      "name": "주문하기",
+      "url": "./?open=cart",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "주문 내역",
+      "url": "./?open=orders",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "친구 초대",
+      "url": "./?open=invite",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "몸무게 기록",
+      "url": "./?open=weight",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

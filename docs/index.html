@@ -626,7 +626,7 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .bar .order .p{color:var(--gold-g);font-size:18px}
 .bar .order.pulse{animation:ctaPulse 2.8s ease-in-out infinite}
 @keyframes ctaPulse{0%,100%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 0 rgba(212,182,124,0)}50%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 4px rgba(212,182,124,.14)}}
-@media (max-width:359px){.bar .qty button{width:32px}.bar .qty output{min-width:30px;font-size:14px}.bar .order{padding:0 12px;font-size:15px;gap:4px}.bar .order .p{font-size:15.5px}}
+@media (max-width:359px){.bar .qty button{width:32px}.bar .qty output{min-width:30px;font-size:14px}.bar .order{padding:0 12px;font-size:15px;gap:4px}.bar .order .p{font-size:15.5px}.bar .meta{font-size:11.5px}.bar .meta .gap{display:none}}
 @media (prefers-reduced-motion: reduce){.bar .order.pulse,.o-feed.hot i{animation:none}}
 .qty{border:0;box-shadow:var(--shadow);height:58px}
 .ghostbtn{border-color:var(--line);font-weight:500}
@@ -1345,7 +1345,7 @@ function renderOrbit(){
     '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
     '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="스탬프 '+k+'/'+n+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100">'+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
-    '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">🎟 다음 주문에 '+(dc?'<b>'+won(dc)+' 할인</b>':'')+(dc&&q.free?' + ':'')+(q.free?'<b>1봉 무료</b>':'')+'이 자동 적용돼요</p>':''})()+
+    '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">🎟 쿠폰 <b>'+won(dc)+'</b> · 다음 주문에 자동 할인</p>':''})()+
     (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문 ›</b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
   el.querySelector('.osw').appendChild(sw);
   const rg=el.querySelector('.ring');rg.onclick=stampSheet;rg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stampSheet()}};
@@ -1549,7 +1549,7 @@ function renderBar(){
   $('minus').disabled=S.qty<=1;
   $('orderPrice').innerHTML=won(q.pay-q.ship);
   document.querySelector('.qty').classList.toggle('short',S.qty<FREE_SHIP);
-  $('metaL').innerHTML=S.qty>=FREE_SHIP?'<span class="ok">3봉 무료배송</span> · 배송비 3,500원 아꼈어요':'<span class="warn">배송비 3,500원 별도</span> · 3봉이면 무료';
+  $('metaL').innerHTML=S.qty>=FREE_SHIP?'<span class="ok">3봉 무료배송</span><span class="gap"> · 배송비 3,500원 아꼈어요</span>':'<span class="warn">배송비 3,500원 별도</span> · 3봉이면 무료';
   const disc=q.free+q.cpn+q.cb+q.credit;
   $('metaR').innerHTML=disc?'쿠폰 <b>-'+won(disc)+'</b>':(member()?'회원가 적용':'');
 }
@@ -2478,7 +2478,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1229.2102"</script>
+<script>window.MANCHELIN_BUILD="1229.2105"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

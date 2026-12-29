@@ -72,9 +72,13 @@ main{padding-block:20px 60px;display:flex;flex-direction:column;gap:20px}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
 
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font-weight:600;color:var(--muted)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font-weight:600;color:var(--muted);white-space:nowrap;flex:none}
 .tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--green)}
+.kpi.go{text-align:left;font:inherit;color:inherit;cursor:pointer}
+.kpi.go.hot{background:var(--green);color:#F3EDE1;border-color:var(--green)}
+.kpi.go.hot span,.kpi.go.hot small{color:rgba(243,237,225,.8)}
 .tabs .cnt{font-size:11px;background:var(--raise);border-radius:999px;padding:1px 7px;margin-left:4px}
 
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -322,13 +326,15 @@ $('logout').onclick=async()=>{if(sb)await sb.auth.signOut();location.href=locati
 function show(){$('app').hidden=false;$('login').hidden=true;renderKpis();renderChips();renderCustomers();renderOrders();renderDormant();renderInq();renderMetrics()}
 function renderKpis(){
   const week=Date.now()-7*DAY, mem=C.filter(c=>c.stamps>=3).length, paid=O.filter(o=>!['canceled','refunded','pending'].includes(o.status));
-  const k=[['전체 가입',C.length+'명','이번 주 +'+C.filter(c=>new Date(c.created_at)>week).length],
+  const todo=O.filter(o=>['paid','preparing'].includes(o.status)).length, subN=C.filter(c=>c.subscription&&c.subscription.active).length;
+  const k=[['보낼 주문',todo+'건',todo?'눌러서 보내기 →':'모두 보냈어요','orders'],['전체 가입',C.length+'명','이번 주 +'+C.filter(c=>new Date(c.created_at)>week).length],
     ['회원 (3봉 이상)',mem+'명',C.length?Math.round(mem/C.length*100)+'% 전환':''],
     ['첫 주문 전',C.filter(c=>!c.stamps).length+'명','주문 유도 필요'],
-    ['정기배송',C.filter(c=>c.subscription&&c.subscription.active).length+'명',''],
     ['알림 동의',C.filter(c=>c.marketing).length+'명','문자·알림톡 발송 가능'],
     ['누적 매출',won(paid.reduce((s,o)=>s+o.amount,0)),paid.reduce((s,o)=>s+o.qty,0)+'봉 판매']];
-  $('kpis').innerHTML=k.map(x=>'<div class="kpi"><span>'+x[0]+'</span><b class="num">'+x[1]+'</b><small>'+x[2]+'</small></div>').join('');
+  if(subN)k.push(['정기배송',subN+'명','']);
+  $('kpis').innerHTML=k.map(x=>x[3]?'<button class="kpi go'+(todo?' hot':'')+'" data-go="'+x[3]+'"><span>'+x[0]+'</span><b class="num">'+x[1]+'</b><small>'+x[2]+'</small></button>':'<div class="kpi"><span>'+x[0]+'</span><b class="num">'+x[1]+'</b><small>'+x[2]+'</small></div>').join('');
+  $('kpis').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=document.querySelector('.tabs [data-tab="'+b.dataset.go+'"]');if(t){t.click();t.scrollIntoView({behavior:'smooth',block:'start'})}});
 }
 function chipSet(key,opts){const g=document.querySelector('.chips[data-f="'+key+'"]');
   g.innerHTML=opts.map(([v,l])=>'<button class="chip" data-v="'+esc(v)+'" aria-pressed="'+(F[key]===v)+'">'+esc(l)+'</button>').join('');

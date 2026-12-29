@@ -1780,7 +1780,7 @@ function inviteSheet(){
     '<div class="invfoot"><div class="codebox"><output id="myCode">'+S.myCode+'</output><button id="copy">코드 복사</button></div>'+
     '<button class="primary" id="share">초대 링크 보내기</button></div>');
   $('copy').onclick=()=>copyTxt($('myCode').textContent,'초대 코드를 복사했어요');
-  $('share').onclick=()=>{const link=location.origin+location.pathname+'?ref='+S.myCode, text=S.pet.name+' 보호자가 맨슐랭을 추천했어요. 첫 주문 10,000원 할인!';
+  $('share').onclick=()=>{const link=(/^https:\/\/[^/]*\.(github\.io|manchelin\.co\.kr)$/.test(location.origin)?location.origin+location.pathname:'https://manttang1206-pixel.github.io/manttang1206/')+'?ref='+S.myCode, text=S.pet.name+' 보호자가 맨슐랭을 추천했어요. 첫 주문 10,000원 할인!';
     if(navigator.share){navigator.share({title:'맨슐랭',text:text,url:link}).catch(()=>{})}
     else copyTxt(text+' '+link,'초대 링크를 복사했어요. 카카오톡에 붙여넣어 주세요')};
 }

@@ -1335,7 +1335,7 @@ function renderOrbit(){
 function stampPreview(){
   let t;
   if(!member()){const lf=Math.max(0,GOAL-S.bags);t=S.qty>=lf?'이번 주문으로 <b>회원</b>이 돼요 · 다음부터 1봉 <b>'+won(MEMBER)+'</b>':'<b>'+(lf-S.qty)+'봉</b> 더 담으면 바로 회원'+(lf>=FREE_SHIP&&S.qty<FREE_SHIP?' + 무료배송':'')+' <button class="addup g" data-to="'+lf+'">+'+(lf-S.qty)+'봉 담기</button>';}
-  else{const k=S.bags%BAGS, a=k+S.qty;t=a>=BAGS?'10봉을 채워서 <b>다음 주문 1봉이 무료</b>예요':'주문하면 <b>'+a+'/10봉</b> · 무료 1봉까지 '+(BAGS-a)+'봉';}
+  else{const k=S.bags%BAGS, a=k+S.qty;t=a>=BAGS?'10봉을 채워서 <b>다음 주문 1봉이 무료</b>예요':'주문하면 <b>'+a+'/10봉</b> · '+(BAGS-a)+'봉 더 사면 다음 1봉 무료';}
   return '<div class="spv"><span class="spv-i">★</span><span>'+t+'</span></div>';
 }
 function stampSheet(){
@@ -1489,9 +1489,9 @@ function render(){
     const b=S.bags%BAGS, cnt=(b===0)?BAGS:b;
     for(let i=0;i<BAGS;i++){
       const on=i<cnt, n=i===cnt, goal=i===BAGS-1&&!on;
-      sl.insertAdjacentHTML('beforeend','<div class="slot'+(on?' on':'')+(n?' next':'')+(goal?' goal':'')+'"><div class="hole">'+(on?stampSvg('t'+i,false):goal?giftIco:(i+1))+'</div>'+(goal?'<div class="t">1봉 무료</div>':'')+'</div>');
+      sl.insertAdjacentHTML('beforeend','<div class="slot'+(on?' on':'')+(n?' next':'')+(goal?' goal':'')+'"><div class="hole">'+(on?stampSvg('t'+i,false):goal?giftIco:(i+1))+'</div>'+(goal?'<div class="t">다음 1봉 무료</div>':'')+'</div>');
     }
-    $('scFoot').innerHTML=S.freeBags?'무료 1봉이 <b>다음 주문에 자동 적용</b>돼요':'<b>'+cnt+'</b> / 10봉 · 무료 1봉까지 <b>'+(BAGS-cnt)+'봉</b>';
+    $('scFoot').innerHTML=S.freeBags?'무료 1봉이 <b>다음 주문에 자동 적용</b>돼요':'<b>'+cnt+'</b> / 10봉 · <b>'+(BAGS-cnt)+'봉</b>만 더 사면 다음 1봉 무료';
     $('cue').innerHTML=S.freeBags?'<p><b>무료 1봉</b>이 준비됐어요</p>':'<p><b>'+(BAGS-cnt)+'봉만 더</b> 사면<br>1봉을 무료로 드려요</p>';
   }
 

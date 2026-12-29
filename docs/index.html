@@ -263,6 +263,7 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .o-pet b{color:var(--ink);font-weight:600}
 .wtrend{margin:10px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
 .wtrend b{color:var(--ink)}
+#menuBtn{position:relative}#menuBtn.dot::after{content:'';position:absolute;top:8px;right:6px;width:8px;height:8px;border-radius:50%;background:#D9534F;box-shadow:0 0 0 2px var(--bg)}
 #quick button{position:relative}.qdot{position:absolute;top:-7px;right:-4px;box-shadow:0 2px 6px rgba(0,0,0,.12);font-style:normal;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--gold-g);color:var(--green-deep)}
 .donedl{margin:10px auto 0;display:inline-block;padding:7px 12px;border-radius:999px;background:var(--raise);font-size:12.5px;color:var(--ink)}
 .invfoot{position:sticky;bottom:calc(-1 * env(safe-area-inset-bottom,0px) - 24px);margin:0 -22px calc(-24px - env(safe-area-inset-bottom,0px));padding:12px 22px calc(16px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;z-index:2}
@@ -1353,6 +1354,7 @@ function renderOrbit(){
     '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">🎟 쿠폰 <b>'+won(dc)+'</b> · 다음 주문에 자동 할인</p>':''})()+
     (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문 ›</b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
   el.querySelector('.osw').appendChild(sw);
+  {const nq=(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id)),mb=$('menuBtn');if(mb){mb.classList.toggle('dot',nq);mb.setAttribute('aria-label',nq?'메뉴 · 새 답변이 있어요':'메뉴')}}
   requestAnimationFrame(()=>{const on=sw.querySelector('.on,[aria-pressed="true"],[aria-selected="true"]');if(on&&sw.scrollWidth>sw.clientWidth)sw.scrollLeft=on.offsetLeft-(sw.clientWidth-on.offsetWidth)/2});
   const rg=el.querySelector('.ring');rg.onclick=stampSheet;rg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stampSheet()}};
   if($('oFeed'))$('oFeed').onclick=()=>{S.qty=Math.max(S.qty,bestQty());renderBar();cartSheet()};
@@ -2484,7 +2486,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1229.2145"</script>
+<script>window.MANCHELIN_BUILD="1229.2149"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

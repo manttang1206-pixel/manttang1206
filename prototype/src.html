@@ -26,7 +26,8 @@
 html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
 button{font-family:var(--body);cursor:pointer}
-button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:focus-visible,input:focus-visible,label:focus-visible,textarea:focus-visible,select:focus-visible,[role=button]:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.ring:focus-visible{border-radius:50%;outline-offset:6px}
 svg{display:block}
 .num{font-variant-numeric:tabular-nums}
 .wrap{max-width:420px;margin:0 auto;

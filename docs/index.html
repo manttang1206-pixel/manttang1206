@@ -991,9 +991,9 @@ html.big .milestone{flex-wrap:wrap}
   <div class="field" data-g="1"><label for="oPhone">휴대폰 번호</label><input id="oPhone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
   <div class="field" data-g="2"><label for="oEmail">이메일 <em class="opt">선택</em></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="example@email.com"></div>
   <div class="field" data-g="2"><label for="oAddr">배송지 주소</label>
-    <div class="addr"><input id="oZip" placeholder="우편번호" readonly><button type="button" id="addrBtn">주소 검색</button></div>
+    <div class="addr"><input id="oZip" placeholder="우편번호" aria-label="우편번호" autocomplete="postal-code" readonly><button type="button" id="addrBtn">주소 검색</button></div>
     <input id="oAddr" placeholder="주소 검색을 눌러주세요" autocomplete="street-address">
-    <input id="oAddr2" placeholder="상세 주소 (동, 호수)">
+    <input id="oAddr2" placeholder="상세 주소 (동, 호수)" aria-label="상세 주소" autocomplete="address-line2">
     <div id="postWrap" class="postwrap" hidden></div>
   </div>
   <button class="primary" id="su1Next">다음</button>
@@ -2488,7 +2488,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1229.2233"</script>
+<script>window.MANCHELIN_BUILD="1229.2236"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

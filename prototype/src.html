@@ -1423,7 +1423,7 @@ function renderCare(){
 function mixSheet(){
   const P=S.pet, has=!!(S.owner&&P&&P.kg>0&&P.birth), g=has?feed(P).g:Math.round(70*Math.pow(5,.75)*1.6/KCAL_PER_G), c=has?careInfo():null, cur=c?Math.min(Math.max(0,c.k),6):-1;
   sheet('<h3>사료 바꾸는 7일</h3><p class="lead">'+(has?esc(P.name)+' 하루 급여량':'5kg 성견 예시 · 하루 급여량')+' <b>'+g+'g</b> 기준이에요. 기존 사료는 평소 양에서 줄여 주세요.</p>'+
-    '<div class="mixt">'+MIX.map((p,i)=>'<div class="'+(i===cur?'on':'')+'"><span>'+(i+1)+'일차'+(i===cur?' · 오늘':'')+'</span><span class="bar2"><i style="width:'+p+'%"></i></span><span class="g">'+(p===100?g+'g':Math.round(g*p/100)+'g · '+p+'%')+'</span></div>').join('')+'</div>'+
+    '<div class="mixt">'+MIX.map((p,i)=>'<div class="'+(i===cur?'on':'')+'"><span>'+(i+1)+'일차'+(i===cur?' · 오늘':'')+'</span><span class="bar2"><i style="width:'+p+'%"></i></span><span class="g">'+(p===100?g+'g · 전부':Math.round(g*p/100)+'g · '+p+'%')+'</span></div>').join('')+'</div>'+
     '<ul class="tips"><li>변이 묽어지면 <b>이전 단계로 하루 더</b> 머물러요</li><li>잘 안 먹으면 <b>전자레인지에 10초</b> 데워 향을 살려 주세요 (뜨겁지 않은지 꼭 확인)</li><li><b>제한급식</b>: 정해진 시간에 주고 15분 뒤 치워요. 전환 기간엔 간식을 줄여요</li><li>개봉 후에는 <b>지퍼를 꼭 닫아</b> 서늘한 곳에 보관해요</li></ul>'+
     '<button class="primary" id="mxOk">확인</button>');
   $('mxOk').onclick=close;

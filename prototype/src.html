@@ -1583,7 +1583,7 @@ function cartSheet(){
       '<div class="ln"><span>상품 금액</span><span class="num">'+won(q.sub)+'</span></div>'+
       '<div class="ln"><span>배송비</span><span class="num">'+(q.ship?won(q.ship):'무료')+'</span></div>'+
       '<div class="ln tot"><span>총 주문 금액</span><span class="num">'+won(q.sub+q.ship)+'</span></div></div>'+
-    '<p class="cartnote">쿠폰과 할인은 다음 화면에서 자동으로 적용돼요</p><p class="cartnote">배송: 결제 후 영업일 기준 1~2일 안에 받아요 (금~일 주문은 월요일 출고)</p>'+
+    ((q.free||0)+(q.cpn||0)+(q.cb||0)+(q.credit||0)?'<p class="cartnote">'+(q.free?'🎁 무료 1봉':'🎟 쿠폰')+' <b>-'+won((q.free||0)+(q.cpn||0)+(q.cb||0)+(q.credit||0))+'</b>은 다음 화면에서 자동 적용 · 예상 결제 <b>'+won(q.pay)+'</b></p>':'<p class="cartnote">쿠폰과 할인은 다음 화면에서 자동으로 적용돼요</p>')+'<p class="cartnote">배송: 결제 후 영업일 기준 1~2일 안에 받아요 (금~일 주문은 월요일 출고)</p>'+
     stampPreview()+'<button class="primary" id="cGo">주문하기</button><button class="ghostbtn" id="cBack" style="padding:14px">계속 둘러보기</button>');
   $('cMinus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();cartSheet()}};
   $('cPlus').onclick=()=>{if(S.qty<10){S.qty++;renderBar();cartSheet()}};

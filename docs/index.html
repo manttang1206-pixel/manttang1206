@@ -536,7 +536,7 @@ button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 .ptbl th{color:var(--muted);font-weight:500}
 .ptbl td.r{text-align:right;font-variant-numeric:tabular-nums}
 .ptbl tr.on td{font-weight:700;background:var(--raise)}
-.rvstars{display:flex;justify-content:center;gap:6px}.rvstars button{background:none;border:0;font-size:40px;line-height:1;padding:2px 4px;color:var(--faint)}.rvstars button[aria-pressed="true"]{color:var(--gold)}
+.rvstars{display:flex;justify-content:center;gap:6px}.rvlbl{text-align:center;margin:-10px 0 4px;font-size:13px;font-weight:700;color:var(--gold)}.rvstars button{background:none;border:0;font-size:40px;line-height:1;padding:2px 4px;color:var(--faint)}.rvstars button[aria-pressed="true"]{color:var(--gold)}
 .rvph img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px}.rvph button{margin-top:6px;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px}
 .rst{color:var(--gold);letter-spacing:1px}.rst i{font-style:normal;color:var(--faint)}
 .rev{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.rev img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none}.rev p{margin:4px 0;font-size:14px;line-height:1.5;color:var(--ink)}.rev span{font-size:12px;color:var(--muted)}.rev .rst{font-size:13px;color:var(--gold)}.rev .rst i{color:var(--faint)}
@@ -2200,6 +2200,7 @@ function productSheet(){
 }
 // ---- 보호자 후기: 산 사람만 쓰고, 관리자가 승인한 것만 보여요 (꾸며낸 후기 없음)
 const starRow=n=>'<span class="rst" aria-label="별 '+n+'개">'+'★★★★★'.slice(0,n)+'<i>'+'★★★★★'.slice(n)+'</i></span>';
+const RVL=['','별로예요','아쉬워요','보통이에요','좋아요','최고예요'];
 async function reviewSheet(back){
   const P=S.pet;let cur=null;
   if(LIVE()){sheet('<div class="loading"><span></span>불러오고 있어요</div>');try{cur=await MDB.myReview()}catch(e){}}else cur=S.myReview||null;
@@ -2207,13 +2208,13 @@ async function reviewSheet(back){
   const draw=()=>{const t=$('rvBody')?$('rvBody').value:(cur?cur.body:'');
     sheet('<h3>'+(cur?'내 후기 고치기':'후기 남기기')+'</h3><p class="lead">'+esc(P.name)+josa(P.name,'이','가')+' 맨슐랭 먹는 모습을 들려주세요. 맨땅이가 확인한 뒤 앱에 올라가요.</p>'+
       (cur?'<div class="notice">'+(cur.approved?'지금 앱에 공개돼 있어요. 고치면 다시 확인한 뒤 올라가요.':'맨땅이가 확인하고 있어요. 곧 올라가요.')+'</div>':'')+
-      '<div class="rvstars" role="group" aria-label="별점">'+[1,2,3,4,5].map(n=>'<button data-r="'+n+'" aria-pressed="'+(n<=rating)+'" aria-label="별 '+n+'개">★</button>').join('')+'</div>'+
+      '<div class="rvstars" role="group" aria-label="별점">'+[1,2,3,4,5].map(n=>'<button data-r="'+n+'" aria-pressed="'+(n<=rating)+'" aria-label="별 '+n+'개">★</button>').join('')+'</div><p class="rvlbl" id="rvLbl" aria-live="polite">'+RVL[rating]+'</p>'+
       '<div class="field"><label for="rvBody">어땠나요?</label><textarea class="ta" id="rvBody" rows="4" maxlength="500" placeholder="예) 입 짧은 아이인데 그릇까지 핥아 먹어요. 알갱이 크기도 딱 좋아요."></textarea></div>'+
       '<div class="rvph">'+(photo?'<img alt="첨부한 사진" src="'+photo+'"><button id="rvPhX">사진 빼기</button>':'<label class="sbtn" for="rvPh" style="display:block;text-align:center">📷 먹는 사진 올리기 (선택)</label>')+'<input id="rvPh" type="file" accept="image/*" hidden></div>'+
       '<button class="primary" id="rvSave">'+(cur?'고친 후기 보내기':'후기 보내기')+'</button>'+
       '<p class="lead" style="margin:0;font-size:12px;text-align:center">앱에는 이름 첫 글자와 아이 이름·견종·몸무게만 보여요</p>');
     $('rvBody').value=t;
-    $('sheet').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rating=+b.dataset.r;$('sheet').querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.r<=rating)))});
+    $('sheet').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rating=+b.dataset.r;$('sheet').querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.r<=rating)));if($('rvLbl'))$('rvLbl').textContent=RVL[rating]});
     $('rvPh').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=720,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
       c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}photo=d;draw()};im.src=r.result};r.readAsDataURL(f)};
     if($('rvPhX'))$('rvPhX').onclick=()=>{photo=null;draw()};
@@ -2487,7 +2488,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1229.2229"</script>
+<script>window.MANCHELIN_BUILD="1229.2233"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

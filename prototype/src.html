@@ -215,6 +215,8 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .ring .big.word{font-size:24px}
 .o-goal{margin:0;font-size:15px;font-weight:600;color:var(--on-green)}
 .o-goal b{color:var(--gold-g)}
+.o-cpn{margin:2px 0 0;padding:6px 12px;border-radius:999px;background:var(--gold-g);color:var(--green-deep);font-size:12.5px;font-weight:600}
+.o-cpn b{font-weight:800}
 .o-feed{margin:2px 0 0;font-size:12.5px;color:var(--on-green-2);display:flex;align-items:center;gap:6px}
 .o-feed.hot{color:var(--gold-g);font-weight:600}
 .o-feed i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
@@ -1317,7 +1319,7 @@ function renderOrbit(){
     '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
     '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="스탬프 '+k+'/'+n+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100">'+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
-    '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+
+    '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">🎟 다음 주문에 '+(dc?'<b>'+won(dc)+' 할인</b>':'')+(dc&&q.free?' + ':'')+(q.free?'<b>1봉 무료</b>':'')+'이 자동 적용돼요</p>':''})()+
     (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문 ›</b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
   el.querySelector('.osw').appendChild(sw);
   const rg=el.querySelector('.ring');rg.onclick=stampSheet;rg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stampSheet()}};

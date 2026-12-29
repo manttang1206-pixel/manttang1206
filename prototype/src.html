@@ -779,6 +779,8 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .me .tx b{display:flex;align-items:center;gap:8px;font-size:18px}
 .me .tx span{white-space:nowrap}
 .me .tx b .badge{font-size:11px;font-weight:600;padding:2px 8px}
+.me .tx span{overflow:hidden;text-overflow:ellipsis}.me .tx b .badge{flex:none}
+@media (max-width:359px){.big .drawer{width:100%}.big .mi .hint{display:none}.big .me .tx b{flex-wrap:wrap;gap:4px}}
 .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .steps3 div{background:var(--raise);border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;gap:6px;align-items:center}
 .steps3 b{width:28px;height:28px;border-radius:50%;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;font-size:14px}
@@ -1795,8 +1797,8 @@ function openMenu(){
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
   $('drawer').innerHTML='<div class="dr-top"><button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정 ›</span></div></div>'+
-    '<div class="mlist">'+item('product','bag','맨슐랭 사료 정보','<b>급여량 · 성분</b>')+'</div>'+
-    '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문 · 배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
+    '<div class="mlist">'+item('product','bag','맨슐랭 사료 정보','<b class="hint">급여량 · 성분</b>')+'</div>'+
+    '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문·배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
     (BILL()||S.sub?'<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>':'')+
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
     '<div class="mlist">'+item('help','help','고객센터',(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id))?'<b>새 답변</b>':'')+

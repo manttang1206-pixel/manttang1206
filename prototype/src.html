@@ -24,6 +24,17 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{background:var(--bg)}
+/* 앱처럼: 확대 막기 · 스크롤바 숨김 · 홈은 고정(당기면 살짝 밀렸다 돌아옴) */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
+html.homelock,html.homelock body{overflow:hidden;overscroll-behavior:none;height:100%}#home.spring{transition:transform .5s cubic-bezier(.2,.9,.25,1.15)}
+@media (max-height:800px){
+  #home.v2{gap:10px!important;padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+  #home .ring{width:clamp(140px,calc(100vh - 500px),220px)}
+  #home>header{height:36px;min-height:0;margin-bottom:-6px}#home.v2{padding-top:4px}
+  #home .ohero{padding-top:14px;padding-bottom:14px}
+  #home #quick button{padding:10px 2px 9px;gap:6px}
+}
+@media (max-height:700px){#home.v2{gap:8px!important;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}}
 body{color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
 button{font-family:var(--body);cursor:pointer}
 button:focus-visible,input:focus-visible,label:focus-visible,textarea:focus-visible,select:focus-visible,[role=button]:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -1453,6 +1464,43 @@ function fitAnswer(v){
   }
 }
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// 앱처럼: 두 손가락 확대·두 번 탭 확대 막기
+(function(){
+  const no=e=>e.preventDefault();
+  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,no,{passive:false}));
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+  let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<300&&!e.target.closest('input,textarea,select,[contenteditable]'))e.preventDefault();last=n},{passive:false});
+  document.addEventListener('dblclick',no,{passive:false});
+})();
+// 홈 화면: 한 화면에 다 들어가면 고정하고, 당기면 살짝 밀렸다가 제자리로
+function homeLock(){
+  const h=$('home'),R=document.documentElement;if(!h)return;
+  const on=!h.hidden&&$('scrim').hidden&&$('dscrim').hidden;
+  R.classList.remove('homelock');
+  if(on&&R.scrollHeight<=innerHeight+1){R.classList.add('homelock');scrollTo(0,0)}
+}
+(function(){
+  let y0=null,x0=0,dy=0,horiz=null;
+  const R=document.documentElement,h=()=>$('home');
+  document.addEventListener('touchstart',e=>{
+    if(!R.classList.contains('homelock')||e.touches.length>1||!e.target.closest('#home'))return;
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;horiz=null;h().classList.remove('spring');
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(y0===null)return;const t=e.touches[0],d=t.clientY-y0,dx=t.clientX-x0;
+    if(horiz===null&&(Math.abs(d)>6||Math.abs(dx)>6))horiz=Math.abs(dx)>Math.abs(d)&&!!e.target.closest('.petsw,[data-hscroll]');
+    if(horiz)return;
+    e.preventDefault();dy=d;const r=d*.55/(1+Math.abs(d)/220);
+    h().style.transform='translate3d(0,'+r.toFixed(1)+'px,0)';
+  },{passive:false});
+  const end=()=>{if(y0===null)return;y0=null;const el=h();el.classList.add('spring');el.style.transform='';};
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+  addEventListener('resize',()=>homeLock());
+  let q=0;const kick=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;homeLock()})};
+  addEventListener('DOMContentLoaded',()=>{const mo=new MutationObserver(kick);
+    ['home','scrim','dscrim'].forEach(id=>{const el=$(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:id==='home'})});kick()});
+})();
 function render(){
   const P=S.pet, left=Math.max(0,GOAL-S.bags);
   renderSub();

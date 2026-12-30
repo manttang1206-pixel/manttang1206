@@ -26,7 +26,7 @@
 html,body{background:var(--bg)}
 /* 앱처럼: 확대 막기 · 스크롤바 숨김 · 홈은 고정(당기면 살짝 밀렸다 돌아옴) */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
-html.homelock,html.homelock body{overflow:hidden;overscroll-behavior:none;height:100%}#home.spring{transition:transform .5s cubic-bezier(.2,.9,.25,1.15)}
+html.homelock,html.homelock body{overflow:hidden;overscroll-behavior:none;height:100%}html.homelock body{position:fixed;inset:0;width:100%}#home.tight{gap:6px!important;padding-top:0!important}#home.tight>header{height:30px;margin-bottom:-8px}#home.tight .ohero{padding-top:10px;padding-bottom:10px}#home.tight #quick button{padding:8px 2px 7px;gap:4px}#home.tight .o-feed{margin-top:2px!important}#home.tight .shipcard{padding-top:10px;padding-bottom:10px}#home.spring{transition:transform .5s cubic-bezier(.2,.9,.25,1.15)}
 @media (max-height:800px){
   #home.v2{gap:10px!important;padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
   #home .ring{width:clamp(140px,calc(100vh - 500px),220px)}
@@ -1478,17 +1478,24 @@ function homeLock(){
   const h=$('home'),R=document.documentElement;if(!h)return;
   const on=!h.hidden&&$('scrim').hidden&&$('dscrim').hidden;
   R.classList.remove('homelock');
-  if(on&&R.scrollHeight<=innerHeight+1){R.classList.add('homelock');scrollTo(0,0)}
+  if(!on)return;
+  // 한 화면에 안 들어가면 초록 카드 동그라미를 줄여서 맞춰요
+  const ring=h.querySelector('.ring');if(ring)ring.style.width='';h.classList.remove('tight');
+  let over=R.scrollHeight-innerHeight;
+  if(over>0&&ring){const w=ring.getBoundingClientRect().width;ring.style.width=Math.max(120,Math.floor(w-over-2))+'px';over=R.scrollHeight-innerHeight}
+  if(over>0){h.classList.add('tight');over=R.scrollHeight-innerHeight}
+  if(over<=1){R.classList.add('homelock');scrollTo(0,0)}
 }
 (function(){
   let y0=null,x0=0,dy=0,horiz=null;
   const R=document.documentElement,h=()=>$('home');
   document.addEventListener('touchstart',e=>{
-    if(!R.classList.contains('homelock')||e.touches.length>1||!e.target.closest('#home'))return;
+    if(!R.classList.contains('homelock')||e.touches.length>1)return;
+    if(!e.target.closest('#home')){y0=null;return}
     y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;horiz=null;h().classList.remove('spring');
   },{passive:true});
   document.addEventListener('touchmove',e=>{
-    if(y0===null)return;const t=e.touches[0],d=t.clientY-y0,dx=t.clientX-x0;
+    if(y0===null){if(R.classList.contains('homelock')&&e.cancelable&&!e.target.closest('.petsw,[data-hscroll]'))e.preventDefault();return}const t=e.touches[0],d=t.clientY-y0,dx=t.clientX-x0;
     if(horiz===null&&(Math.abs(d)>6||Math.abs(dx)>6))horiz=Math.abs(dx)>Math.abs(d)&&!!e.target.closest('.petsw,[data-hscroll]');
     if(horiz)return;
     e.preventDefault();dy=d;const r=d*.55/(1+Math.abs(d)/220);

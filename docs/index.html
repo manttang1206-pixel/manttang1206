@@ -965,6 +965,53 @@ html.big .milestone{flex-wrap:wrap}
 .slot.goal .hole{border:1px solid rgba(212,182,124,.45)!important;background:radial-gradient(circle at 50% 35%,rgba(212,182,124,.12),rgba(212,182,124,0) 70%)}
 .slot.goal .hole span{font-weight:600;letter-spacing:.02em}
 .slot.on .hole{border:0!important;background:none}
+/* ===== 완밥 인증 ===== */
+#quick.q5{grid-template-columns:repeat(5,1fr);gap:6px}#quick.q5 button{font-size:12px;letter-spacing:-.3px;white-space:nowrap}
+.wrapbtn{margin-right:auto;border:0;border-radius:999px;padding:7px 12px;font:700 12.5px var(--body);color:var(--green-deep);background:linear-gradient(135deg,#E7CF9B,var(--gold-g));box-shadow:0 4px 12px -4px rgba(166,130,74,.55)}
+.wrapbtn:active{transform:scale(.96)}.wrapbtn.seen{box-shadow:none;background:var(--raise);color:var(--gold)}
+.bwme{border-radius:22px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;color:var(--on-green)}
+.bwst{display:flex;align-items:baseline;gap:8px}.bwst b{font-size:30px;font-weight:800;color:var(--gold-g);font-variant-numeric:tabular-nums}.bwst span{font-size:15px;font-weight:600}
+.bwsub{font-size:12.5px;color:var(--on-green-2)}
+.bwcam{display:block;text-align:center;margin-top:8px;background:linear-gradient(135deg,#E7CF9B,var(--gold-g))!important;color:var(--green-deep)!important}
+.bwdone{margin-top:8px;text-align:center;padding:12px;border-radius:14px;background:rgba(243,237,225,.1);font-weight:700;font-size:14px;color:var(--gold-g)}
+.bwhint{margin:-4px 0 0;font-size:12px;color:var(--muted);text-align:center}
+.bwgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bwi{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.bwph{position:relative;aspect-ratio:1;background:var(--raise)}.bwph img{width:100%;height:100%;object-fit:cover;display:block}
+.bwfire,.bwbolt{position:absolute;top:8px;left:8px;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(21,33,25,.78);color:var(--gold-g);backdrop-filter:blur(6px)}
+.bwbolt{left:auto;right:44px}
+.bwdot{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(21,33,25,.55);color:#fff;font-size:18px;line-height:1}
+.bwi figcaption{padding:9px 11px 4px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.bwi figcaption b{font-size:14px}.bwi figcaption span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwi figcaption em{font-style:normal;font-size:12.5px;margin-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bwcheer{align-self:flex-start;margin:4px 8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:34px;font:600 13px var(--body);color:var(--ink)}
+.bwcheer[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.bwcheer.pop{animation:bwpop .35s var(--ease)}@keyframes bwpop{40%{transform:scale(1.18)}}
+.bwrule{text-align:center;font-size:12px;color:var(--muted);margin:2px 0 0}.bwrule button{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:12px;padding:6px 2px}
+.bwprev{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;display:block}
+.bwrs{flex-direction:column}.bwrs button{text-align:left;border-radius:14px;padding:13px 14px}
+.bwcele{text-align:center;padding:8px 0 4px}.bwbig{font-size:56px;font-weight:800;color:var(--gold);line-height:1.1;animation:bwpop .6s var(--ease)}.bwcele h3{margin:6px 0}
+/* ===== 연말 결산 ===== */
+.wrapx{position:fixed;inset:0;z-index:200;background:linear-gradient(165deg,#2C4233,#0f1812);color:#F3EDE1;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.wrapx[hidden]{display:none}
+.wrapx::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 6%,rgba(212,182,124,.3),transparent 55%);pointer-events:none}
+.wbars{display:flex;gap:4px;position:relative}.wbars i{flex:1;height:3px;border-radius:2px;background:rgba(243,237,225,.25);overflow:hidden}.wbars b{display:block;height:100%;width:0;background:#F3EDE1}
+.wbars i.on b{width:100%}.wbars i.cur b{animation:wbar 4.8s linear forwards}@keyframes wbar{to{width:100%}}
+.wclose{position:absolute;top:calc(22px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border:0;background:none;color:#F3EDE1;font-size:20px;z-index:2}
+.wslide{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;position:relative;animation:wfade .5s var(--ease)}
+@keyframes wfade{from{opacity:0;transform:translateY(14px)}}
+.wy{font-size:84px;font-weight:800;color:#D4B67C;letter-spacing:-2px;line-height:1}
+.wt{font-size:30px;font-weight:800;line-height:1.3}.wk{margin:0;font-size:19px;font-weight:600;color:rgba(243,237,225,.85)}
+.wn{font-size:86px;font-weight:800;color:#D4B67C;line-height:1.05;letter-spacing:-2px;font-variant-numeric:tabular-nums}.wn small{font-size:34px;margin-left:4px;letter-spacing:0}
+.wn.md{font-size:52px;letter-spacing:-1px}.wn.sm{font-size:38px;letter-spacing:-1px;line-height:1.25}
+.ws{margin:4px 0 0;font-size:15px;color:rgba(243,237,225,.72);max-width:300px}.ws b{color:#F3EDE1}
+.wtap{position:absolute;bottom:0;font-size:13px;color:rgba(243,237,225,.55);margin:0}
+.wsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin:10px 0 14px}
+.wsum div{border:1px solid rgba(212,182,124,.35);background:rgba(243,237,225,.06);border-radius:18px;padding:16px 8px;display:flex;flex-direction:column;gap:4px}
+.wsum b{font-size:26px;color:#D4B67C;font-weight:800}.wsum span{font-size:12.5px;color:rgba(243,237,225,.7)}
+.w7 .primary{width:100%;max-width:340px;background:linear-gradient(135deg,#E7CF9B,#D4B67C)!important;color:#152119!important}
+.w7 .ghostbtn{color:#F3EDE1;padding:12px;background:none;border:0}
+@media (prefers-reduced-motion: reduce){.wbars i.cur b{animation:none;width:100%}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
@@ -1064,6 +1111,7 @@ html.big .milestone{flex-wrap:wrap}
 <!-- ===== 홈 ===== -->
 <div class="wrap v2" id="home">
   <header>
+    <button class="wrapbtn" id="wrapBtn" hidden></button>
     <button class="menu" id="menuBtn" aria-label="메뉴"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16M4 16h16"/></svg></button>
   </header>
 
@@ -1145,6 +1193,7 @@ const PRODUCT='맨슐랭 전연령 1.2kg';
 const STORE='manchelin.v1';
 const DEMO=/[?&]demo/.test(location.search);
 const QS=new URLSearchParams(location.search);
+try{if(QS.get('from'))sessionStorage.setItem('mc_from',(QS.get('from')+':'+(QS.get('t')||'')).slice(0,40))}catch(e){}
 const newPet=()=>({name:'',breed:'',photo:null,birth:'',kg:'',sex:'',neut:'',body:'ok',act:'mid',worry:[],allergy:[]});
 const init=()=>({pets:[],cur:0,owner:null,consent:null,source:{},first:null,orders:[],friends:[],myCode:null,
   bags:0,tickets:0,credit:0,useCredit:false,qty:3,card:null,freeBags:0,stamped:[null,null,null],
@@ -1370,12 +1419,17 @@ function renderOrbit(){
   const rg=el.querySelector('.ring');rg.onclick=stampSheet;rg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stampSheet()}};
   if($('oFeed'))$('oFeed').onclick=()=>{S.qty=Math.max(S.qty,bestQty());renderBar();cartSheet()};
   const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
+  $('quick').className='q5';
+  if(LIVE()&&!render.bw){render.bw=1;setTimeout(()=>MDB.bowlMe().then(d=>{S.bowl=d;if(!$('home').hidden)render()}).catch(()=>{render.bw=0}),900)}
+  const bw=S.bowl||{},bwDot=bw.today?(bw.streak>=2?'<i class="qdot" aria-label="'+bw.streak+'일 연속">🔥'+bw.streak+'</i>':''):'<i class="qdot" aria-label="오늘 아직 안 찍었어요">오늘</i>';
   $('quick').innerHTML=
+    '<button id="qBw">'+qi('<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>')+'완밥 인증'+bwDot+'</button>'+
     '<button id="qW">'+qi('<path d="M5 7h14l-1.5 13h-11z"/><path d="M9 11a3 3 0 0 0 6 0"/>')+'몸무게'+((()=>{const L=wList(S.pet),t=L.length?new Date(L[L.length-1].d):null;return t&&Date.now()-t>30*DAY?'<i class="qdot" aria-label="잴 때예요">잴 때예요</i>':''})())+'</button>'+
     '<button id="qO">'+qi(IC.box)+'주문 내역</button>'+
     '<button id="qB">'+qi('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>')+'회원 혜택</button>'+
     '<button id="qI">'+qi(IC.gift)+'친구 초대</button>';
-  $('qB').onclick=stampSheet;$('qI').onclick=inviteSheet;
+  $('qB').onclick=stampSheet;$('qI').onclick=inviteSheet;$('qBw').onclick=bowlSheet;
+  {const wb=$('wrapBtn');if(wb){const on=wrapOn();wb.hidden=!on;if(on){wb.textContent='🎁 '+wrapYear()+' 결산';wb.classList.toggle('seen',S.wrapSeen===wrapYear());wb.onclick=wrapOpen}}}
   $('qO').onclick=()=>menuGo('orders');$('qW').onclick=()=>$('wRow').click();
   const ob=$('orderBtn');if(ob)ob.classList.add('pulse');
 }
@@ -1879,6 +1933,8 @@ const IC={
   repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   bag:'<path d="M6 7h12l1 14H5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',
+  bowl:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
 const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg>';
 function openMenu(){
@@ -1889,6 +1945,7 @@ function openMenu(){
     '<div class="mlist">'+item('product','bag','맨슐랭 사료 정보','<b class="hint">급여량 · 성분</b>')+'</div>'+
     '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문·배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
     (BILL()||S.sub?'<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>':'')+
+    '<div class="mlist">'+item('bowl','bowl','완밥 인증',S.bowl&&S.bowl.streak?'<b>🔥 '+S.bowl.streak+'일 연속</b>':'<b class="hint">빈 그릇 피드</b>')+item('test','spark','견생 테스트','<b class="hint">미식가 타입</b>')+(wrapOn()?item('wrap','gift',wrapYear()+' 맨슐랭 결산',''):'')+'</div>'+
     '<div class="mlist">'+item('invite','gift','친구 초대','<b>1명당 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
     '<div class="mlist">'+item('help','help','고객센터',(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id))?'<b>새 답변</b>':'')+
       item('settings','gear','설정 · 알림','')+'</div>'+
@@ -1928,6 +1985,9 @@ function menuGo(m){
   if(m==='room'&&!member()){toast((GOAL-S.bags)+'봉만 더 주문하면 단톡방이 열려요');return}
   closeMenu();
   if(m==='invite')return inviteSheet();
+  if(m==='bowl')return bowlSheet();
+  if(m==='test'){location.href='test.html';return}
+  if(m==='wrap')return wrapOpen();
   if(m==='product')return productSheet();
   if(m==='sub'){if(S.sub)return subSheet();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();return LIVE()?confirmSheet():needCard(confirmSheet);}
   if(m==='room')return roomSheet();
@@ -2211,6 +2271,8 @@ async function openDeep(u){
   if(k==='cart')return cartSheet();
   if(k==='orders'){if(LIVE())await MDB.refresh();return ordersSheet()}
   if(k==='invite')return inviteSheet();
+  if(k==='bowl')return bowlSheet();
+  if(k==='wrap')return wrapOpen();
   if(k==='weight')return weightSheet();
   if(k==='inquiries'){if(LIVE())await MDB.refresh();return myInquiries()}
   if(k==='order'){if(LIVE())await MDB.refresh();const i=S.orders.findIndex(o=>o.id===q.get('id'));return i>=0?orderSheet(i):ordersSheet()}
@@ -2221,9 +2283,220 @@ async function openDeep(u){
   if(k==='order-now'){S.mode='once';return LIVE()?confirmSheet():needCard(confirmSheet)}
 }
 // =====================================================================
+// 이미지 공유: 앱은 공유 시트, 웹은 공유 또는 저장
+// =====================================================================
+async function shareImg(cv,name,text){
+  let data;try{data=cv.toDataURL('image/png')}catch(e){toast('이미지를 만들지 못했어요');return false}
+  const C=window.Capacitor,Pl=C&&C.Plugins;
+  if(Pl&&Pl.Share&&Pl.Filesystem&&C.isNativePlatform&&C.isNativePlatform()){
+    try{const w=await Pl.Filesystem.writeFile({path:name,data:data.split(',')[1],directory:'CACHE'});await Pl.Share.share({title:text,text:text,files:[w.uri]});return true}
+    catch(e){if(/cancel/i.test(String(e&&e.message||e)))return true}}
+  try{const b=await (await fetch(data)).blob(),f=new File([b],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text});return true}}
+  catch(e){if(e&&e.name==='AbortError')return true}
+  if(!inApp()){const a=document.createElement('a');a.href=data;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('이미지를 저장했어요');return true}
+  sheet('<h3>이미지를 길게 눌러 저장해 주세요</h3><img src="'+data+'" alt="'+esc(text)+'" style="width:100%;border-radius:16px;display:block"><button class="ghostbtn" id="imX" style="padding:14px">닫기</button>');$('imX').onclick=close;return false
+}
+const CVF=()=>getComputedStyle(document.body).fontFamily||'sans-serif';
+function cvRR(x,c,y,w,h,r){x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath()}
+function cvBg(x,W,H){const g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,'#2C4233');g.addColorStop(1,'#101a13');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const r=x.createRadialGradient(W*.85,H*.08,0,W*.85,H*.08,W*.9);r.addColorStop(0,'rgba(212,182,124,.28)');r.addColorStop(1,'rgba(212,182,124,0)');x.fillStyle=r;x.fillRect(0,0,W,H)}
+function cvText(x,t,y,o){o=o||{};x.font=(o.w||700)+' '+(o.s||48)+'px '+CVF();x.fillStyle=o.c||'#F3EDE1';x.textAlign=o.a||'center';x.textBaseline='alphabetic';
+  if(o.ls&&'letterSpacing' in x)x.letterSpacing=o.ls+'px';x.fillText(t,o.x==null?540:o.x,y);if('letterSpacing' in x)x.letterSpacing='0px'}
+function cvFit(x,t,px,maxW,w){let s=px;x.font=(w||800)+' '+s+'px '+CVF();while(x.measureText(t).width>maxW&&s>28){s-=4;x.font=(w||800)+' '+s+'px '+CVF()}return s}
+function loadImg(src){return new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src})}
+function cvCover(x,im,dx,dy,dw,dh){const k=Math.max(dw/im.width,dh/im.height),sw=dw/k,sh=dh/k;x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,dx,dy,dw,dh)}
+
+// =====================================================================
+// 완밥 인증: 하루 한 번 빈 밥그릇 · 연속 기록 · 응원 · 신고 · 차단
+// =====================================================================
+const BW_REASONS=['밥그릇·반려견과 관계없는 사진','사람 얼굴이나 개인정보가 보여요','불쾌하거나 부적절한 사진','광고·스팸','기타'];
+function bwAgo(t){const m=Math.floor((Date.now()-new Date(t))/6e4);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'}
+function bwLocalMe(){const L=S.bowlLocal||[],days=new Set(L.map(x=>x.day)),k=d=>d.toISOString().slice(0,10);let d=new Date(),n=0;if(!days.has(k(d)))d=new Date(Date.now()-DAY);while(days.has(k(d))){n++;d=new Date(d-DAY)}
+  return {streak:n,total:L.length,on_time:0,today:days.has(k(new Date())),year_total:L.length,best:n,cheers:0}}
+function bowlRules(next){
+  sheet('<h3>완밥 피드 약속</h3><p class="lead">빈 밥그릇만 모이는 맨슐랭 회원 피드예요. 모두 기분 좋게 보려고 몇 가지만 지켜 주세요.</p>'+
+    '<ul class="rules"><li><span>다 먹은 <b>밥그릇이나 우리 아이</b> 사진만 올려요</span></li><li><span>사람 얼굴, 전화번호·주소 같은 <b>개인정보</b>는 올리지 않아요</span></li><li><span>욕설·광고·불쾌한 사진은 올릴 수 없어요</span></li>'+
+    '<li><span>신고가 3번 쌓이면 바로 가려지고, 맨땅이가 <b>24시간 안에</b> 확인해요. 약속을 어긴 글은 지우고 이용을 막을 수 있어요</span></li><li><span>보기 싫은 글은 <b>⋯ → 이 보호자 글 안 보기</b>로 가릴 수 있어요</span></li></ul>'+
+    '<button class="primary" id="brOk">약속하고 시작하기</button><button class="ghostbtn" id="brT" style="padding:12px">이용약관 전체 보기</button>');
+  $('brOk').onclick=()=>{S.bowlRules=new Date().toISOString();save();next()};
+  $('brT').onclick=()=>{close();location.href='terms.html#community'};
+}
+async function bowlSheet(){
+  if(!S.owner)return;
+  if(!S.bowlRules)return bowlRules(bowlSheet);
+  let me=S.bowl||bwLocalMe(),items=[],end=false;
+  if(LIVE()){sheet('<div class="loading"><span></span>완밥 피드를 불러오고 있어요</div>');
+    try{const r=await Promise.all([MDB.bowlMe(),MDB.bowlFeed()]);me=r[0];items=r[1];S.bowl=me;end=items.length<20}
+    catch(e){close();return toast('피드를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요')}}
+  else{me=bwLocalMe();items=(S.bowlLocal||[]).slice().reverse().map(x=>({id:x.id,pet_name:x.pet,pet_breed:x.breed,src:x.photo,caption:x.cap,created_at:x.at,mine:true,streak:me.streak,cheers:0,cheered:false}));end=true}
+  const src=it=>it.src||MDB.bowlUrl(it.photo_path);
+  const card=it=>'<figure class="bwi" data-id="'+esc(it.id)+'"><div class="bwph"><img loading="lazy" decoding="async" src="'+esc(src(it))+'" alt="'+esc(it.pet_name||'반려견')+'의 빈 밥그릇">'+
+      (it.streak>=2?'<span class="bwfire" aria-label="'+it.streak+'일 연속">🔥'+it.streak+'</span>':'')+(it.on_time?'<span class="bwbolt" aria-label="알림 15분 안에 인증">⚡</span>':'')+
+      '<button class="bwdot" data-act="'+esc(it.id)+'" aria-label="'+(it.mine?'내 글 메뉴':'신고·숨기기 메뉴')+'">⋯</button></div>'+
+    '<figcaption><b>'+esc(it.pet_name||'우리 아이')+'</b><span>'+esc(it.pet_breed?it.pet_breed+' · ':'')+bwAgo(it.created_at)+'</span>'+(it.caption?'<em>'+esc(it.caption)+'</em>':'')+'</figcaption>'+
+    '<button class="bwcheer" data-ch="'+esc(it.id)+'" aria-pressed="'+!!it.cheered+'" aria-label="응원하기, '+(it.cheers||0)+'명">👏 <span>'+(it.cheers||0)+'</span></button></figure>';
+  const draw=()=>{
+    const st=me.streak||0;
+    sheet('<h3>완밥 인증</h3><p class="lead" style="margin-top:-6px">빈 밥그릇만 올라오는 회원 피드예요. 하루 한 번, 다 먹은 그릇을 찍어 주세요.</p>'+
+      '<div class="bwme greencard"><div class="bwst">'+(st?'<b>🔥 '+st+'</b><span>일 연속 완밥</span>':'<b>🍽</b><span>오늘부터 연속 기록 시작!</span>')+'</div>'+
+        '<div class="bwsub">총 '+(me.total||0)+'번 · 최고 '+(me.best||0)+'일 연속'+(me.on_time?' · ⚡ '+me.on_time+'번':'')+(me.cheers?' · 받은 응원 '+me.cheers:'')+'</div>'+
+        (me.today?'<div class="bwdone">✓ 오늘 인증 완료 · 내일도 만나요</div>':'<label class="primary bwcam" for="bwCam">📷 지금 밥그릇 찍기</label>')+
+        '<input id="bwCam" type="file" accept="image/*" capture="environment" hidden></div>'+
+      '<p class="bwhint">알림이 온 뒤 <b>15분 안에</b> 올리면 ⚡번개 배지를 받아요</p>'+
+      (items.length?'<div class="bwgrid">'+items.map(card).join('')+'</div>'+(end?'':'<button class="ghostbtn" id="bwMore" style="padding:12px">더 보기</button>')
+        :'<div class="empty">아직 올라온 완밥이 없어요<small>첫 번째 빈 그릇의 주인공이 되어 주세요</small></div>')+
+      '<p class="bwrule"><button id="bwRl">커뮤니티 약속</button> · 신고된 글은 24시간 안에 확인해요</p>');
+    $('bwCam').onchange=e=>{const f=e.target.files[0];if(f)bwPick(f)};
+    $('bwRl').onclick=()=>bowlRules(draw);
+    if($('bwMore'))$('bwMore').onclick=async()=>{const b=$('bwMore');b.disabled=true;b.textContent='불러오는 중…';
+      try{const more=await MDB.bowlFeed(items[items.length-1].created_at);items=items.concat(more);end=more.length<20;draw()}catch(e){b.disabled=false;b.textContent='더 보기';toast('불러오지 못했어요')}};
+    $('sheet').querySelectorAll('[data-ch]').forEach(b=>b.onclick=async()=>{const it=items.find(x=>x.id===b.dataset.ch);if(!it)return;
+      if(it.mine)return toast('내 글에는 응원할 수 없어요');
+      const on=!it.cheered;it.cheered=on;it.cheers=(it.cheers||0)+(on?1:-1);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=it.cheers;if(on){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+      if(LIVE())try{const r=await MDB.bowlCheer(it.id);it.cheered=r.on;it.cheers=r.n;b.setAttribute('aria-pressed',r.on);b.querySelector('span').textContent=r.n}catch(e){toast('응원하지 못했어요')}});
+    $('sheet').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const it=items.find(x=>x.id===b.dataset.act);if(it)act(it)});
+  };
+  const act=it=>{
+    if(it.mine){sheet('<h3>내 완밥</h3><p class="lead">이 사진을 지울까요? 지우면 오늘 연속 기록에서도 빠져요.</p><button class="danger" id="bwDel">삭제하기</button><button class="ghostbtn" id="bwBk" style="padding:14px">취소</button>');
+      $('bwBk').onclick=draw;
+      $('bwDel').onclick=async()=>{const b=$('bwDel');b.disabled=true;b.textContent='지우는 중…';
+        try{if(LIVE()){await MDB.bowlDelete(it.id,it.photo_path);S.bowl=await MDB.bowlMe().catch(()=>S.bowl)}else S.bowlLocal=(S.bowlLocal||[]).filter(x=>x.id!==it.id);save();toast('지웠어요');bowlSheet();render()}
+        catch(e){b.disabled=false;b.textContent='삭제하기';toast(e.message||'지우지 못했어요')}};return}
+    sheet('<h3>이 글을 어떻게 할까요?</h3><div class="mlist" style="border:0">'+
+      '<button class="mi" id="bwRp" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">🚩 신고하기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">맨땅이가 24시간 안에 확인하고, 내 피드에서는 바로 사라져요</small></span></button>'+
+      '<button class="mi" id="bwBl" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">🙈 이 보호자 글 안 보기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">이 보호자의 글이 앞으로 내 피드에 나오지 않아요</small></span></button></div>'+
+      '<button class="ghostbtn" id="bwBk" style="padding:14px">취소</button>');
+    $('bwBk').onclick=draw;
+    $('bwRp').onclick=()=>{sheet('<h3>신고하는 이유</h3><div class="chips2 bwrs" role="group" aria-label="신고 이유">'+BW_REASONS.map((r,i)=>'<button data-rs="'+i+'">'+r+'</button>').join('')+'</div><button class="ghostbtn" id="bwBk" style="padding:14px">취소</button>');
+      $('bwBk').onclick=draw;
+      $('sheet').querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{b.disabled=true;
+        try{if(LIVE())await MDB.bowlReport(it.id,BW_REASONS[+b.dataset.rs]);items=items.filter(x=>x.id!==it.id);draw();toast('신고했어요. 맨땅이가 24시간 안에 확인할게요')}
+        catch(e){b.disabled=false;toast(e.message||'신고하지 못했어요')}})};
+    $('bwBl').onclick=async()=>{const b=$('bwBl');b.disabled=true;
+      try{if(LIVE()){await MDB.bowlBlock(it.id);items=await MDB.bowlFeed()}else items=items.filter(x=>x.id!==it.id);draw();toast('이 보호자의 글을 가렸어요. 설정에서 다시 볼 수 있어요')}
+      catch(e){b.disabled=false;toast(e.message||'가리지 못했어요')}};
+  };
+  draw();
+}
+// 사진 고르면: 정사각형으로 잘라 줄이고 → 미리보기 → 올리기 → 축하 + 스토리 카드
+function bwPick(f){
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+    const s=Math.min(im.width,im.height),n=Math.min(1080,s),c=document.createElement('canvas');c.width=c.height=n;
+    c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,n,n);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>900000&&q>.4){q-=.08;d=c.toDataURL('image/jpeg',q)}
+    bwPreview(d)};im.onerror=()=>toast('사진을 열지 못했어요');im.src=r.result};r.readAsDataURL(f)}
+function bwPreview(photo){
+  let pi=S.cur||0;const pets=S.pets.filter(p=>p.name);
+  const draw=()=>{const P=pets[pi]||S.pet;
+    sheet('<h3>오늘의 완밥</h3><img class="bwprev" src="'+photo+'" alt="올릴 사진">'+
+      (pets.length>1?'<div class="chips2" role="group" aria-label="누구의 밥그릇인가요">'+pets.map((p,i)=>'<button data-pi="'+i+'" aria-pressed="'+(i===pi)+'">'+esc(p.name)+'</button>').join('')+'</div>':'')+
+      '<div class="field"><label for="bwCap">한 줄 남기기 <em class="opt">선택</em></label><input id="bwCap" maxlength="30" placeholder="'+esc(P.name)+josa(P.name,'이','가')+' 오늘도 싹싹 비웠어요" autocomplete="off"></div>'+
+      '<button class="primary" id="bwGo">완밥 올리기</button><label class="ghostbtn" for="bwRe" style="display:block;text-align:center;padding:12px">다시 찍기</label><input id="bwRe" type="file" accept="image/*" capture="environment" hidden>'+
+      '<p class="lead" style="margin:0;font-size:12px;text-align:center">회원 피드에는 아이 이름·견종만 보여요 · 사람 얼굴은 나오지 않게 찍어 주세요</p>');
+    $('sheet').querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{pi=+b.dataset.pi;draw()});
+    $('bwRe').onchange=e=>{const f=e.target.files[0];if(f)bwPick(f)};
+    $('bwGo').onclick=async()=>{const b=$('bwGo');b.disabled=true;b.textContent='올리는 중…';const cap=$('bwCap').value.trim();
+      try{let res;
+        if(LIVE()){res=await MDB.bowlPost(photo,P.name,P.breed,cap);S.bowl=await MDB.bowlMe().catch(()=>S.bowl)}
+        else{const day=new Date().toISOString().slice(0,10);S.bowlLocal=(S.bowlLocal||[]).filter(x=>x.day!==day).slice(-2);S.bowlLocal.push({id:'L'+Date.now(),day,photo,cap,pet:P.name,breed:P.breed,at:new Date().toISOString()});S.bowl=bwLocalMe();res={streak:S.bowl.streak,on_time:false}}
+        save();render();bwDone(photo,P,res)}
+      catch(e){b.disabled=false;b.textContent='완밥 올리기';toast(e.message||'올리지 못했어요. 잠시 뒤 다시 해 주세요')}};
+  };draw();
+}
+function bwDone(photo,P,res){
+  const st=res.streak||1;
+  sheet('<div class="bwcele"><div class="bwbig">🔥 '+st+'</div><h3>'+(st>1?st+'일 연속 완밥!':'첫 완밥 인증!')+'</h3>'+
+    '<p class="lead">'+(res.on_time?'⚡ <b>번개 인증</b>까지 받았어요. ':'')+esc(P.name)+josa(P.name,'이','가')+' 오늘도 싹싹 비웠어요'+(st>=7?' · 일주일 넘게 이어가는 중이에요':'')+'</p></div>'+
+    '<button class="primary" id="bwSh">인스타 스토리에 자랑하기</button><button class="ghostbtn" id="bwFd" style="padding:14px">피드 보러 가기</button>');
+  $('bwFd').onclick=bowlSheet;
+  $('bwSh').onclick=async()=>{const b=$('bwSh');b.disabled=true;try{const cv=await bwCard(photo,P,st,res.on_time);await shareImg(cv,'manchelin-wanbap.png',P.name+' '+st+'일 연속 완밥 🔥 #맨슐랭')}finally{if($('bwSh'))$('bwSh').disabled=false}};
+}
+async function bwCard(photo,P,st,bolt){
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  try{await document.fonts.ready}catch(e){}
+  cvBg(x,W,H);
+  cvText(x,'MANCHELIN',150,{s:40,c:'#D4B67C',w:700,ls:14});
+  cvText(x,'오늘의 완밥 인증',214,{s:36,c:'rgba(243,237,225,.72)',w:500});
+  const im=await loadImg(photo);x.save();cvRR(x,110,280,860,860,56);x.clip();if(im)cvCover(x,im,110,280,860,860);else{x.fillStyle='#1c261f';x.fillRect(110,280,860,860)}x.restore();
+  x.lineWidth=6;x.strokeStyle='rgba(212,182,124,.7)';cvRR(x,110,280,860,860,56);x.stroke();
+  if(bolt){x.fillStyle='#D4B67C';cvRR(x,790,310,150,72,36);x.fill();cvText(x,'⚡ 번개',360,{s:36,c:'#152119',w:800,x:865})}
+  cvText(x,'🔥',1335,{s:150,w:400});
+  const t=st>1?st+'일 연속 완밥':'첫 완밥 인증';cvText(x,t,1480,{s:cvFit(x,t,120,900,900),w:900});
+  const nm=(P.name||'우리 아이')+josa(P.name||'아이','이','가')+' 싹싹 비웠어요';cvText(x,nm,1570,{s:cvFit(x,nm,56,900,600),w:600,c:'rgba(243,237,225,.85)'});
+  x.fillStyle='rgba(212,182,124,.18)';cvRR(x,240,1690,600,96,48);x.fill();cvText(x,'맨슐랭 앱에서 완밥 챌린지',1752,{s:38,w:700,c:'#D4B67C'});
+  return cv;
+}
+// =====================================================================
+// 맨슐랭 연말 결산: 12월~1월, 올해 기록을 이야기처럼 넘겨 보고 이미지로 공유
+// =====================================================================
+const wrapYear=()=>{const d=new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()};
+const wrapOn=()=>{const m=new Date().getMonth();return m===11||m===0};
+function wrapData(){
+  const Y=wrapYear(),P=S.pet,inY=t=>new Date(t).getFullYear()===Y,many=fedPets().length>1;
+  const ok=(S.orders||[]).filter(o=>!['refunded','canceled'].includes(o.status)),yo=ok.filter(o=>inY(o.at));
+  const bags=yo.reduce((a,o)=>a+(+o.qty||0),0),kg=Math.round(bags*BAG_G/100)/10;
+  const t0=ok.length?Math.min(...ok.map(o=>+new Date(o.at))):(S.consent&&S.consent.at?+new Date(S.consent.at):Date.now());
+  const days=Math.max(1,Math.floor((Date.now()-t0)/DAY)+1),g=fedPets().length?household().g:0,meal=g?Math.round(bags*BAG_G/g):0;
+  const W=wList(P).filter(w=>inY(w.d)).slice().sort((a,b)=>a.d<b.d?-1:1);
+  let bday=null;if(P.birth){const b=new Date(P.birth),age=Y-b.getFullYear(),t=new Date(Y,b.getMonth(),b.getDate());if(age>=1&&t<=new Date())bday={md:(b.getMonth()+1)+'월 '+b.getDate()+'일',age}}
+  return {Y,P,who:many?'우리 아이들':P.name,bags,kg,orders:yo.length,t0:new Date(t0),days,meal,g,W,bday,bowl:S.bowl||null,stamps:S.bags,mem:member()};
+}
+function wrapSlides(d){
+  const n=esc(d.who),eun=josa(d.who,'은','는'),sl=[];
+  sl.push({c:'w0',h:'<div class="wy">'+d.Y+'</div><div class="wt">'+n+'의<br>맨슐랭 결산</div><p class="ws">올 한 해, 어떤 밥을 먹었는지 돌아볼까요?</p><p class="wtap">화면을 누르면 넘어가요 ›</p>'});
+  sl.push(d.bags?{c:'w1',h:'<p class="wk">올해 '+n+eun+'</p><div class="wn">'+d.kg+'<small>kg</small></div><p class="wk">맨슐랭을 먹었어요</p><p class="ws">'+d.bags+'봉'+(d.meal?' · 하루 '+d.g+'g씩 약 <b>'+d.meal+'일분</b>':'')+'</p>'}
+    :{c:'w1',h:'<p class="wk">'+n+eun+' 올해</p><div class="wn sm">맨슐랭과<br>처음 만났어요</div><p class="ws">첫 봉을 뜯는 날, 여기에 기록이 쌓여요</p>'});
+  sl.push({c:'w2',h:'<p class="wk">맨슐랭과 함께한 지</p><div class="wn">'+d.days+'<small>일</small></div><p class="ws">'+d.t0.getFullYear()+'.'+pad(d.t0.getMonth()+1)+'.'+pad(d.t0.getDate())+'부터'+(d.orders?' · 올해 주문 '+d.orders+'번':'')+'</p>'});
+  if(d.W.length>=2){const a=+d.W[0].kg,b=+d.W[d.W.length-1].kg,df=Math.round((b-a)*10)/10;
+    sl.push({c:'w3',h:'<p class="wk">'+esc(d.P.name)+'의 몸무게</p><div class="wn md">'+a+' → '+b+'<small>kg</small></div><p class="ws">'+(df>0?df+'kg 늘었어요':df<0?(-df)+'kg 줄었어요':'올해도 그대로예요')+' · 몸무게를 '+d.W.length+'번 기록했어요</p>'})}
+  else if(d.W.length===1)sl.push({c:'w3',h:'<p class="wk">'+esc(d.P.name)+'의 몸무게</p><div class="wn md">'+d.W[0].kg+'<small>kg</small></div><p class="ws">내년엔 한 달에 한 번 재 보면 변화가 보여요</p>'});
+  if(d.bowl&&d.bowl.year_total)sl.push({c:'w4',h:'<p class="wk">빈 밥그릇 인증</p><div class="wn">'+d.bowl.year_total+'<small>번</small></div><p class="ws">최고 '+d.bowl.best+'일 연속 완밥 🔥'+(d.bowl.cheers?' · 받은 응원 👏 '+d.bowl.cheers:'')+'</p>'});
+  sl.push(d.mem?{c:'w5',h:'<p class="wk">'+d.Y+'년, 맨슐랭</p><div class="wn md">★★★ 회원</div><p class="ws">스탬프 '+d.stamps+'개 · 내년에도 회원가로 만나요</p>'}
+    :{c:'w5',h:'<p class="wk">스탬프</p><div class="wn">'+d.stamps+'<small>/'+GOAL+'</small></div><p class="ws">'+(GOAL-d.stamps)+'봉만 더 모으면 맨슐랭 회원이에요</p>'});
+  if(d.bday)sl.push({c:'w6',h:'<div class="wn md">🎂</div><p class="wk">'+d.bday.md+'</p><div class="wt">'+esc(d.P.name)+'의<br>'+d.bday.age+'번째 생일</div><p class="ws">올해도 함께 축하했어요</p>'});
+  sl.push({c:'w7',end:1,h:'<p class="wk">'+n+'의 '+d.Y+'</p><div class="wsum">'+wrapStats(d).map(s=>'<div><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join('')+'</div>'+
+    '<button class="primary" id="wrSh">결산 이미지 저장·공유</button><button class="ghostbtn" id="wrX2">닫기</button>'});
+  return sl;
+}
+function wrapStats(d){const r=[['먹은 사료',d.bags?d.kg+'kg':'첫 만남'],['함께한 날',d.days+'일']];
+  if(d.bowl&&d.bowl.year_total)r.push(['완밥 인증',d.bowl.year_total+'번']);else r.push(['올해 주문',d.orders+'번']);
+  if(d.W.length>=2){const df=Math.round((d.W[d.W.length-1].kg-d.W[0].kg)*10)/10;r.push(['몸무게 변화',(df>0?'+':'')+df+'kg'])}else r.push(['스탬프',d.stamps+'개']);return r}
+function wrapOpen(){
+  const d=wrapData(),sl=wrapSlides(d);let i=0,tm=null;
+  let el=$('wrapX');if(!el){el=document.createElement('div');el.id='wrapX';el.className='wrapx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',d.Y+' 맨슐랭 결산');document.body.appendChild(el)}
+  const stop=()=>{clearTimeout(tm);tm=null};
+  const shut=()=>{stop();el.hidden=true;el.innerHTML='';document.removeEventListener('keydown',key);S.wrapSeen=d.Y;save();render()};
+  const go=k=>{stop();i=Math.max(0,Math.min(sl.length-1,k));const s=sl[i];
+    el.innerHTML='<div class="wbars">'+sl.map((_,j)=>'<i class="'+(j<i?'on':j===i?'cur':'')+'"><b></b></i>').join('')+'</div>'+
+      '<button class="wclose" id="wrX" aria-label="닫기">✕</button><div class="wslide '+s.c+'" aria-live="polite">'+s.h+'</div>';
+    $('wrX').onclick=shut;
+    if(s.end){$('wrX2').onclick=shut;$('wrSh').onclick=async()=>{const b=$('wrSh');b.disabled=true;try{await shareImg(await wrapCard(d),'manchelin-'+d.Y+'.png',d.who+'의 '+d.Y+' 맨슐랭 결산 #맨슐랭결산')}finally{if($('wrSh'))$('wrSh').disabled=false}}}
+    else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tm=setTimeout(()=>go(i+1),4800)};
+  el.onclick=e=>{if(e.target.closest('button'))return;const r=el.getBoundingClientRect();go(e.clientX<r.left+r.width*.3?i-1:i+1)};
+  const key=e=>{if(el.hidden)return;if(e.key==='Escape')shut();else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1)};
+  document.addEventListener('keydown',key);el.hidden=false;go(0);
+}
+async function wrapCard(d){
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  try{await document.fonts.ready}catch(e){}
+  cvBg(x,W,H);
+  cvText(x,'MANCHELIN',170,{s:40,c:'#D4B67C',w:700,ls:14});
+  cvText(x,d.Y+' 맨슐랭 결산',236,{s:40,c:'rgba(243,237,225,.75)',w:500});
+  const im=await loadImg(d.P.photo);const cx=540,cy=470,R=170;
+  x.save();x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.clip();if(im)cvCover(x,im,cx-R,cy-R,R*2,R*2);else{x.fillStyle='#1c261f';x.fillRect(cx-R,cy-R,R*2,R*2);cvText(x,'🐾',cy+50,{s:140,w:400})}x.restore();
+  x.lineWidth=8;x.strokeStyle='#D4B67C';x.beginPath();x.arc(cx,cy,R+6,0,Math.PI*2);x.stroke();
+  const t=d.who+'의 '+d.Y+'년';cvText(x,t,780,{s:cvFit(x,t,96,920,800),w:800});
+  const st=wrapStats(d);st.forEach((s,k)=>{const col=k%2,row=Math.floor(k/2),bx=90+col*460,by=860+row*330;
+    x.fillStyle='rgba(243,237,225,.07)';cvRR(x,bx,by,440,300,40);x.fill();x.strokeStyle='rgba(212,182,124,.35)';x.lineWidth=3;cvRR(x,bx,by,440,300,40);x.stroke();
+    cvText(x,s[0],by+92,{s:38,w:500,c:'rgba(243,237,225,.7)',x:bx+220});cvText(x,s[1],by+210,{s:cvFit(x,s[1],96,380,800),w:800,c:'#D4B67C',x:bx+220})});
+  const line=d.bags?'올해도 싹싹 비웠어요 🍽':'내년에도 맛있게 먹자 🍽';cvText(x,line,1610,{s:56,w:700});
+  x.fillStyle='rgba(212,182,124,.18)';cvRR(x,200,1690,680,96,48);x.fill();cvText(x,'맨슐랭 앱에서 우리 아이 결산 보기',1752,{s:38,w:700,c:'#D4B67C'});
+  return cv;
+}
+// =====================================================================
 // 설정: 알림 · 화면 · 앱 정보
 // =====================================================================
-const NOTI=[['delivery','배송 알림','상품이 출발하면 알려드려요'],['sub','정기배송 결제 알림','결제 3일 전에 알려드려요'],['runout','사료 떨어짐 알림','사료가 5일분 남으면 알려드려요'],['answer','문의 답변 알림','1:1 문의에 답이 오면 알려드려요'],['bday','생일 축하 알림','우리 아이 생일 아침에 축하해 드려요']];
+const NOTI=[['delivery','배송 알림','상품이 출발하면 알려드려요'],['sub','정기배송 결제 알림','결제 3일 전에 알려드려요'],['runout','사료 떨어짐 알림','사료가 5일분 남으면 알려드려요'],['answer','문의 답변 알림','1:1 문의에 답이 오면 알려드려요'],['bday','생일 축하 알림','우리 아이 생일 아침에 축하해 드려요'],['bowl','완밥 인증 알림','하루 한 번, 밥 먹을 시간에 "지금 밥그릇 찍기" 알림']];
 // ---- 상품 정보 · 급여량 · 성분 (성분은 docs/config.js 의 product 에 넣으면 나타나요)
 function arrivalTxt(){const t=new Date(),d=t.getDay();return d===5||d===6||d===0?'다음 주 화~수요일쯤':'보통 1~2일 안 (평일 출발)'}
 const ALG_KEYS={'닭고기':['닭','치킨'],'소고기':['소고기','쇠고기','우육','비프'],'돼지고기':['돼지','포크'],'연어':['연어','살몬'],'양고기':['양고기','램'],'밀 · 글루텐':['밀','글루텐'],'옥수수':['옥수수','콘']};
@@ -2335,11 +2608,13 @@ async function settingsSheet(){
     '<div><div class="h2s" style="margin-bottom:8px">알림</div>'+permRow+'</div>'+
     '<div class="mlist" style="border:0">'+NOTI.filter(x=>x[0]!=='sub'||BILL()||S.sub).map(x=>sw(x[0],x[1],x[2],n[x[0]]!==false)).join('')+sw('mkt','혜택 · 이벤트 소식','쿠폰, 신상품, 이벤트를 알려드려요 (마케팅 수신 동의)',mk)+'</div>'+
     '<div><div class="h2s" style="margin-bottom:8px">화면</div><div class="mlist" style="border:0">'+sw('big','큰 글씨로 보기','글자와 버튼을 크게 보여드려요',!!S.big)+'</div></div>'+
-    '<div><div class="h2s" style="margin-bottom:8px">계정</div><div class="mlist" style="border:0"><button class="mi" id="stMove" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">다른 폰으로 옮기기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">폰을 바꾸거나 앱을 다시 깔아도 스탬프·쿠폰이 그대로예요</small></span><span class="rt">›</span></button></div></div>'+
+    '<div><div class="h2s" style="margin-bottom:8px">계정</div><div class="mlist" style="border:0"><button class="mi" id="stMove" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">다른 폰으로 옮기기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">폰을 바꾸거나 앱을 다시 깔아도 스탬프·쿠폰이 그대로예요</small></span><span class="rt">›</span></button>'+
+      '<button class="mi" id="stUnbl" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">완밥 피드에서 가린 보호자 다시 보기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">[이 보호자 글 안 보기]로 가린 글을 모두 다시 보여드려요</small></span><span class="rt">›</span></button></div></div>'+
     '<div class="box2"><span class="k">앱 정보</span><span class="v">맨슐랭 '+(inApp()?'앱':'웹')+' · 화면 버전 '+(window.MANCHELIN_BUILD||'-')+'<br>앱 버전: '+((navigator.userAgent.match(/ManchelinApp\/?([\d.]*)/)||[])[1]||(inApp()?'1.0':'-'))+'<br>알림 연결: '+(P?(perm==='granted'?(S.pushOn?'연결됨':'등록 중'):'꺼짐'):'지원 안 함')+'</span></div>'+
     '<button class="ghostbtn" id="stClose" style="padding:14px">닫기</button>');
   $('stClose').onclick=close;
   $('stMove').onclick=moveSheet;
+  $('stUnbl').onclick=async()=>{try{if(LIVE())await MDB.bowlUnblockAll();toast('가린 보호자의 글을 다시 보여드려요')}catch(e){toast('잠시 뒤 다시 해 주세요')}};
   if($('stPush'))$('stPush').onclick=async()=>{const b=$('stPush');b.disabled=true;b.textContent='알림을 켜는 중…';const r=await setupPush(true);
     if(r==='granted')toast('알림을 켰어요');else if(r==='denied')toast('알림이 거절됐어요. 휴대폰 설정에서 켜 주세요');settingsSheet()};
   $('sheet').querySelectorAll('[data-n]').forEach(c=>c.onchange=()=>{const k=c.dataset.n,on=c.checked;
@@ -2491,7 +2766,7 @@ $('su3Done').onclick=async()=>{
   S.owner=S.ownerDraft; delete S.ownerDraft; S.pets=[S.pet]; S.cur=0;
   S.consent={terms:true,privacy:true,age14:true,marketing:$('agMkt').checked,at:new Date().toISOString()};
   if(S.consent.marketing)S.consent.marketingAt=S.consent.at;
-  S.source={coupon:c||null,ref:r||null};
+  S.source={coupon:c||null,ref:r||null};try{const fr=sessionStorage.getItem('mc_from');if(fr)S.source.from=fr}catch(e){}
   S.myCode='MJ'+Math.random().toString(36).slice(2,6).toUpperCase();
   if(c){Object.assign(S,{bags:1,tickets:3,stamped:[md(new Date()),null,null],first:new Date().toISOString()})}
   if(r&&!c){S.friendDisc=10000}
@@ -2545,7 +2820,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1230.1931"</script>
+<script>window.MANCHELIN_BUILD="1230.2107"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

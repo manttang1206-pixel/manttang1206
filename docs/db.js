@@ -418,6 +418,34 @@
       if (r.error) throw new Error(/row-level|policy/.test(r.error.message) ? '결제한 주문이 있어야 후기를 쓸 수 있어요' : r.error.message);
     }
   }
+  // ---------- 완밥 인증 ----------
+  function bowlUrl(path) { return cfg.supabaseUrl + '/storage/v1/object/public/bowls/' + path; }
+  async function bowlPost(dataUrl, pet, breed, cap) {
+    await ready();
+    var path = uid + '/' + Date.now() + '.jpg';
+    var up = await sb.storage.from('bowls').upload(path, dataUrlToBlob(dataUrl), { contentType: 'image/jpeg' });
+    if (up.error) throw new Error('사진을 올리지 못했어요. 잠시 뒤 다시 해 주세요');
+    var r = await sb.rpc('bowl_post', { path: path, pet: pet || '', breed: breed || '', cap: cap || '' });
+    if (r.error) { try { await sb.storage.from('bowls').remove([path]); } catch (e) {} throw new Error(r.error.message); }
+    return r.data;
+  }
+  async function bowlFeed(before) {
+    await ready();
+    var r = await sb.rpc('bowl_feed', { before: before || null, lim: 20 });
+    if (r.error) throw new Error(r.error.message);
+    return r.data || [];
+  }
+  async function bowlMe() { await ready(); var r = await sb.rpc('bowl_me'); if (r.error) throw new Error(r.error.message); return r.data; }
+  async function bowlCheer(id) { await ready(); var r = await sb.rpc('bowl_cheer', { pid: id }); if (r.error) throw new Error(r.error.message); return r.data; }
+  async function bowlReport(id, why) { await ready(); var r = await sb.rpc('bowl_report', { pid: id, why: why || '' }); if (r.error) throw new Error(r.error.message); }
+  async function bowlBlock(id) { await ready(); var r = await sb.rpc('bowl_block', { pid: id }); if (r.error) throw new Error(r.error.message); }
+  async function bowlUnblockAll() { await ready(); var r = await sb.rpc('bowl_unblock_all'); if (r.error) throw new Error(r.error.message); }
+  async function bowlDelete(id, path) {
+    await ready();
+    var r = await sb.from('bowl_posts').delete().eq('id', id);
+    if (r.error) throw new Error(r.error.message);
+    if (path) try { await sb.storage.from('bowls').remove([path]); } catch (e) {}
+  }
   // ---------- 진단 기록 ----------
   var logN = 0;
   async function log(kind, msg) {
@@ -434,13 +462,17 @@
       var ls = await sb.storage.from('pet-photos').list(uid);
       if (ls.data && ls.data.length) await sb.storage.from('pet-photos').remove(ls.data.map(function (f) { return uid + '/' + f.name; }));
     } catch (e) {}
+    try {
+      var lb = await sb.storage.from('bowls').list(uid, { limit: 1000 });
+      if (lb.data && lb.data.length) await sb.storage.from('bowls').remove(lb.data.map(function (f) { return uid + '/' + f.name; }));
+    } catch (e) {}
     var r = await sb.rpc('delete_my_account');
     if (r.error) throw r.error;
     await sb.auth.signOut();
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { idLogin: idLogin, memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { bowlUrl: bowlUrl, bowlPost: bowlPost, bowlFeed: bowlFeed, bowlMe: bowlMe, bowlCheer: bowlCheer, bowlReport: bowlReport, bowlBlock: bowlBlock, bowlUnblockAll: bowlUnblockAll, bowlDelete: bowlDelete, idLogin: idLogin, memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, me: function () { return uid; }, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });

@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>맨슐랭 견생 테스트 · 우리 개는 어떤 미식가?</title>
+<meta name="description" content="질문 8개로 알아보는 우리 아이 미식가 타입! 까다로운 파인다이닝 평론가부터 완밥 챔피언까지, 우리 개는 어떤 미식가일까요? 가입 없이 1분이면 끝나요.">
+<meta name="theme-color" content="#F2F3F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0F0C" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="맨슐랭">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="맨슐랭 견생 테스트 · 우리 개는 어떤 미식가?">
+<meta property="og:description" content="질문 8개, 1분이면 끝! 우리 아이는 8가지 미식가 타입 중 어디에 가까울까요?">
+<meta property="og:image" content="https://manttang1206-pixel.github.io/manttang1206/test-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="맨슐랭 견생 테스트 - 우리 개는 어떤 미식가?">
+<meta property="og:url" content="https://manttang1206-pixel.github.io/manttang1206/test.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="맨슐랭 견생 테스트 · 우리 개는 어떤 미식가?">
+<meta name="twitter:description" content="질문 8개, 1분이면 끝! 우리 아이의 미식가 타입을 알아보세요.">
+<meta name="twitter:image" content="https://manttang1206-pixel.github.io/manttang1206/icon-512.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#F2F3F0; --surface:#FFFFFF; --raise:#F4F5F2; --ink:#1A1D1A; --sub:#4B524B; --muted:#646A63; --faint:#B7BCB5; --line:#E4E7E1;
+  --gold:#86672F; --gold-g:#D4B67C;
+  --btn:#1F3226; --btn-ink:#F4EEE2;
+  --green:#2C4233; --green-deep:#152119; --on-green:#F3EDE1; --on-green-2:rgba(243,237,225,.76);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --body:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Pretendard Variable","Noto Sans KR","Malgun Gothic",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0B0F0C; --surface:#161C18; --raise:#1E2520; --ink:#F1F3EF; --sub:#C6CCC5; --muted:#9AA29A; --faint:#46504A; --line:#29322C;
+  --gold:#D4B67C; --btn:#2F4A38; --btn-ink:#F3EDE1; color-scheme:dark }}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);touch-action:manipulation;-webkit-text-size-adjust:100%}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
+body{color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;letter-spacing:-.02em;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:break-word;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.wrap{width:100%;max-width:440px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* 머리 */
+.top{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding-top:env(safe-area-inset-top,0px)}
+.home{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin-left:-8px;border-radius:12px;color:var(--sub);font-size:15px;font-weight:600;text-decoration:none}
+.home:active{opacity:.6}
+.mark{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--gold)}
+main{flex:1;padding-bottom:28px}
+.scr{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+
+/* 초록 카드 (앱과 같은 결) */
+.greencard{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;color:var(--on-green);background:
+  radial-gradient(120% 80% at 100% 0%,rgba(212,182,124,.18),transparent 55%),
+  radial-gradient(90% 70% at 0% 100%,rgba(0,0,0,.28),transparent 60%),
+  linear-gradient(160deg,var(--green),var(--green-deep));
+  box-shadow:0 14px 34px -22px rgba(21,33,25,.75)}
+.greencard::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(212,182,124,.34);pointer-events:none;z-index:1}
+.greencard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.07;mix-blend-mode:overlay;z-index:-1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 시작 화면 */
+.hero{padding:26px 22px 24px;display:flex;flex-direction:column;gap:12px}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hero-ic{width:72px;height:72px;border-radius:20px;background:#F6F1E6;display:block;box-shadow:0 0 0 2px rgba(212,182,124,.6),0 12px 26px -12px rgba(0,0,0,.7)}
+.stars3{color:var(--gold-g);letter-spacing:4px;font-size:15px}
+.eyebrow{margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--gold-g)}
+.hero h1{font-size:32px;line-height:1.26;font-weight:800;letter-spacing:-.045em;color:#FFF8EA}
+.hero h1 em{font-style:normal;color:var(--gold-g)}
+.hero .lead{color:var(--on-green-2);font-size:15px;line-height:1.6}
+.emrow{display:flex;gap:6px;margin-top:4px}
+.emrow span{flex:1;max-width:40px;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:19px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(212,182,124,.18)}
+.card{background:var(--surface);border-radius:24px;padding:22px 20px}
+.field label{display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:700;color:var(--sub);margin-bottom:10px}
+.field label small{font-size:13px;font-weight:500;color:var(--muted)}
+.field input{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--raise);padding:15px 16px;font-size:17px;font-weight:600;color:var(--ink);transition:box-shadow .2s}
+.field input::placeholder{color:var(--faint);font-weight:500}
+.field input:focus{outline:none;box-shadow:0 0 0 2px var(--btn)}
+.field .hint{margin:8px 2px 0;font-size:13px;color:var(--muted)}
+.card .primary{margin-top:18px}
+.note{text-align:center;font-size:13px;color:var(--muted)}
+.types-h{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 0}
+.types-h h2{font-size:18px;font-weight:800;letter-spacing:-.03em}
+.types-h span{font-size:13px;color:var(--muted)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px;list-style:none;margin:0;padding:0}
+.types li{display:flex;align-items:center;gap:10px;min-width:0;background:var(--surface);border-radius:16px;padding:12px;font-size:13.5px;font-weight:600;line-height:1.35}
+.types li span{flex:none;width:34px;height:34px;border-radius:10px;background:var(--raise);display:grid;place-items:center;font-size:18px}
+
+/* 버튼 */
+.primary,.goldbtn,.ghost{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:56px;border:0;border-radius:16px;padding:14px 18px;
+  font-size:17px;font-weight:700;text-align:center;text-decoration:none;line-height:1.35;
+  transition:transform .22s var(--ease),box-shadow .22s var(--ease),background-color .2s,opacity .2s}
+.primary{background:var(--btn);color:var(--btn-ink);background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 60%)}
+.goldbtn{position:relative;overflow:hidden;min-height:60px;font-size:17.5px;font-weight:800;color:#18261C;
+  background:linear-gradient(135deg,#EAD6A4 0%,#D4B67C 46%,#B8955A 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 30px -14px rgba(134,103,47,.75)}
+.goldbtn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);animation:shine 3.2s var(--ease) 1s infinite;pointer-events:none}
+@keyframes shine{0%{left:-60%}45%,100%{left:130%}}
+.ghost{background:var(--surface);color:var(--ink);font-size:16px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+.primary:active,.goldbtn:active,.ghost:active{transform:scale(.97)}
+.primary:disabled,.ghost:disabled{opacity:.6;cursor:progress}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two.solo{grid-template-columns:1fr}
+
+/* 질문 */
+.qtop{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.qback{display:inline-flex;align-items:center;gap:2px;min-height:44px;min-width:44px;margin-left:-6px;padding:0 12px 0 6px;border:0;border-radius:12px;background:none;color:var(--sub);font-size:15px;font-weight:600}
+.qback svg{width:20px;height:20px}
+.qcount{font-size:14px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.qcount b{color:var(--ink)}
+.pbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--green),var(--gold-g));transition:width .45s var(--ease)}
+.qbody{display:flex;flex-direction:column;gap:10px}
+.qno{margin-top:22px;font-size:14px;font-weight:800;letter-spacing:.06em;color:var(--gold)}
+.qtitle{margin:2px 0 12px;font-size:25px;line-height:1.4;font-weight:800;letter-spacing:-.04em;white-space:pre-line;outline:none}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:12px 16px;border:0;border-radius:18px;background:var(--surface);
+  box-shadow:inset 0 0 0 1.5px transparent;text-align:left;font-size:16px;font-weight:600;line-height:1.45;color:var(--ink);
+  transition:transform .2s var(--ease),background-color .2s,color .2s,box-shadow .2s}
+.opt .oe{flex:none;width:42px;height:42px;border-radius:13px;background:var(--raise);display:grid;place-items:center;font-size:22px;transition:background-color .2s}
+.opt[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);animation:pop .34s var(--ease)}
+.opt[aria-pressed="true"] .oe{background:rgba(255,255,255,.12)}
+@media (hover:hover){.opt:hover{box-shadow:inset 0 0 0 1.5px var(--faint)}.opt[aria-pressed="true"]:hover{box-shadow:none}}
+.opt:active{transform:scale(.98)}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:none}}
+
+/* 분석 중 */
+#loading{align-items:center;justify-content:center;text-align:center;min-height:62vh;gap:0}
+.spin{position:relative;width:128px;height:128px;border-radius:50%;display:grid;place-items:center;font-size:52px;background:var(--surface)}
+.spin::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--gold-g);border-right-color:var(--gold-g);animation:rot .9s linear infinite}
+.spin span{animation:bob 1s var(--ease) infinite alternate}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes bob{to{transform:translateY(-6px)}}
+.ltitle{margin-top:30px;font-size:22px;line-height:1.4;font-weight:800;letter-spacing:-.035em;white-space:pre-line}
+.lstep{margin-top:6px;min-height:1.6em;font-size:15px;color:var(--muted)}
+
+/* 결과 */
+.sharedbar{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:18px;padding:14px 16px;font-size:14.5px;line-height:1.5;color:var(--sub)}
+.sharedbar span{font-size:24px;flex:none}
+.sharedbar b{color:var(--ink)}
+.rcard{padding:22px 22px 24px;text-align:center}
+.rc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rc-brand{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--gold-g)}
+.rc-stars{font-size:15px;letter-spacing:3px;color:var(--gold-g)}
+.rc-stars .off{opacity:.28}
+.rc-who{margin-top:18px;font-size:16px;font-weight:600;color:var(--on-green-2)}
+.rc-emoji{width:112px;height:112px;margin:12px auto 0;border-radius:50%;display:grid;place-items:center;font-size:58px;line-height:1;
+  background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.14),rgba(255,255,255,.03) 70%);
+  box-shadow:inset 0 0 0 1.5px rgba(212,182,124,.6),0 16px 32px -16px rgba(0,0,0,.7)}
+.rc-name{margin-top:16px;font-size:27px;line-height:1.3;font-weight:800;letter-spacing:-.045em;color:#FFF8EA;text-wrap:balance;outline:none}
+.rc-cap{margin-top:8px;font-size:13px;font-weight:600;color:var(--gold-g)}
+.rc-desc{margin-top:14px;font-size:15px;line-height:1.7;color:var(--on-green-2);text-wrap:pretty}
+.rc-feat{margin-top:18px;padding-top:16px;border-top:1px solid rgba(212,182,124,.24);text-align:left}
+.rc-feat h3{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--gold-g)}
+.rc-feat ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rc-feat li{display:flex;gap:10px;font-size:15px;line-height:1.5;color:var(--on-green)}
+.rc-feat li::before{content:"✓";flex:none;color:var(--gold-g);font-weight:800}
+.rc-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px}
+.rc-tags span{font-size:12.5px;font-weight:700;color:var(--gold-g);background:rgba(212,182,124,.12);box-shadow:inset 0 0 0 1px rgba(212,182,124,.28);padding:5px 11px;border-radius:99px}
+.cta{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.cta-sub{text-align:center;font-size:13.5px;color:var(--sub)}
+.acts{display:flex;flex-direction:column;gap:8px}
+.mini{display:flex;flex-direction:column;gap:10px;padding:20px}
+.mini-h{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--gold)}
+.match{display:flex;align-items:center;gap:14px}
+.match .me{flex:none;width:52px;height:52px;border-radius:16px;background:var(--raise);display:grid;place-items:center;font-size:27px}
+.match b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.03em;line-height:1.4}
+.match small{display:block;font-size:14px;color:var(--muted);line-height:1.5}
+.tip p{font-size:15px;line-height:1.7;color:var(--sub)}
+.tip a{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:-6px 0 -10px;color:var(--gold);font-size:14.5px;font-weight:700;text-decoration:none}
+
+/* 꼬리 */
+.foot{padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:var(--muted)}
+
+/* 토스트 · 시트 */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);
+  padding:12px 18px;border-radius:99px;background:rgba(26,29,26,.92);color:#fff;font-size:14px;font-weight:600;box-shadow:0 10px 28px -10px rgba(0,0,0,.45);animation:toastIn .3s var(--ease)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(10,14,11,.62);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:440px;max-height:100%;overflow:auto;background:var(--surface);border-radius:26px 26px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:up .4s var(--ease)}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h2{font-size:19px;font-weight:800;letter-spacing:-.03em}
+.sheet p{font-size:14px;color:var(--muted);margin-top:-6px}
+.sheet img{display:block;width:auto;max-width:100%;max-height:56vh;aspect-ratio:9/16;margin:0 auto;border-radius:16px;box-shadow:0 10px 30px -14px rgba(0,0,0,.5);-webkit-touch-callout:default}
+
+/* 화면 전환 */
+.in{animation:scrIn .42s var(--ease) both}
+.back{animation:scrBack .42s var(--ease) both}
+@keyframes scrIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes scrBack{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+.rise>*{animation:rise .5s var(--ease) both}
+.rise>*:nth-child(2){animation-delay:.05s}.rise>*:nth-child(3){animation-delay:.1s}.rise>*:nth-child(4){animation-delay:.15s}.rise>*:nth-child(n+5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+@media (max-width:359px){
+  .hero{padding:22px 18px 20px}.hero h1{font-size:28px}.qtitle{font-size:23px}.rc-name{font-size:24px}.rcard{padding:20px 16px 22px}
+  .lead br{display:none}
+  .types li{font-size:12.5px;gap:8px;padding:10px}.types li span{width:30px;height:30px;font-size:16px}
+  .emrow{gap:4px}.emrow span{font-size:16px;border-radius:10px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="home" href="./">← 맨슐랭</a>
+  <span class="mark" aria-hidden="true">MANCHELIN</span>
+</header>
+
+<main class="wrap" id="main">
+  <noscript><p class="card">자바스크립트를 켜야 테스트를 할 수 있어요.</p></noscript>
+
+  <!-- 시작 -->
+  <section id="intro" class="scr" aria-labelledby="introTitle" hidden>
+    <div class="greencard hero">
+      <div class="hero-top">
+        <img class="hero-ic" src="icon-512.png" width="72" height="72" alt="맨슐랭 로고: 셰프 모자를 쓴 시바견">
+        <span class="stars3" aria-hidden="true">★★★</span>
+      </div>
+      <p class="eyebrow">MANCHELIN 견생 테스트</p>
+      <h1 id="introTitle">우리 개는<br>어떤 <em>미식가</em>?</h1>
+      <p class="lead">질문 8개로 알아보는 우리 아이 미식 성향. <br>가입 없이 1분이면 끝나요.</p>
+      <div class="emrow" id="emrow" aria-hidden="true"></div>
+    </div>
+    <form class="card" id="startForm" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="dogName">우리 아이 이름 <small>(선택)</small></label>
+        <input id="dogName" name="dogName" type="text" maxlength="10" placeholder="우리 아이" enterkeyhint="go" autocomplete="off" aria-describedby="nameHint">
+        <p class="hint" id="nameHint">결과 카드에 이름이 들어가요 · 최대 10자</p>
+      </div>
+      <button class="primary" type="submit" id="startBtn">테스트 시작하기</button>
+    </form>
+    <div class="types-h"><h2>8가지 미식가 타입</h2><span>우리 아이는 어디에?</span></div>
+    <ul class="types" id="typeList"></ul>
+  </section>
+
+  <!-- 질문 -->
+  <section id="quiz" class="scr" aria-label="질문" hidden>
+    <div class="qtop">
+      <button class="qback" type="button" id="qBack" aria-label="이전으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>이전
+      </button>
+      <span class="qcount" aria-hidden="true"><b id="qCur">1</b> / <span id="qTot">8</span></span>
+    </div>
+    <div class="pbar" id="pbar" role="progressbar" aria-label="질문 진행률" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"><i id="pfill"></i></div>
+    <div class="qbody" id="qbody">
+      <p class="qno" id="qNo">Q1</p>
+      <h2 class="qtitle" id="qTitle" tabindex="-1"></h2>
+      <div class="opts" id="opts" role="group" aria-labelledby="qTitle"></div>
+    </div>
+  </section>
+
+  <!-- 분석 중 -->
+  <section id="loading" class="scr" role="status" aria-live="polite" hidden>
+    <div class="spin" aria-hidden="true"><span>🍽️</span></div>
+    <p class="ltitle" id="lTitle"></p>
+    <p class="lstep" id="lStep"></p>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" class="scr" aria-labelledby="rName" hidden>
+    <div class="sharedbar" id="sharedBar" hidden><span aria-hidden="true">👀</span><p><b>친구가 공유한 결과예요.</b><br>우리 아이는 어떤 미식가일까요?</p></div>
+    <article class="greencard rcard" id="rCard">
+      <div class="rc-top"><span class="rc-brand">MANCHELIN</span><span class="rc-stars" id="rStars" role="img"></span></div>
+      <p class="rc-who" id="rWho"></p>
+      <div class="rc-emoji" id="rEmoji" aria-hidden="true"></div>
+      <h2 class="rc-name" id="rName" tabindex="-1"></h2>
+      <p class="rc-cap" id="rCap"></p>
+      <p class="rc-desc" id="rDesc"></p>
+      <div class="rc-feat"><h3>특징</h3><ul id="rTraits"></ul></div>
+      <div class="rc-tags" id="rTags"></div>
+    </article>
+    <button class="goldbtn" type="button" id="mineBtn" hidden>나도 테스트하기 →</button>
+    <div class="cta">
+      <a class="goldbtn" id="ctaBtn" href="./?from=test">우리 아이 맞춤 급여량 받기 →</a>
+      <p class="cta-sub">가입하면 몸무게에 딱 맞춘 하루 급여량을 알려드려요</p>
+    </div>
+    <div class="acts">
+      <button class="primary" type="button" id="storyBtn">스토리 이미지 저장·공유</button>
+      <div class="two"><button class="ghost" type="button" id="linkBtn">링크 공유</button><button class="ghost" type="button" id="againBtn">다시 하기</button></div>
+    </div>
+    <section class="card mini" aria-labelledby="matchH">
+      <h3 class="mini-h" id="matchH">찰떡 궁합 타입</h3>
+      <div class="match"><span class="me" id="mEmoji" aria-hidden="true"></span><div><b id="mName"></b><small id="mWhy"></small></div></div>
+    </section>
+    <section class="card mini tip" aria-labelledby="tipH">
+      <h3 class="mini-h" id="tipH">맨슐랭 팁</h3>
+      <p id="rTip"></p>
+      <a id="tipLink" href="./?from=test">몸무게로 급여량 계산하기 →</a>
+    </section>
+  </section>
+</main>
+
+<footer class="foot">맨땅컴퍼니 · 맨슐랭</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="scrim" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">스토리 이미지가 준비됐어요</h2>
+    <p id="sheetMsg">이미지를 길게 눌러 저장하거나 공유해 주세요.</p>
+    <img id="sheetImg" alt="">
+    <button class="primary" type="button" id="sheetShare" hidden>공유하기</button>
+    <a class="ghost" id="sheetSave" download="manchelin-test.png" href="#">이미지 저장</a>
+    <button class="ghost" type="button" id="sheetClose">닫기</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- 데이터 ---------- */
+var ORDER=['fine','champ','explorer','brunch','nego','somm','buffet','dish'];
+var STAR_CAP={
+  3:'그 맛을 위해 여행을 떠날 가치가 있는 미식가',
+  2:'멀리 돌아가서라도 만나고 싶은 미식가',
+  1:'자기 분야에서 아주 훌륭한 미식가'
+};
+var TYPES={
+  fine:{name:'까다로운 파인다이닝 평론가',emoji:'🧐',stars:3,
+    desc:'먹기 전에 향부터 꼼꼼히 확인하는 진정한 미식가예요. 아무거나 먹진 않지만 마음에 든 맛은 오래오래 사랑해요.',
+    card:['밥보다 냄새 검사가 먼저!','마음에 든 맛은 오래오래 사랑해요'],
+    traits:['밥보다 냄새 검사가 먼저예요','마음에 안 들면 과감히 남겨요','익숙한 맛을 오래 사랑해요'],
+    tags:['#냄새검사필수','#한알씩음미','#입맛확실'],
+    match:'brunch',matchWhy:'서두르지 않고 함께 음미하는 코스 요리 메이트',
+    tip:'사료를 바꿀 땐 기존 사료에 조금씩 섞어 7~10일에 걸쳐 천천히 바꿔 주세요. 익숙한 향이 남아 있으면 새 메뉴도 편하게 받아들여요.'},
+  champ:{name:'한 그릇 뚝딱 완밥 챔피언',emoji:'🏆',stars:2,
+    desc:'그릇이 내려오는 순간 식사 끝! 늘 깨끗하게 비워서 보는 보호자까지 배부르게 만드는 완밥의 아이콘이에요.',
+    card:['그릇 내려놓기 무섭게 완밥!','보기만 해도 배부른 먹방의 아이콘'],
+    traits:['식사 시간은 단 몇 초','가리는 음식이 거의 없어요','완밥 후 표정이 제일 행복해요'],
+    tags:['#3초완밥','#편식없음','#먹방장인'],
+    match:'dish',matchWhy:'완밥과 설거지, 식탁이 늘 반짝이는 콤비',
+    tip:'하루 급여량을 2~3번에 나눠 주거나 노즈워크 매트를 활용해 보세요. 천천히 찾아 먹는 재미에 식사 시간이 더 즐거워져요.'},
+  explorer:{name:'신메뉴 탐험가',emoji:'🧭',stars:3,
+    desc:'처음 보는 음식일수록 눈이 반짝여요. 새로운 향과 식감을 찾아다니는 호기심 가득한 미식 탐험가예요.',
+    card:['처음 보는 메뉴일수록 눈이 반짝!','새로운 향을 찾아 떠나는 호기심 만렙'],
+    traits:['새 간식 앞에서 망설임이 없어요','산책길 냄새 탐험도 진심이에요','같은 메뉴가 반복되면 금방 심심해해요'],
+    tags:['#신상킬러','#호기심만렙','#냄새탐험'],
+    match:'somm',matchWhy:'탐험가가 찾아내고 소믈리에가 감별해요',
+    tip:'새 간식은 하루 급여량 안에서 조금씩 시도해 주세요. 간식은 하루 급여량의 10% 이내로 맞추면 주식 리듬을 지키기 좋아요.'},
+  brunch:{name:'느긋한 브런치 미식가',emoji:'🥐',stars:2,
+    desc:'식사는 서두르지 않는 거예요. 몇 입 먹고 쉬고, 또 몇 입. 자기만의 페이스로 여유롭게 한 끼를 즐겨요.',
+    card:['몇 입 먹고 쉬고, 또 몇 입','자기만의 페이스로 여유롭게 즐겨요'],
+    traits:['나눠 먹는 게 기본이에요','밥보다 낮잠이 먼저일 때도 있어요','재촉하지 않으면 끝까지 먹어요'],
+    tags:['#슬로우푸드','#내페이스대로','#여유만만'],
+    match:'fine',matchWhy:'천천히 음미하는 파인다이닝 단짝',
+    tip:'밥그릇은 20~30분 뒤에 치워 주세요. 정해진 시간에 먹는 리듬이 생기면 한 끼를 더 즐겁게 마무리할 수 있어요.'},
+  nego:{name:'간식 협상가',emoji:'🤝',stars:2,
+    desc:'앉아, 손, 엎드려! 간식 앞에선 개인기가 끝없이 나와요. 원하는 걸 얻어 내는 협상력만큼은 업계 최고예요.',
+    card:['앉아, 손, 엎드려! 개인기 총출동','원하는 건 꼭 얻어 내는 협상의 달인'],
+    traits:['봉지 소리를 절대 놓치지 않아요','개인기 레퍼토리가 화려해요','"한 번 더"를 외치는 눈빛이 있어요'],
+    tags:['#개인기부자','#밀당고수','#간식레이더'],
+    match:'buffet',matchWhy:'정해진 시간에 깔끔하게 협상 타결',
+    tip:'그날 줄 간식을 하루 급여량 안에서 미리 덜어 두고, 협상할 때마다 그 안에서 꺼내 주세요. 칭찬도 간식만큼 좋은 보상이에요.'},
+  somm:{name:'보호자 눈치 9단 소믈리에',emoji:'👀',stars:3,
+    desc:'보호자 표정과 식탁 분위기를 누구보다 빨리 읽어요. 맛있는 건 보호자 얼굴만 봐도 아는 섬세한 감별사예요.',
+    card:['보호자 표정까지 읽어 내는','식탁 분위기 감별의 달인'],
+    traits:['밥 먹기 전 보호자 얼굴부터 봐요','식탁 밑 명당을 잘 알아요','조용한 눈빛 압박의 달인'],
+    tags:['#눈치9단','#눈빛압박','#식탁밑명당'],
+    match:'explorer',matchWhy:'소믈리에가 감별하고 탐험가가 도전해요',
+    tip:'식사 시간과 장소를 매일 같게 정해 주세요. 보호자 식사 시간과 조금 떨어뜨려 주면 식탁 눈치 게임이 줄어들어요.'},
+  buffet:{name:'아침형 조식 뷔페러',emoji:'🍳',stars:1,
+    desc:'밥 시간만큼은 알람보다 정확해요. 정해진 시간, 정해진 자리에서 먹는 한 끼를 가장 소중히 여기는 루틴 미식가예요.',
+    card:['밥 시간만큼은 알람보다 정확해요','같은 시간, 같은 자리가 좋은 루틴 장인'],
+    traits:['밥 시간 5분 전부터 대기해요','늘 같은 자리, 같은 그릇이 좋아요','주말에도 밥시계는 그대로예요'],
+    tags:['#인간알람','#루틴장인','#정시출근'],
+    match:'nego',matchWhy:'시간 맞춰 만나는 든든한 간식 파트너',
+    tip:'급여 시간을 매일 비슷하게 맞춰 주세요. 주말에도 평소 시간대를 지키면 하루 리듬이 흐트러지지 않아요.'},
+  dish:{name:'그릇 설거지 장인',emoji:'🧽',stars:1,
+    desc:'다 먹은 그릇도 그냥 지나치지 않아요. 마지막 한 알까지 찾아내 그릇을 반짝반짝 닦아 두는 꼼꼼함의 끝판왕이에요.',
+    card:['마지막 한 알까지 싹싹!','그릇이 반짝반짝 빛나는 꼼꼼함'],
+    traits:['빈 그릇을 한참 동안 핥아요','그릇을 밀며 더 달라고 해요','떨어진 한 알도 놓치지 않아요'],
+    tags:['#그릇광택','#마지막한알','#꼼꼼함끝판왕'],
+    match:'champ',matchWhy:'완밥과 설거지, 환상의 마무리 콤비',
+    tip:'그릇이 비었다고 바로 더 주기보다, 몸무게에 맞춘 하루 급여량을 정해 두고 그 안에서 나눠 주세요.'}
+};
+/* 각 선택지는 1~2개 타입에 점수를 더해요 (주 타입 2점, 보조 1점) */
+var QS=[
+  {t:'사료 붓는 소리가 들리면\n{N은} 어떻게 해요?',o:[
+    ['🏃','어디서든 0.1초 만에 달려와요',{champ:2,buffet:1}],
+    ['👃','냄새부터 맡으며 천천히 다가와요',{fine:2,brunch:1}],
+    ['👀','그릇보다 보호자 얼굴을 먼저 봐요',{somm:2,nego:1}],
+    ['⏰','이미 그릇 앞에 앉아 기다리고 있어요',{buffet:2,dish:1}]]},
+  {t:'{N의} 밥 먹는 속도는요?',o:[
+    ['🌪️','흡입! 몇 초 만에 끝나요',{champ:2,dish:1}],
+    ['🐢','몇 입 먹고 쉬었다가 또 먹어요',{brunch:2,fine:1}],
+    ['🔍','한 알씩 골라 가며 먹어요',{fine:2}],
+    ['🎲','그날 메뉴에 따라 완전 달라요',{explorer:2,nego:1}]]},
+  {t:'처음 보는 간식을 주면\n{N의} 반응은?',o:[
+    ['😋','망설임 없이 바로 냠!',{explorer:2,champ:1}],
+    ['🧐','한참 킁킁 검사한 뒤에 먹어요',{fine:2}],
+    ['🙋','보호자가 먼저 먹는 척해야 먹어요',{somm:2,brunch:1}],
+    ['🦴','일단 물고 자기 자리로 가져가요',{brunch:2,explorer:1}]]},
+  {t:'보호자가 간식 봉지를\n뜯으면?',o:[
+    ['🎪','앉아·손·빵야! 개인기 총출동',{nego:2,explorer:1}],
+    ['🥺','초롱초롱 눈빛으로 조용히 압박해요',{somm:2,nego:1}],
+    ['🧹','떨어지는 부스러기까지 노리며 대기해요',{dish:2,champ:1}],
+    ['😌','시큰둥, 관심 없는 척해요',{fine:2,brunch:1}]]},
+  {t:'밥을 다 먹은 {N},\n그다음은?',o:[
+    ['✨','빈 그릇을 반짝반짝 핥아요',{dish:2,champ:1}],
+    ['🥣','그릇을 코로 밀며 더 달라고 해요',{nego:2,dish:1}],
+    ['😴','배부르면 바로 낮잠 모드',{brunch:2,buffet:1}],
+    ['🚶','조금 남겨 두고 쿨하게 떠나요',{fine:2}]]},
+  {t:'{N이} 제일 좋아하는\n식사 자리는?',o:[
+    ['📍','늘 같은 자리, 같은 그릇',{buffet:2}],
+    ['🍽️','보호자 옆이나 식탁 밑',{somm:2,nego:1}],
+    ['🧩','노즈워크처럼 찾아 먹을 때',{explorer:2}],
+    ['🌍','밥만 있으면 어디든 좋아요',{champ:2,dish:1}]]},
+  {t:'밥 시간이 10분 늦어지면?',o:[
+    ['🔔','정각부터 졸졸 따라다니며 알려 줘요',{buffet:2,nego:1}],
+    ['🥄','빈 그릇을 물어 오거나 탕탕 쳐요',{dish:2,buffet:1}],
+    ['🛋️','별로 신경 안 써요',{brunch:2}],
+    ['🤫','보호자 눈을 빤히 바라보며 기다려요',{somm:2}]]},
+  {t:'산책 vs 밥,\n{N의} 선택은?',o:[
+    ['🍚','고민할 것도 없이 밥!',{champ:2,dish:1}],
+    ['🌿','산책! 새로운 냄새가 최고예요',{explorer:2}],
+    ['🍪','산책하며 받는 간식이 진짜 목적',{nego:2}],
+    ['🗓️','산책 먼저, 밥은 그다음! 순서가 중요해요',{buffet:2}]]}
+];
+var DEFAULT_NAME='우리 아이';
+var PUBLIC_URL='https://manttang1206-pixel.github.io/manttang1206/test.html';
+var FOOT_URL='manttang1206-pixel.github.io/manttang1206/test.html';
+
+/* ---------- 도우미 ---------- */
+function $(id){return document.getElementById(id)}
+function noop(){}
+function reduced(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+function cleanName(s){
+  s=String(s==null?'':s).replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF]/g,'').replace(/\s+/g,' ').trim();
+  return Array.from(s).slice(0,10).join('').trim();
+}
+/* 받침 여부: true/false, 모르면 null */
+function hasJong(word){
+  var chars=Array.from(String(word||'').replace(/[\s'"’”)\]}>.!?~]+$/,''));
+  if(!chars.length)return null;
+  var ch=chars[chars.length-1],c=ch.charCodeAt(0);
+  if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28!==0;
+  if(/[0-9]/.test(ch))return '013678'.indexOf(ch)>-1; /* 영 일 삼 육 칠 팔 */
+  if(/[a-z]/i.test(ch)){
+    var w=chars.join('').toLowerCase();
+    if(/(ng|m|n|l)$/.test(w))return true;
+    if(/[aeiouyrwsxz]$/.test(w))return false;
+    return null;
+  }
+  return null;
+}
+/* josa('콩이','은/는') → '는' · 모르면 '은(는)' */
+function josa(word,pair){
+  var p=pair.split('/'),j=hasJong(word);
+  return j===null?p[0]+'('+p[1]+')':(j?p[0]:p[1]);
+}
+function withJosa(word,pair){return word+josa(word,pair)}
+function fill(tpl,name){
+  return tpl.replace(/\{N(은|이|의)?\}/g,function(_,j){
+    if(!j)return name;
+    if(j==='의')return name+'의';
+    return withJosa(name,j==='은'?'은/는':'이/가');
+  });
+}
+function starText(n){return '★★★'.slice(0,n)}
+
+/* 점수: 높은 점수 → 주(2점) 선택 횟수 → 더 늦게 받은 주 선택 → 타입 순서 */
+function score(ans){
+  var s={},p={},l={};
+  ORDER.forEach(function(k){s[k]=0;p[k]=0;l[k]=-1});
+  ans.forEach(function(a,i){
+    var q=QS[i],o=q&&q.o[a];if(!o)return;
+    var w=o[2];for(var k in w){if(!s.hasOwnProperty(k))continue;s[k]+=w[k];if(w[k]>=2){p[k]++;l[k]=i}}
+  });
+  var best=ORDER[0];
+  ORDER.forEach(function(k){
+    if(s[k]>s[best]||(s[k]===s[best]&&(p[k]>p[best]||(p[k]===p[best]&&l[k]>l[best]))))best=k;
+  });
+  return best;
+}
+
+var toastT=0;
+function toast(msg){
+  var t=$('toast');t.textContent=msg;t.hidden=false;
+  t.style.animation='none';void t.offsetWidth;t.style.animation='';
+  clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2200);
+}
+
+/* ---------- 상태 · 화면 ---------- */
+var state={name:DEFAULT_NAME,answers:[],i:0,result:null,shared:false};
+var SCREENS=['intro','quiz','loading','result'];
+var timers=[];
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function show(id,dir){
+  SCREENS.forEach(function(s){$(s).hidden=s!==id});
+  var e=$(id);
+  e.classList.remove('in','back');
+  if(dir&&!reduced()){void e.offsetWidth;e.classList.add(dir)}
+  window.scrollTo(0,0);
+}
+function setUrl(q){
+  try{history.replaceState(null,'',location.pathname+(q||''))}catch(e){}
+}
+
+/* 시작 화면 채우기 */
+(function(){
+  var row=$('emrow'),list=$('typeList');
+  ORDER.forEach(function(k){
+    var t=TYPES[k];
+    row.appendChild(el('span',null,t.emoji));
+    var li=el('li');li.appendChild(el('span',null,t.emoji));
+    li.firstChild.setAttribute('aria-hidden','true');
+    li.appendChild(document.createTextNode(t.name));
+    list.appendChild(li);
+  });
+  $('qTot').textContent=QS.length;
+  $('pbar').setAttribute('aria-valuemax',QS.length);
+})();
+
+function goIntro(prefill,dir){
+  clearTimers();
+  state.result=null;state.shared=false;
+  $('dogName').value=prefill||'';
+  setUrl('');
+  show('intro',dir);
+}
+$('startForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var n=cleanName($('dogName').value);
+  $('dogName').value=n;
+  state.name=n||DEFAULT_NAME;
+  state.answers=[];state.i=0;
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  renderQ('in');
+  show('quiz',null);
+  focusTitle();
+});
+
+/* ---------- 질문 ---------- */
+var locked=false;
+function focusTitle(){try{$('qTitle').focus({preventScroll:true})}catch(e){$('qTitle').focus()}}
+function renderQ(dir){
+  var q=QS[state.i],n=state.i+1,box=$('opts');
+  $('qCur').textContent=n;
+  $('qNo').textContent='Q'+n;
+  var pb=$('pbar');pb.setAttribute('aria-valuenow',n);pb.setAttribute('aria-valuetext',QS.length+'개 중 '+n+'번째 질문');
+  $('pfill').style.width=(n/QS.length*100)+'%';
+  $('qTitle').textContent=fill(q.t,state.name);
+  $('qBack').setAttribute('aria-label',state.i===0?'처음 화면으로':'이전 질문으로');
+  box.textContent='';
+  q.o.forEach(function(o,k){
+    var b=el('button','opt');b.type='button';
+    b.setAttribute('aria-pressed',state.answers[state.i]===k?'true':'false');
+    var em=el('span','oe',o[0]);em.setAttribute('aria-hidden','true');
+    b.appendChild(em);b.appendChild(el('span',null,o[1]));
+    b.addEventListener('click',function(){choose(k)});
+    box.appendChild(b);
+  });
+  var body=$('qbody');body.classList.remove('in','back');
+  if(dir&&!reduced()){void body.offsetWidth;body.classList.add(dir)}
+}
+function choose(k){
+  if(locked)return;locked=true;
+  state.answers[state.i]=k;
+  Array.prototype.forEach.call($('opts').children,function(b,j){b.setAttribute('aria-pressed',j===k?'true':'false')});
+  timers.push(setTimeout(function(){
+    locked=false;
+    if(state.i<QS.length-1){state.i++;renderQ('in');window.scrollTo(0,0);focusTitle()}
+    else finish();
+  },reduced()?120:280));
+}
+$('qBack').addEventListener('click',function(){
+  if(locked)return;
+  if(state.i===0){goIntro(state.name===DEFAULT_NAME?'':state.name,'back');return}
+  state.i--;renderQ('back');focusTitle();
+});
+
+/* ---------- 분석 · 결과 ---------- */
+function finish(){
+  var key=score(state.answers.slice(0,QS.length));
+  var steps=['냄새 검사 중…','취향 분석 중…','별점 매기는 중…'];
+  $('lTitle').textContent=fill('{N의} 미식 취향을\n분석하고 있어요',state.name);
+  $('lStep').textContent=steps[0];
+  show('loading','in');
+  var rm=reduced(),dur=rm?450:1200;
+  if(!rm){
+    timers.push(setTimeout(function(){$('lStep').textContent=steps[1]},400));
+    timers.push(setTimeout(function(){$('lStep').textContent=steps[2]},800));
+  }
+  timers.push(setTimeout(function(){showResult(key,state.name,false)},dur));
+}
+
+function showResult(key,name,shared){
+  var t=TYPES[key];if(!t)return;
+  state.result=key;state.name=name;state.shared=shared;
+  $('rWho').textContent=withJosa(name,'은/는');
+  $('rEmoji').textContent=t.emoji;
+  $('rName').textContent=t.name;
+  var st=$('rStars');st.textContent='';
+  st.appendChild(document.createTextNode(starText(t.stars)));
+  if(t.stars<3)st.appendChild(el('span','off','★★★'.slice(t.stars)));
+  st.setAttribute('aria-label','맨슐랭 별 '+t.stars+'개 (3개 만점)');
+  $('rCap').textContent=starText(t.stars)+' '+STAR_CAP[t.stars];
+  $('rDesc').textContent=t.desc;
+  var ul=$('rTraits');ul.textContent='';
+  t.traits.forEach(function(s){ul.appendChild(el('li',null,s))});
+  var tg=$('rTags');tg.textContent='';
+  t.tags.forEach(function(s){tg.appendChild(el('span',null,s))});
+  var m=TYPES[t.match];
+  $('mEmoji').textContent=m.emoji;$('mName').textContent=m.name;$('mWhy').textContent=t.matchWhy;
+  $('rTip').textContent=t.tip;
+  var app='./?from=test&t='+encodeURIComponent(key);
+  $('ctaBtn').href=app;$('tipLink').href=app;
+  /* 공유받은 결과면 "나도 테스트하기"를 맨 앞에 */
+  $('sharedBar').hidden=!shared;
+  $('mineBtn').hidden=!shared;
+  $('againBtn').hidden=shared;
+  $('againBtn').parentNode.classList.toggle('solo',shared);
+  $('ctaBtn').className=shared?'primary':'goldbtn';
+  $('storyBtn').className=shared?'ghost':'primary';
+  setUrl('?r='+encodeURIComponent(key)+'&n='+encodeURIComponent(name));
+  var r=$('result');
+  r.classList.toggle('rise',!reduced());
+  show('result',null);
+  if(!shared){try{$('rName').focus({preventScroll:true})}catch(e){}}
+  prepareStory();
+}
+
+$('againBtn').addEventListener('click',function(){goIntro(state.name===DEFAULT_NAME?'':state.name,'back')});
+$('mineBtn').addEventListener('click',function(){goIntro('','in')});
+
+/* ---------- 링크 공유 ---------- */
+function shareUrl(){
+  var base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:PUBLIC_URL;
+  return base+'?r='+encodeURIComponent(state.result)+'&n='+encodeURIComponent(state.name);
+}
+function copyText(s){
+  function legacy(){
+    var ta=el('textarea');ta.value=s;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);ta.select();var ok=false;
+    try{ok=document.execCommand('copy')}catch(e){}
+    ta.remove();return ok;
+  }
+  var p=(navigator.clipboard&&window.isSecureContext)?navigator.clipboard.writeText(s):Promise.reject();
+  return p.then(function(){return true},function(){return legacy()});
+}
+$('linkBtn').addEventListener('click',function(){
+  var t=TYPES[state.result];if(!t)return;
+  var url=shareUrl();
+  var text=withJosa(state.name,'은/는')+' "'+t.name+'" '+t.emoji+' 우리 개는 어떤 미식가일까요? 맨슐랭 견생 테스트로 확인해 보세요!';
+  function fallback(){copyText(url).then(function(ok){toast(ok?'링크를 복사했어요':'링크를 복사하지 못했어요')})}
+  if(navigator.share){
+    navigator.share({title:'맨슐랭 견생 테스트',text:text,url:url}).catch(function(e){if(e&&e.name==='AbortError')return;fallback()});
+  }else fallback();
+});
+
+/* ---------- 스토리 이미지 (1080×1920) ---------- */
+var FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Pretendard Variable","Noto Sans KR","Malgun Gothic",sans-serif';
+var EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif';
+var GOLD='#D4B67C',CREAM='#FFF8EA';
+function F(w,s){return w+' '+s+'px '+FONT}
+var iconP=null;
+function getIcon(){
+  if(iconP)return iconP;
+  iconP=new Promise(function(res){
+    var im=new Image(),done=false;
+    function fin(v){if(!done){done=true;res(v)}}
+    im.onload=function(){
+      /* file:// 등에서 캔버스가 더럽혀지면 아이콘 없이 그려요 */
+      try{var c=document.createElement('canvas');c.width=c.height=1;var x=c.getContext('2d');x.drawImage(im,0,0,1,1);x.getImageData(0,0,1,1);fin(im)}catch(e){fin(null)}
+    };
+    im.onerror=function(){fin(null)};
+    setTimeout(function(){fin(null)},2500);
+    im.src='icon-512.png';
+  });
+  return iconP;
+}
+function rrect(x,X,Y,w,h,r){
+  x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();
+}
+function goldGrad(x,x0,x1){
+  var g=x.createLinearGradient(x0,0,x1,0);
+  g.addColorStop(0,'#F0DDAE');g.addColorStop(.5,'#D4B67C');g.addColorStop(1,'#B8955A');return g;
+}
+function spaced(x,text,cx,y,sp){
+  var ch=Array.from(text),ws=ch.map(function(c){return x.measureText(c).width});
+  var tot=ws.reduce(function(a,b){return a+b},0)+sp*(ch.length-1),px=cx-tot/2;
+  var al=x.textAlign;x.textAlign='left';
+  ch.forEach(function(c,i){x.fillText(c,px,y);px+=ws[i]+sp});
+  x.textAlign=al;return tot;
+}
+function fit(x,text,weight,size,maxW,min){
+  x.font=F(weight,size);
+  while(size>min&&x.measureText(text).width>maxW){size-=2;x.font=F(weight,size)}
+  return size;
+}
+/* 단어 기준으로 두 줄을 고르게 나눠요 */
+function balance(x,text,maxW){
+  if(x.measureText(text).width<=maxW)return [text];
+  var w=text.split(' ');if(w.length<2)return [text];
+  var best=null,bw=1e9;
+  for(var i=1;i<w.length;i++){
+    var a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),m=Math.max(x.measureText(a).width,x.measureText(b).width);
+    if(m<bw){bw=m;best=[a,b]}
+  }
+  return best;
+}
+function drawStory(t,name){
+  var ready=(document.fonts&&document.fonts.ready)?Promise.resolve(document.fonts.ready).catch(noop):Promise.resolve();
+  return Promise.all([ready,getIcon()]).then(function(r){
+    var icon=r[1],W=1080,H=1920,cx=W/2;
+    var c=document.createElement('canvas');c.width=W;c.height=H;
+    var x=c.getContext('2d');
+    x.textAlign='center';x.textBaseline='alphabetic';
+    /* 배경: 깊은 숲색 + 금빛 */
+    var g=x.createLinearGradient(W*.15,0,W*.85,H);
+    g.addColorStop(0,'#35523F');g.addColorStop(.45,'#243A2C');g.addColorStop(1,'#101A14');
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    var rg=x.createRadialGradient(W,0,0,W,0,W*1.15);
+    rg.addColorStop(0,'rgba(212,182,124,.30)');rg.addColorStop(.6,'rgba(212,182,124,0)');
+    x.fillStyle=rg;x.fillRect(0,0,W,H);
+    rg=x.createRadialGradient(0,H,0,0,H,W*1.25);
+    rg.addColorStop(0,'rgba(0,0,0,.38)');rg.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=rg;x.fillRect(0,0,W,H);
+    rrect(x,54,54,W-108,H-108,56);x.strokeStyle='rgba(212,182,124,.4)';x.lineWidth=3;x.stroke();
+    rrect(x,70,70,W-140,H-140,44);x.strokeStyle='rgba(212,182,124,.14)';x.lineWidth=2;x.stroke();
+
+    /* 머리: 로고 + MANCHELIN 견생 테스트 */
+    var iy=272,ir=64;
+    x.beginPath();x.arc(cx,iy,ir+7,0,Math.PI*2);x.fillStyle='rgba(212,182,124,.16)';x.fill();
+    x.lineWidth=4;x.strokeStyle=GOLD;x.stroke();
+    if(icon){
+      x.save();x.beginPath();x.arc(cx,iy,ir,0,Math.PI*2);x.clip();
+      x.fillStyle='#F6F1E6';x.fillRect(cx-ir,iy-ir,ir*2,ir*2);
+      x.drawImage(icon,cx-ir,iy-ir,ir*2,ir*2);x.restore();
+    }else{
+      x.font='76px '+EMOJI_FONT;x.textBaseline='middle';x.fillStyle=CREAM;x.fillText('🐶',cx,iy+4);x.textBaseline='alphabetic';
+    }
+    x.font=F(800,46);x.fillStyle=goldGrad(x,cx-260,cx+260);spaced(x,'MANCHELIN',cx,412,16);
+    x.font=F(700,36);x.fillStyle=GOLD;spaced(x,'견생 테스트',cx,464,4);
+
+    /* 본문: 높이를 재서 가운데 정렬 */
+    var who=withJosa(name,'은/는');
+    var nameSize=84;x.font=F(800,nameSize);
+    var lines=balance(x,t.name,900);
+    lines.forEach(function(l){nameSize=Math.min(nameSize,fit(x,l,800,nameSize,900,56))});
+    x.font=F(800,nameSize);
+    var lh=Math.round(nameSize*1.2);
+    var tags=t.tags,tagSize=32;
+    function tagsW(s){x.font=F(700,s);return tags.reduce(function(a,s2){return a+x.measureText(s2).width+52},0)+14*(tags.length-1)}
+    while(tagSize>24&&tagsW(tagSize)>900)tagSize-=2;
+    var EM=280,heights=[70,26,EM,44,lines.length*lh,22,70,12,40,46,124,46,64];
+    var total=heights.reduce(function(a,b){return a+b},0);
+    var top=528,bottom=1614,y=top+Math.max(0,(bottom-top-total)/2);
+
+    var ws=fit(x,who,600,58,880,36);x.fillStyle='rgba(243,237,225,.86)';x.fillText(who,cx,y+56);
+    y+=70+26;
+    /* 이모지 원 */
+    var ey=y+EM/2,er=EM/2;
+    var eg=x.createRadialGradient(cx,ey-er*.4,10,cx,ey,er);
+    eg.addColorStop(0,'rgba(255,255,255,.16)');eg.addColorStop(1,'rgba(255,255,255,.03)');
+    x.beginPath();x.arc(cx,ey,er,0,Math.PI*2);x.fillStyle=eg;x.fill();
+    x.lineWidth=4;x.strokeStyle='rgba(212,182,124,.7)';x.stroke();
+    x.beginPath();x.arc(cx,ey,er+18,0,Math.PI*2);x.lineWidth=2;x.strokeStyle='rgba(212,182,124,.22)';x.stroke();
+    x.font='160px '+EMOJI_FONT;x.textBaseline='middle';x.fillStyle=CREAM;x.fillText(t.emoji,cx,ey+8);x.textBaseline='alphabetic';
+    y+=EM+44;
+    /* 타입 이름 */
+    x.font=F(800,nameSize);x.fillStyle=CREAM;
+    lines.forEach(function(l,i){x.fillText(l,cx,y+nameSize*.92+i*lh)});
+    y+=lines.length*lh+22;
+    /* 별 */
+    x.font=F(400,64);
+    var sw=x.measureText('★').width,sp=18,tot=sw*3+sp*2,sx=cx-tot/2;
+    x.textAlign='left';
+    for(var i=0;i<3;i++){x.fillStyle=i<t.stars?goldGrad(x,sx,sx+tot):'rgba(212,182,124,.24)';x.fillText('★',sx+i*(sw+sp),y+58)}
+    x.textAlign='center';
+    y+=70+12;
+    fit(x,STAR_CAP[t.stars],600,32,880,24);x.fillStyle='rgba(212,182,124,.92)';x.fillText(STAR_CAP[t.stars],cx,y+32);
+    y+=40+46;
+    /* 설명 두 줄 */
+    x.fillStyle='rgba(243,237,225,.9)';
+    t.card.forEach(function(l,i){fit(x,l,500,42,900,30);x.fillText(l,cx,y+44+i*62)});
+    y+=124+46;
+    /* 해시태그 */
+    var tw=tagsW(tagSize),tx=cx-tw/2;x.font=F(700,tagSize);
+    tags.forEach(function(s){
+      var w=x.measureText(s).width+52;
+      rrect(x,tx,y,w,64,32);x.fillStyle='rgba(212,182,124,.13)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(212,182,124,.4)';x.stroke();
+      x.fillStyle=GOLD;x.fillText(s,tx+w/2,y+32+tagSize*.36);
+      tx+=w+14;
+    });
+
+    /* 꼬리 */
+    x.strokeStyle='rgba(212,182,124,.45)';x.lineWidth=2;
+    x.beginPath();x.moveTo(cx-70,1650);x.lineTo(cx+70,1650);x.stroke();
+    x.font=F(800,42);x.fillStyle=goldGrad(x,cx-200,cx+200);x.fillText('나도 해보기 →',cx,1716);
+    fit(x,FOOT_URL,500,30,880,22);x.fillStyle='rgba(243,237,225,.7)';x.fillText(FOOT_URL,cx,1766);
+    return c;
+  });
+}
+function toBlob(c){
+  return new Promise(function(res,rej){
+    try{
+      if(c.toBlob){c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/png');return}
+      var d=atob(c.toDataURL('image/png').split(',')[1]),u=new Uint8Array(d.length);
+      for(var i=0;i<d.length;i++)u[i]=d.charCodeAt(i);
+      res(new Blob([u],{type:'image/png'}));
+    }catch(e){rej(e)}
+  });
+}
+var story={id:null,blob:null,p:null};
+function storyId(){return state.result+'|'+state.name}
+function prepareStory(){
+  var id=storyId();
+  if(story.id===id&&story.p)return story.p;
+  story.id=id;story.blob=null;
+  story.p=drawStory(TYPES[state.result],state.name).then(toBlob).then(function(b){if(story.id===id)story.blob=b;return b});
+  story.p.catch(function(){if(story.id===id)story.p=null});
+  return story.p;
+}
+function storyFile(blob){
+  try{return new File([blob],'manchelin-test-'+state.result+'.png',{type:'image/png'})}catch(e){return null}
+}
+function canShareFile(f){
+  if(!f||!navigator.share||!navigator.canShare)return false;
+  try{return navigator.canShare({files:[f]})}catch(e){return false}
+}
+/* 맨슐랭 앱 안에서는 폰의 공유 창으로 (인스타 스토리·사진첩 저장) */
+function nativeShare(blob){
+  var C=window.Capacitor,P=C&&C.Plugins;
+  if(!P||!P.Share||!P.Filesystem||!C.isNativePlatform||!C.isNativePlatform())return null;
+  return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=no;r.readAsDataURL(blob)})
+    .then(function(b64){return P.Filesystem.writeFile({path:'manchelin-test-'+state.result+'.png',data:b64,directory:'CACHE'})})
+    .then(function(w){return P.Share.share({title:'맨슐랭 견생 테스트',files:[w.uri]})});
+}
+function deliver(blob){
+  var ns=nativeShare(blob);
+  if(ns){ns.catch(function(e){if(/cancel/i.test(String(e&&e.message||e)))return;openSheet(blob,false)});return}
+  var f=storyFile(blob);
+  if(canShareFile(f)){
+    navigator.share({files:[f],title:'맨슐랭 견생 테스트'}).catch(function(e){
+      if(e&&e.name==='AbortError')return;
+      openSheet(blob,true); /* 사용자 동작이 끊겼으면 시트에서 다시 공유 */
+    });
+    return;
+  }
+  /* 파일 공유가 안 되면 내려받기 + 미리보기(길게 눌러 저장) */
+  var url=URL.createObjectURL(blob),a=el('a');
+  a.href=url;a.download='manchelin-test-'+state.result+'.png';a.style.display='none';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  openSheet(blob,false);
+}
+$('storyBtn').addEventListener('click',function(){
+  var b=$('storyBtn');
+  if(story.blob&&story.id===storyId()){deliver(story.blob);return}
+  var label=b.textContent;b.disabled=true;b.textContent='이미지 만드는 중…';
+  prepareStory().then(function(blob){b.disabled=false;b.textContent=label;deliver(blob)},
+    function(){b.disabled=false;b.textContent=label;toast('이미지를 만들지 못했어요. 다시 눌러 주세요')});
+});
+
+/* 미리보기 시트 */
+var sheetUrl=null,sheetBlob=null,lastFocus=null;
+function openSheet(blob,canShare){
+  closeSheet(true);
+  sheetBlob=blob;sheetUrl=URL.createObjectURL(blob);
+  var t=TYPES[state.result];
+  var img=$('sheetImg');img.src=sheetUrl;img.alt=withJosa(state.name,'은/는')+' '+t.name+' - 맨슐랭 견생 테스트 스토리 이미지';
+  $('sheetSave').href=sheetUrl;$('sheetSave').download='manchelin-test-'+state.result+'.png';
+  $('sheetShare').hidden=!canShare;
+  $('sheetMsg').textContent=canShare?'공유하기를 누르거나, 이미지를 길게 눌러 저장해 주세요.':'저장이 안 되면 이미지를 길게 눌러 저장해 주세요.';
+  lastFocus=document.activeElement;
+  $('sheet').hidden=false;
+  (canShare?$('sheetShare'):$('sheetClose')).focus();
+}
+function closeSheet(silent){
+  if($('sheet').hidden&&!sheetUrl)return;
+  $('sheet').hidden=true;
+  if(sheetUrl){var u=sheetUrl;setTimeout(function(){URL.revokeObjectURL(u)},1000);sheetUrl=null}
+  if(!silent&&lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+$('sheetClose').addEventListener('click',function(){closeSheet()});
+$('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))closeSheet()});
+$('sheetShare').addEventListener('click',function(){
+  var f=sheetBlob&&storyFile(sheetBlob);
+  if(canShareFile(f))navigator.share({files:[f],title:'맨슐랭 견생 테스트'}).then(function(){closeSheet()},noop);
+});
+document.addEventListener('keydown',function(e){
+  if($('sheet').hidden)return;
+  if(e.key==='Escape'){closeSheet();return}
+  if(e.key==='Tab'){
+    var f=Array.prototype.filter.call($('sheet').querySelectorAll('button,a[href]'),function(n){return !n.hidden&&n.offsetParent!==null});
+    if(!f.length)return;
+    var a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  }
+});
+
+/* ---------- 시작 ---------- */
+var qp=new URLSearchParams(location.search),rk=qp.get('r');
+if(rk&&TYPES.hasOwnProperty(rk)){
+  showResult(rk,cleanName(qp.get('n'))||DEFAULT_NAME,true);
+}else{
+  show('intro',null);
+}
+
+/* 테스트·디버그용 (읽기 전용) */
+window.MANCHELIN_TEST=Object.freeze({types:TYPES,order:ORDER,questions:QS,score:score,josa:josa,drawStory:drawStory,cleanName:cleanName});
+})();
+</script>
+</body>
+</html>

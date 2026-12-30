@@ -89,8 +89,10 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>우리 아이 사진을 올려 홈 화면과 회원 선물 밥그릇에 넣기 위해 사진을 사용해요.</string>
+	<string>우리 아이 사진과 완밥 인증 사진을 올리기 위해 사진을 사용해요.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>견생 테스트·연말 결산 카드 이미지를 사진첩에 저장하기 위해 사용해요.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>우리 아이 사진을 바로 찍어 올리기 위해 카메라를 사용해요.</string>
+	<string>우리 아이 사진과 빈 밥그릇 인증 사진을 바로 찍어 올리기 위해 카메라를 사용해요.</string>
 </dict>
 </plist>

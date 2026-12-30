@@ -118,9 +118,9 @@ console.log('\n[2] 기존 회원 화면');
     must(await pg.$('.ink.seal3, .slot.on'), '찍힌 스탬프가 보여야 해요');
   });
   await shot(pg, '02-home-member');
-  await step('새 홈: 스탬프 링 · 바로가기 4개', async () => {
+  await step('새 홈: 스탬프 링 · 바로가기 5개 (완밥 포함)', async () => {
     must(await pg.$('#orbit .ring .rs.on'), '스탬프 링에 채워진 칸이 있어야 해요');
-    must((await pg.$$('#quick button')).length === 4, '바로가기 4개');
+    must((await pg.$$('#quick button')).length === 5, '바로가기 5개');
     await pg.click('#orbit .ring'); await sheetOpen(pg);
     must(await pg.$('#sheet .stsheet'), '링을 누르면 회원 혜택 시트');
     await closeSheet(pg);
@@ -237,6 +237,23 @@ console.log('\n[3] 관리자 화면');
     await step('탭: ' + tab, async () => { await pg.click('text=' + tab); await pg.waitForTimeout(300); });
   }
   await shot(pg, '07-admin');
+  await step('스크립트 오류 없음', () => must(!errs.length, errs.join(' | ')));
+  await pg.close();
+}
+
+// ───────────────── 3-2. 견생 테스트 (가입 없이) ─────────────────
+console.log('\n[3-2] 견생 테스트');
+{
+  const errs = [];
+  const pg = await newPage(errs);
+  await pg.goto(docs('test.html'));
+  await step('8문항 → 결과 → 가입 버튼', async () => {
+    await pg.fill('#dogName', '콩이');
+    await pg.click('#startBtn');
+    for (let i = 0; i < 8; i++) { await pg.waitForSelector('#opts button', { state: 'visible' }); await pg.click('#opts button >> nth=' + (i % 3)); await pg.waitForTimeout(450); }
+    await pg.waitForSelector('#result:not([hidden])', { timeout: 6000 });
+    must(/from=test/.test(await pg.getAttribute('#ctaBtn', 'href')), '가입 버튼 링크');
+  });
   await step('스크립트 오류 없음', () => must(!errs.length, errs.join(' | ')));
   await pg.close();
 }

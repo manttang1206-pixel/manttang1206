@@ -187,6 +187,7 @@ td.wrap2{white-space:normal;min-width:160px}
       <button role="tab" data-tab="metrics" aria-selected="false">성장 지표</button>
       <button role="tab" data-tab="coupons" aria-selected="false">명함 쿠폰</button>
       <button role="tab" data-tab="reviews" aria-selected="false">후기 <span class="cnt" id="rvCnt"></span></button>
+      <button role="tab" data-tab="bowls" aria-selected="false">완밥 피드 <span class="cnt" id="bwCnt"></span></button>
     </nav>
 
     <section id="tab-customers" class="col">
@@ -236,6 +237,11 @@ td.wrap2{white-space:normal;min-width:160px}
     <section id="tab-reviews" hidden>
       <p style="color:var(--muted);font-size:13px;margin:0 0 12px">구매한 고객이 쓴 후기예요. <b>[앱에 보이기]</b>를 누른 후기만 앱의 '맨슐랭 사료 정보' 화면에 나와요 (이름은 첫 글자만). 고객이 고치면 다시 승인 대기로 돌아와요.</p>
       <div id="rvBox"></div>
+    </section>
+    <section id="tab-bowls" hidden>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 12px">회원이 올린 빈 밥그릇 사진이에요. <b>신고가 3번 쌓이면 자동으로 숨겨지고</b> 대표님 폰으로 알림이 가요. 앱 심사 기준상 <b>신고된 글은 24시간 안에</b> 확인해 주세요. 규칙(사람 얼굴·개인정보·광고·불쾌한 사진)에 어긋나면 [삭제], 괜찮으면 [다시 보이기].</p>
+      <div class="chips" style="margin-bottom:10px"><button class="chip" id="bwOnly" aria-pressed="true">신고된 글만</button><button class="chip" id="bwAll" aria-pressed="false">최근 글 전체</button></div>
+      <div id="bwBox"></div>
     </section>
     <section id="tab-coupons" hidden>
       <div class="cpmk">
@@ -318,7 +324,7 @@ async function load(quiet){
   const q=await sb.from('inquiries').select('*').order('created_at',{ascending:false}).limit(300);Q=q.error?[]:q.data;
   const paid=O.filter(x=>SHIPPABLE.includes(x.status)).length;
   if(quiet&&lastPaid!==null&&paid>lastPaid){toast('🔔 새 주문 '+(paid-lastPaid)+'건이 들어왔어요');document.title='(새 주문) 맨슐랭 관리자'}
-  lastPaid=paid;show();watch();loadReviews().catch(()=>{});
+  lastPaid=paid;show();watch();loadReviews().catch(()=>{});if(BW_ONLY)loadBowls().catch(()=>{});
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')document.title='맨슐랭 관리자'});
 $('refresh').onclick=()=>MOCK?(mockData(),show(),toast('새로고침했어요')):load().then(()=>toast('새로고침했어요'));
@@ -503,7 +509,7 @@ function renderMetrics(){renderErrs();
     '<p style="color:var(--muted);font-size:12px;margin-top:12px">회사를 팔거나 투자를 받을 때 가장 먼저 보는 숫자예요: 재구매율, 고객 1명당 매출, 정기배송 유지율, 코호트 재구매.</p>';
 }
 document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',String(x===t)));
-  ['customers','orders','dormant','inq','metrics','coupons','reviews'].forEach(k=>$('tab-'+k).hidden=k!==t.dataset.tab);if(t.dataset.tab==='coupons')loadCoupons();if(t.dataset.tab==='reviews')loadReviews()});
+  ['customers','orders','dormant','inq','metrics','coupons','reviews','bowls'].forEach(k=>$('tab-'+k).hidden=k!==t.dataset.tab);if(t.dataset.tab==='coupons')loadCoupons();if(t.dataset.tab==='reviews')loadReviews();if(t.dataset.tab==='bowls')loadBowls()});
 
 // ---------- 후기 ----------
 let RV=null;
@@ -521,6 +527,26 @@ async function loadReviews(){
   $('rvBox').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('이 후기를 지울까요? 되돌릴 수 없어요'))return;
     if(!MOCK){const q=await sb.from('reviews').delete().eq('id',b.dataset.del);if(q.error)return toast('지우지 못했어요: '+q.error.message)}RV=RV.filter(x=>x.id!==b.dataset.del);loadReviews()});
 }
+// ---------- 완밥 피드 (신고·숨기기·삭제) ----------
+let BW=null,BW_ONLY=true;
+async function loadBowls(){
+  if(MOCK){BW=BW||[{id:'b1',pet_name:'코코',pet_breed:'말티즈',photo_path:'',caption:'오늘도 싹싹',hidden:true,reports:3,created_at:new Date(),owner_name:'김보호',reasons:'광고·스팸, 기타'}]}
+  else{const r=await sb.rpc('admin_bowl_list',{only_reported:BW_ONLY});if(r.error)return $('bwBox').innerHTML='<p class="empty">불러오지 못했어요: '+esc(r.error.message)+'</p>';BW=r.data||[]}
+  const rep=BW.filter(x=>x.reports>0).length;$('bwCnt').textContent=BW_ONLY?(rep||''):'';
+  const url=p=>p?cfg.supabaseUrl+'/storage/v1/object/public/bowls/'+p:'';
+  $('bwBox').innerHTML=BW.length?BW.map(b=>'<div class="rvrow"><div>'+(b.photo_path?'<a href="'+esc(url(b.photo_path))+'" target="_blank" rel="noopener"><img alt="" src="'+esc(url(b.photo_path))+'"></a>':'')+'</div><div>'+
+      '<span class="pill '+(b.hidden?'':'ok')+'">'+(b.hidden?'숨김':'보이는 중')+'</span> '+(b.reports?'<span class="pill" style="background:#fbe9e4;color:#B0482F">신고 '+b.reports+'</span>':'')+
+      '<p>'+esc(b.caption||'(글 없음)')+'</p><span class="meta">'+esc([b.pet_name,b.pet_breed].filter(Boolean).join(' · '))+' · '+esc(b.owner_name||'')+' · '+ymd(b.created_at)+(b.reasons?' · 신고 이유: '+esc(b.reasons):'')+'</span></div>'+
+      '<div class="act"><button class="btn sm'+(b.hidden?'':' ghost')+'" data-bh="'+b.id+'">'+(b.hidden?'다시 보이기':'숨기기')+'</button><button class="btn ghost sm" data-bd="'+b.id+'" style="color:var(--warn)">삭제</button></div></div>').join('')
+    :'<p class="empty">'+(BW_ONLY?'신고된 글이 없어요 👍':'아직 올라온 완밥이 없어요')+'</p>';
+  $('bwBox').querySelectorAll('[data-bh]').forEach(x=>x.onclick=async()=>{const b=BW.find(y=>y.id===x.dataset.bh);const v=!b.hidden;
+    if(!MOCK){const q=await sb.from('bowl_posts').update({hidden:v}).eq('id',b.id);if(q.error)return toast('저장하지 못했어요: '+q.error.message)}b.hidden=v;toast(v?'숨겼어요':'다시 보이게 했어요');loadBowls()});
+  $('bwBox').querySelectorAll('[data-bd]').forEach(x=>x.onclick=async()=>{if(!confirm('이 사진을 지울까요? 되돌릴 수 없어요'))return;const b=BW.find(y=>y.id===x.dataset.bd);
+    if(!MOCK){const q=await sb.from('bowl_posts').delete().eq('id',b.id);if(q.error)return toast('지우지 못했어요: '+q.error.message);if(b.photo_path)await sb.storage.from('bowls').remove([b.photo_path]).catch(()=>{})}
+    BW=BW.filter(y=>y.id!==b.id);toast('지웠어요');loadBowls()});
+}
+$('bwOnly').onclick=()=>{BW_ONLY=true;$('bwOnly').setAttribute('aria-pressed','true');$('bwAll').setAttribute('aria-pressed','false');loadBowls()};
+$('bwAll').onclick=()=>{BW_ONLY=false;$('bwAll').setAttribute('aria-pressed','true');$('bwOnly').setAttribute('aria-pressed','false');loadBowls()};
 // ---------- 명함 쿠폰 ----------
 const APP_URL='https://manttang1206-pixel.github.io/manttang1206/';
 let CP=null;

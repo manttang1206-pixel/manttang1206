@@ -201,7 +201,7 @@
   async function registerCard() {
     await ready(); await loadToss();
     var st = S(), base = location.origin + location.pathname;
-    var tp = window.TossPayments(cfg.tossClientKey);
+    var tp = window.TossPayments(uid && uid === cfg.reviewerId && cfg.tossTestClientKey ? cfg.tossTestClientKey : cfg.tossClientKey);
     await tp.payment({ customerKey: uid }).requestBillingAuth({
       method: 'CARD', successUrl: base + '?billing=ok', failUrl: base + '?billing=fail',
       customerName: st.owner && st.owner.name, customerEmail: st.owner && st.owner.email || undefined

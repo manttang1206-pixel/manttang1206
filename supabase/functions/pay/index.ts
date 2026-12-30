@@ -2,6 +2,7 @@
 // 요청: { qty, useCredit, subscribe?: { weeks } }
 // 필요한 비밀값: TOSS_SECRET_KEY
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+const REVIEWER = "65c597eb-e515-4ecf-bd48-35ee6cec6f69"; // 토스 심사용 계정: 테스트 키로만 결제돼요
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -18,13 +19,14 @@ Deno.serve(async (req) => {
   const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   let orderId: string | null = null;
   try {
-    const secret = Deno.env.get("TOSS_SECRET_KEY");
-    if (!secret) return json({ error: "결제 설정이 아직 안 됐어요 (TOSS_SECRET_KEY)" }, 500);
     const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
       global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
     });
     const { data: { user } } = await userClient.auth.getUser();
     if (!user) return json({ error: "로그인이 필요해요" }, 401);
+    const isTest = user.id === REVIEWER;
+    const secret = Deno.env.get(isTest ? "TOSS_TEST_SECRET_KEY" : "TOSS_SECRET_KEY");
+    if (!secret) return json({ error: "결제 설정이 아직 안 됐어요" }, 500);
 
     const body = await req.json();
     const qty = Math.trunc(Number(body.qty));
@@ -48,7 +50,7 @@ Deno.serve(async (req) => {
     const { data: q, error: qe } = await db.rpc("quote_for", { cid: user.id, qty, use_credit: useCredit });
     if (qe) return json({ error: qe.message }, 400);
 
-    const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit, method: "SAVED_CARD" };
+    const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit, method: "SAVED_CARD", ...(isTest ? { test: true } : {}) };
     const ins = await db.from("orders").insert({
       customer_id: user.id, qty, unit_price: q.unit, shipping: q.ship, amount: q.amount, discounts,
       is_subscription: weeks > 0, status: "pending",

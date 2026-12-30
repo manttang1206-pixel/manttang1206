@@ -1677,7 +1677,8 @@ function confirmSheet(sq){
 let LASTQ=null;
 // 토스와 계약된 결제수단만 보여줘요 (config.js의 payMethods, billing). 카드·간편결제·정기결제 심사가 끝나면 config만 바꾸면 돼요.
 const PAYM=()=>{const l=cfg().payMethods;return Array.isArray(l)&&l.length?l:['KAKAOPAY','NAVERPAY','TOSSPAY','CARD']};
-const BILL=()=>!LIVE()||cfg().billing!==false;
+const REVIEWER=()=>!!(cfg().reviewerId&&window.MDB&&MDB.me&&MDB.me()===cfg().reviewerId);
+const BILL=()=>!LIVE()||cfg().billing!==false||REVIEWER(); // 토스 심사 계정은 정기배송·카드 등록(테스트 모드)을 미리 볼 수 있어요
 const SOON=k=>LIVE()&&(cfg().soon||[]).includes(k)&&!(k==='CARD'&&cfg().reviewerId&&MDB.me&&MDB.me()===cfg().reviewerId);
 const PM={TRANSFER:['계좌이체','bank'],SAVED:['등록 카드','card'],KAKAOPAY:['카카오페이','kakao'],NAVERPAY:['네이버페이','naver'],TOSSPAY:['토스페이','toss'],CARD:['신용·체크카드','card']};
 const pmBadge=k=>'<i class="ep big '+PM[k][1]+'">'+(k==='KAKAOPAY'?'kakao':k==='NAVERPAY'?'N':k==='TOSSPAY'?'toss':k==='TRANSFER'?'BANK':'CARD')+'</i>';

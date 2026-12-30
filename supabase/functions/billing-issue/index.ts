@@ -1,6 +1,7 @@
 // 카드 등록 완료: 토스가 준 authKey로 자동결제 열쇠(빌링키)를 발급받아 서버에만 저장해요.
 // 필요한 비밀값: TOSS_SECRET_KEY (Supabase → Edge Functions → Secrets)
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+const REVIEWER = "65c597eb-e515-4ecf-bd48-35ee6cec6f69"; // 토스 심사용 계정: 테스트 키로만 결제돼요
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -16,12 +17,12 @@ Deno.serve(async (req) => {
     const url = Deno.env.get("SUPABASE_URL")!;
     const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
     const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const secret = Deno.env.get("TOSS_SECRET_KEY");
-    if (!secret) return json({ error: "결제 설정이 아직 안 됐어요 (TOSS_SECRET_KEY)" }, 500);
-
     const db = createClient(url, service);
     const { authKey, customerKey } = await req.json();
     if (!authKey || !customerKey) return json({ error: "잘못된 요청이에요" }, 400);
+    const keyName = customerKey === REVIEWER ? "TOSS_TEST_SECRET_KEY" : "TOSS_SECRET_KEY";
+    const secret = Deno.env.get(keyName);
+    if (!secret) return json({ error: "결제 설정이 아직 안 됐어요 (" + keyName + ")" }, 500);
     // 아이폰 홈 화면 앱은 토스에서 돌아올 때 앱 밖(사파리 창)으로 와서 로그인 정보가 없어요.
     // customerKey(=고객 id)로 회원을 찾고, 토스가 그 고객용으로 발급한 authKey로 확인해요.
     const userClient = createClient(url, anon, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });

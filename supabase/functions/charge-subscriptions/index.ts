@@ -3,6 +3,7 @@
 // 실패하면 fail_count를 올리고 다음 날 다시 시도, 3번 연속 실패하면 정기배송을 멈춰요.
 // 필요한 비밀값: TOSS_SECRET_KEY, CRON_SECRET (호출 확인용)
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+const REVIEWER = "65c597eb-e515-4ecf-bd48-35ee6cec6f69"; // 토스 심사용 계정: 테스트 키로만 결제돼요
 
 const PRODUCT = "맨슐랭 전연령 1.2kg";
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
@@ -38,7 +39,7 @@ Deno.serve(async (req) => {
       // 정기배송은 초대 쿠폰을 자동으로 쓰지 않아요 (고객이 직접 고르게)
       const { data: q, error: qe } = await db.rpc("quote_for", { cid: s.customer_id, qty: s.qty, use_credit: false });
       if (qe) throw new Error(qe.message);
-      const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit, method: "SUBSCRIPTION" };
+      const discounts = { free: q.free, coupon: q.coupon, friend: q.friend, comeback: q.comeback, credit: q.credit, method: "SUBSCRIPTION", ...(s.customer_id === REVIEWER ? { test: true } : {}) };
       const ins = await db.from("orders").insert({
         customer_id: s.customer_id, qty: s.qty, unit_price: q.unit, shipping: q.ship, amount: q.amount, discounts,
         is_subscription: true, status: "pending",
@@ -51,7 +52,7 @@ Deno.serve(async (req) => {
       if (q.amount > 0) {
         const r = await fetch("https://api.tosspayments.com/v1/billing/" + encodeURIComponent(bill.billing_key), {
           method: "POST",
-          headers: { Authorization: "Basic " + btoa(secret + ":"), "Content-Type": "application/json", "Idempotency-Key": orderId! },
+          headers: { Authorization: "Basic " + btoa((s.customer_id === REVIEWER ? (Deno.env.get("TOSS_TEST_SECRET_KEY") ?? secret) : secret) + ":"), "Content-Type": "application/json", "Idempotency-Key": orderId! },
           body: JSON.stringify({ customerKey: bill.customer_key, amount: q.amount, orderId, orderName: `${PRODUCT} ${s.qty}봉 (정기배송)`, customerName: cust.name }),
         });
         const t = await r.json();

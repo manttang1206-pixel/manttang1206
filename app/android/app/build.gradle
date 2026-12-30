@@ -15,7 +15,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         // 플레이스토어 빌드는 CI가 매번 더 큰 번호를 넣어요 (같은 번호는 다시 못 올려요)
         versionCode((System.getenv("MANCHELIN_VERSION_CODE") ?: "2") as int)
-        versionName "1.1"
+        versionName "1.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

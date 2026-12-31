@@ -779,6 +779,14 @@ header{height:48px;margin-bottom:-4px!important}
 .pk .v s{font-size:13px;margin-bottom:2px}
 .pk .save{font-size:14px;font-weight:600}
 .pk.lock,.pr.lock{opacity:.55}
+/* R78: 잠긴 혜택도 또렷하게 — 흐리게(투명) 대신 '회원 전용' 배지 */
+.pk.lock,.pr.lock{opacity:1}
+.lkp{display:inline-flex;align-items:center;gap:4px;flex:none;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(166,130,74,.12);color:#8A6A35;font-size:11.5px;font-weight:700;white-space:nowrap}
+.lkp svg{width:12px;height:12px}
+.pk.lock .v{color:var(--ink)}
+.pr.lock .lk{color:var(--faint)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lkp{background:rgba(212,182,124,.14);color:var(--gold-g)}}
+:root[data-theme="dark"] .lkp{background:rgba(212,182,124,.14);color:var(--gold-g)}
 .plist{background:none;box-shadow:none!important;border:0}
 .pr{padding:14px 2px;border-top:0;gap:16px}
 .pr .ic{width:44px;height:44px;border-radius:14px}
@@ -1765,14 +1773,14 @@ function render(){
   }
 
   // perks
-  const lk=member()?'open':'lock', ic=member()?openIco:lockIco;
+  const lk=member()?'open':'lock', ic=member()?openIco:lockIco, icP=member()?openIco:'<span class="lkp">'+lockIco+'회원 전용</span>';
   $('perkTitle').textContent=member()?'지금 받고 있는 회원 혜택 10가지':'회원이 되면 받는 혜택 10가지';
   $('perkLead').textContent=member()?'모든 주문에 자동으로 적용돼요':'회원가 25,000원 · 10봉 사면 1봉 무료 외 8가지';
   let bh='';const filled=Math.min(S.bags,BAGS-1);
   for(let i=0;i<BAGS;i++)bh+='<i class="'+(i===BAGS-1?'free':i<filled?'on':'')+'">'+(i===BAGS-1?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>':'')+'</i>';
   $('perks').innerHTML=
-    '<div class="pk '+lk+'"><div class="top"><div><div class="n">맨슐랭 회원가</div><div class="v num"><s>정가 '+won(PRICE)+'</s>'+won(MEMBER)+'</div><div class="save">매 봉 '+won(PRICE-MEMBER)+'씩 아껴요</div></div>'+ic+'</div></div>'+
-    '<div class="pk '+lk+'"><div class="top"><div><div class="n">10봉 사면 1봉 무료</div><div class="v" style="font-size:20px">10봉 채우면 다음 1봉은 선물</div></div>'+ic+'</div>'+
+    '<div class="pk '+lk+'"><div class="top"><div><div class="n">맨슐랭 회원가</div><div class="v num"><s>정가 '+won(PRICE)+'</s>'+won(MEMBER)+'</div><div class="save">매 봉 '+won(PRICE-MEMBER)+'씩 아껴요</div></div>'+icP+'</div></div>'+
+    '<div class="pk '+lk+'"><div class="top"><div><div class="n">10봉 사면 1봉 무료</div><div class="v" style="font-size:20px">10봉 채우면 다음 1봉은 선물</div></div>'+icP+'</div>'+
       '<div class="bags">'+bh+'</div><div class="bags-cap"><span>지금까지 산 '+S.bags+'봉도 함께 세어져요</span><span class="gold">+1봉</span></div></div>'+
     '<div class="plist">'+PERKS.map(x=>'<div class="pr '+lk+'"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+x[2]+'</svg></div><div class="tx"><b>'+x[0]+'</b><span>'+x[1]+'</span></div><div class="lk">'+ic+'</div></div>').join('')+'</div>';
 
@@ -3000,7 +3008,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1655"</script>
+<script>window.MANCHELIN_BUILD="1231.1658"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

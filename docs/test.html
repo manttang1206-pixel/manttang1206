@@ -661,7 +661,10 @@ $('linkBtn').addEventListener('click',function(){
   var url=shareUrl();
   var text=withJosa(state.name,'은/는')+' "'+t.name+'" '+t.emoji+' 우리 개는 어떤 미식가일까요? 맨슐랭 견생 테스트로 확인해 보세요!';
   function fallback(){copyText(url).then(function(ok){toast(ok?'링크를 복사했어요':'링크를 복사하지 못했어요')})}
-  if(navigator.share){
+  // 맨슐랭 앱 안(안드로이드 웹뷰엔 웹 공유가 없음): 휴대폰 공유 창으로
+  var C=window.Capacitor,SP=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Share;
+  if(SP){SP.share({title:'맨슐랭 견생 테스트',text:text,url:url,dialogTitle:'결과 공유하기'}).catch(function(e){if(/cancel/i.test(String(e&&e.message||e)))return;fallback()})}
+  else if(navigator.share){
     navigator.share({title:'맨슐랭 견생 테스트',text:text,url:url}).catch(function(e){if(e&&e.name==='AbortError')return;fallback()});
   }else fallback();
 });

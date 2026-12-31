@@ -2179,7 +2179,10 @@ function inviteSheet(){
     '<button class="primary" id="share">초대 링크 보내기</button></div>');
   $('copy').onclick=()=>copyTxt($('myCode').textContent,'초대 코드를 복사했어요');
   $('share').onclick=()=>{const link=(/^https:\/\/[^/]*\.(github\.io|manchelin\.co\.kr)$/.test(location.origin)?location.origin+location.pathname:'https://manttang1206-pixel.github.io/manttang1206/')+'?ref='+S.myCode, text=S.pet.name+' 보호자가 맨슐랭을 추천했어요. 첫 주문 10,000원 할인!';
-    if(navigator.share){navigator.share({title:'맨슐랭',text:text,url:link}).catch(()=>{})}
+    // 앱(안드로이드 웹뷰엔 웹 공유가 없음): 휴대폰 공유 창 → 카카오톡 바로 선택
+    const C=window.Capacitor,SP=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Share;
+    if(SP){SP.share({title:'맨슐랭',text:text,url:link,dialogTitle:'초대 링크 보내기'}).catch(e=>{if(!/cancel/i.test(String(e&&e.message||e)))copyTxt(text+' '+link,'초대 링크를 복사했어요. 카카오톡에 붙여넣어 주세요')})}
+    else if(navigator.share){navigator.share({title:'맨슐랭',text:text,url:link}).catch(()=>{})}
     else copyTxt(text+' '+link,'초대 링크를 복사했어요. 카카오톡에 붙여넣어 주세요')};
 }
 const IC={shield:'<path d="M12 3l7 3v5.5c0 4.4-3 8.1-7 9.5-4-1.4-7-5.1-7-9.5V6z"/><path d="M9.2 12l2 2 3.8-4"/>',ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',flag:'<path d="M5.5 21V4"/><path d="M5.5 4.5h11l-2.2 4 2.2 4h-11"/>',eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.2A9.9 9.9 0 0 1 12 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.3-2.4 3.5M6.4 6.6C4.4 7.9 3.1 10 2.5 12c1 2.5 4.5 7 9.5 7 1.7 0 3.2-.5 4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -3206,7 +3209,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1922"</script>
+<script>window.MANCHELIN_BUILD="1231.1926"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

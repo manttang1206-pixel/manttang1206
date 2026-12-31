@@ -53,7 +53,7 @@
 html,body{background:var(--bg)}
 /* 앱처럼: 확대 막기 · 스크롤바 숨김 · 홈은 고정(당기면 살짝 밀렸다 돌아옴) */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
-html.homelock,html.homelock body{overflow:hidden;overscroll-behavior:none;height:100%}html.homelock body{position:fixed;inset:0;width:100%}#home.tight{gap:6px!important;padding-top:0!important}#home.tight>header{height:30px;margin-bottom:-8px}#home.tight .ohero{padding-top:10px;padding-bottom:10px}#home.tight #quick button{padding:8px 2px 7px;gap:4px}#home.tight .o-feed{margin-top:2px!important}#home.tight .shipcard{padding-top:10px;padding-bottom:10px}#home.spring{transition:transform .5s cubic-bezier(.2,.9,.25,1.15)}
+html.homelock,html.homelock body{overflow:hidden;overscroll-behavior:none;height:100%}html.homelock body{position:fixed;inset:0;width:100%}#home.tight{gap:6px!important;padding-top:max(0px,calc(6px - env(safe-area-inset-top,0px)))!important}#home.tight>header{height:30px;margin-bottom:-8px}#home.tight .ohero{padding-top:10px;padding-bottom:10px}#home.tight #quick button{padding:8px 2px 7px;gap:4px}#home.tight .o-feed{margin-top:2px!important}#home.tight .shipcard{padding-top:10px;padding-bottom:10px}#home.spring{transition:transform .5s cubic-bezier(.2,.9,.25,1.15)}
 @media (max-height:800px){
   #home.v2{gap:10px!important;padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
   #home .ring{width:clamp(140px,calc(100vh - 500px),220px)}
@@ -1204,6 +1204,12 @@ html{transition:background-color .25s}
 .w7 .primary{width:100%;max-width:340px;background:linear-gradient(135deg,#E7CF9B,#D4B67C)!important;color:#152119!important}
 .w7 .ghostbtn{color:#F3EDE1;padding:12px;background:none;border:0}
 @media (prefers-reduced-motion: reduce){.wbars i.cur b{animation:none;width:100%}}
+
+/* 앱(아이폰 노치·다이내믹 아일랜드, 안드로이드 상태 표시줄) */
+/* 화면 전체 위·아래 여백(:root padding)은 있지만, 홈이 한 화면에 맞아 고정될 때(body position:fixed)는 그 여백이 무시돼 맨 위가 시계 밑으로 들어갔음 → 고정 모드에서도 같은 여백 */
+html.homelock body{padding-top:env(safe-area-inset-top,0px)}
+/* 스크롤할 때 내용이 시계 글자와 겹치지 않게 상태 표시줄 자리에 배경 띠 (시트·메뉴가 열리면 그 아래로) */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:12;pointer-events:none}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
@@ -1766,9 +1772,13 @@ function homeLock(){
   if(!on)return;
   // 한 화면에 안 들어가면 초록 카드 동그라미를 줄여서 맞춰요
   const ring=h.querySelector('.ring');if(ring)ring.style.width='';h.classList.remove('tight');
-  let over=R.scrollHeight-innerHeight;
-  if(over>0&&ring){const w=ring.getBoundingClientRect().width;ring.style.width=Math.max(120,Math.floor(w-over-2))+'px';over=R.scrollHeight-innerHeight}
-  if(over>0){h.classList.add('tight');over=R.scrollHeight-innerHeight}
+  // 아래 여백(홈 자체가 주문 바 자리 + 홈 인디케이터만큼 비워 둠)과 화면 전체 아래 여백이 겹쳐 세어지지 않게 빼고 계산
+  const pb=parseFloat(getComputedStyle(R).paddingBottom)||0, ov=()=>R.scrollHeight-pb-innerHeight;
+  const shrink=o=>{if(!ring||o<=0)return;const w=ring.getBoundingClientRect().width;ring.style.width=Math.max(92,Math.floor(w-o-2))+'px'};
+  let over=ov();
+  if(over>0){shrink(over);over=ov()}
+  // 그래도 넘치면 간격을 줄인(tight) 뒤 동그라미를 다시 원래 크기에서부터 필요한 만큼만 줄이기 (너무 작아지지 않게)
+  if(over>0){h.classList.add('tight');if(ring)ring.style.width='';over=ov();if(over>0){shrink(over);over=ov()}}
   if(over<=1){R.classList.add('homelock');scrollTo(0,0)}
 }
 // 창(시트)을 맨 위에서 아래로 끌어내리면 닫기 — 손잡이 모양 그대로, 덜 끌면 제자리로
@@ -3179,7 +3189,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1901"</script>
+<script>window.MANCHELIN_BUILD="1231.1910"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

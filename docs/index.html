@@ -2985,11 +2985,13 @@ function fillTags(){[['worry',WORRY],['allergy',ALLERGY]].forEach(([k,list])=>{c
   g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=S.pet[k],v=b.dataset.v,none=(v==='없어요'||v==='잘 모르겠어요');
     if(a.includes(v))a.splice(a.indexOf(v),1);else{if(none)a.length=0;else{const i=a.findIndex(x=>x==='없어요'||x==='잘 모르겠어요');if(i>=0)a.splice(i,1)}a.push(v)}fillTags()})})}
 let EDIT=false, ADD=false, PREV=null;
+// 정보 수정을 저장하지 않고 나가면 원래대로 되돌리기 위한 사본
+let PETSNAP=null;const petRestore=()=>{if(!PETSNAP||!S.pet)return;const P=S.pet;Object.keys(P).forEach(k=>{if(!(k in PETSNAP))delete P[k]});Object.assign(P,PETSNAP);PETSNAP=null;save()};
 function fillPetForm(P){$('pName').value=P.name||'';$('pBreed').value=P.breed||'';$('pBirth').value=P.birth||'';$('pKg').value=P.kg||'';
   $('pv').innerHTML=P.photo?'<img alt="" src="'+P.photo+'">':'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';}
 function addPet(){ADD=true;EDIT=false;PREV=S.cur;S.pet=newPet();fillPetForm(S.pet);fillTags();$('su2Title').textContent='새 아이를 소개해 주세요';$('su2Next').textContent='추가하기';document.querySelector('#su2 .stepdots').hidden=true;show('su2')}
-$('su1Back').onclick=()=>EDIT?($('petDel').hidden=true,EDIT=false,show('home'),render()):show('su0');
-$('su2Back').onclick=()=>{if(PETONLY){PETONLY=false;EDIT=false;delete S.ownerDraft;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;show('home');render();return}if(ADD){ADD=false;S.pet=S.pets[PREV]||S.pets[0];document.querySelector('#su2 .stepdots').hidden=false;show('home');render()}else show('su1')};
+$('su1Back').onclick=()=>EDIT?(petRestore(),$('petDel').hidden=true,EDIT=false,show('home'),render()):show('su0');
+$('su2Back').onclick=()=>{if(PETONLY){petRestore();PETONLY=false;EDIT=false;delete S.ownerDraft;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;show('home');render();return}if(ADD){ADD=false;S.pet=S.pets[PREV]||S.pets[0];document.querySelector('#su2 .stepdots').hidden=false;show('home');render()}else show('su1')};
 $('su3Back').onclick=()=>show('su2');
 function su0(){
   const c=QS.get('c'), r=QS.get('ref');
@@ -3079,7 +3081,13 @@ $('su2Next').onclick=()=>{
   if(!P.sex)return toast('성별을 골라주세요');
   if(!P.neut)return toast('중성화 여부를 골라주세요');
   if(ADD){ADD=false;S.pets.push(S.pet);S.cur=S.pets.length-1;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast(P.name+josa(P.name,'이','')+'를 추가했어요. 정기배송 추천도 '+S.pets.length+'마리 기준으로 바뀌어요')}
-  if(EDIT){S.owner=Object.assign(S.owner||{},S.ownerDraft);delete S.ownerDraft;EDIT=false;PETONLY=false;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast('정보를 저장했어요')}
+  if(EDIT&&P.weights&&P.weights.length){const L=P.weights,lst=L[L.length-1];
+    // 지난 기록과 30% 넘게 다르면 한 번 더 확인 (9.5 → 95 같은 오타)
+    if(lst.kg>0&&Math.abs(P.kg-lst.kg)/lst.kg>.3&&$('su2Next').dataset.ok!==String(P.kg)){$('su2Next').dataset.ok=String(P.kg);toast('지난 몸무게('+lst.kg+'kg)와 차이가 커요. 맞으면 한 번 더 눌러 주세요');return $('pKg').focus()}
+    // 몸무게를 바꿨으면 오늘 기록으로도 남겨 그래프·몸무게 줄과 맞추기
+    if(P.kg!==lst.kg){const d=today0(),j=L.findIndex(x=>x.d===d);if(j>=0)L[j].kg=P.kg;else L.push({d,kg:P.kg});L.sort((a,b)=>a.d<b.d?-1:1);if(LIVE()&&P.dbId)MDB.weigh(P,P.kg,d)}}
+  delete $('su2Next').dataset.ok;
+  if(EDIT){PETSNAP=null;S.owner=Object.assign(S.owner||{},S.ownerDraft);delete S.ownerDraft;EDIT=false;PETONLY=false;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast('정보를 저장했어요')}
   $('cCode').value=QS.get('c')||'';$('rCode').value=QS.get('ref')||'';show('su3');
 };
 const ags=()=>[...document.querySelectorAll('.ag')];
@@ -3122,6 +3130,7 @@ $('su3Done').onclick=async()=>{
 };
 function editProfile(){
   EDIT=true; const o=S.owner||{}, P=S.pet;
+  try{PETSNAP=JSON.parse(JSON.stringify(P))}catch(e){PETSNAP=null}
   $('oName').value=o.name||'';$('oPhone').value=o.phone||'';$('oEmail').value=o.email||'';$('oZip').value=o.zip||'';$('oAddr').value=o.addr||'';$('oAddr2').value=o.addr2||'';
   fillPetForm(P); fillTags();
   $('su1Title').textContent='보호자 정보 수정';$('su2Title').textContent=P.name+' 정보 수정';$('su2Next').textContent='저장하기';
@@ -3170,7 +3179,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1850"</script>
+<script>window.MANCHELIN_BUILD="1231.1852"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

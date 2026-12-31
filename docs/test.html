@@ -21,6 +21,8 @@
 <meta name="twitter:title" content="맨슐랭 견생 테스트 · 우리 개는 어떤 미식가?">
 <meta name="twitter:description" content="질문 8개, 1분이면 끝! 우리 아이의 미식가 타입을 알아보세요.">
 <meta name="twitter:image" content="https://manttang1206-pixel.github.io/manttang1206/icon-512.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="pretendard.css">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -30,7 +32,7 @@
   --btn:#1F3226; --btn-ink:#F4EEE2;
   --green:#2C4233; --green-deep:#152119; --on-green:#F3EDE1; --on-green-2:rgba(243,237,225,.76);
   --ease:cubic-bezier(.22,1,.36,1);
-  --body:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Pretendard Variable","Noto Sans KR","Malgun Gothic",sans-serif;
+  --body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root{
@@ -665,7 +667,7 @@ $('linkBtn').addEventListener('click',function(){
 });
 
 /* ---------- 스토리 이미지 (1080×1920) ---------- */
-var FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Pretendard Variable","Noto Sans KR","Malgun Gothic",sans-serif';
+var FONT='"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
 var EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif';
 var GOLD='#D4B67C',CREAM='#FFF8EA';
 function F(w,s){return w+' '+s+'px '+FONT}
@@ -716,7 +718,9 @@ function balance(x,text,maxW){
   return best;
 }
 function drawStory(t,name){
-  var ready=(document.fonts&&document.fonts.ready)?Promise.resolve(document.fonts.ready).catch(noop):Promise.resolve();
+  /* 이미지에 들어갈 글자 조각(글꼴)을 먼저 받아 두기 — 최대 2.5초, 못 받으면 기본 글꼴로 */
+  var txt=(document.body.innerText||'')+'MANCHELIN견생 테스트★'+(name||'');
+  var ready=(document.fonts&&document.fonts.load)?Promise.race([document.fonts.load('800 40px "Pretendard Variable"',txt).then(function(){return document.fonts.ready}),new Promise(function(r){setTimeout(r,2500)})]).catch(noop):Promise.resolve();
   return Promise.all([ready,getIcon()]).then(function(r){
     var icon=r[1],W=1080,H=1920,cx=W/2;
     var c=document.createElement('canvas');c.width=W;c.height=H;

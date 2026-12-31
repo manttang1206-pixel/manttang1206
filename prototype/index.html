@@ -152,7 +152,9 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .pk.lock{opacity:.6}
 .pk.open{border-color:var(--gold)}
 .pk.open .top>svg{color:var(--gold)}
-.bags{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.bags{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.bags i.free{margin-left:3px}
+.bags i.free.ready{background:var(--gold);border:1px solid var(--gold);color:#fff}
 .bags i{aspect-ratio:3/4;border-radius:4px;border:1px solid var(--faint);display:grid;place-items:center}
 .bags i.on{background:var(--green);border-color:var(--green)}
 .bags i.free{border:1px dashed var(--gold);color:var(--gold)}
@@ -777,7 +779,7 @@ header{height:48px;margin-bottom:-4px!important}
 .sheet:focus{outline:none}
 .lkp{display:inline-flex;align-items:center;gap:4px;flex:none;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(166,130,74,.12);color:#76592A;font-size:11.5px;font-weight:700;white-space:nowrap}
 .lkp svg{width:12px;height:12px}
-.pk.lock .v{color:var(--ink)}
+.pk.lock .v,.pk .v{color:var(--ink)}
 .pr.lock .lk{color:var(--faint)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lkp{background:rgba(212,182,124,.14);color:var(--gold-g)}}
 :root[data-theme="dark"] .lkp{background:rgba(212,182,124,.14);color:var(--gold-g)}
@@ -1598,8 +1600,13 @@ function stampPreview(){
   else{const k=S.bags%BAGS, a=k+S.qty;t=a>=BAGS?'10봉을 채워서 <b>다음 주문 1봉이 무료</b>예요':'주문하면 <b>'+a+'/10봉</b> · '+(BAGS-a)+'봉 더 사면 다음 1봉 무료';}
   return '<div class="spv"><span class="spv-i">★</span><span>'+t+'</span></div>';
 }
+// 복사본의 id에 꼬리표를 붙이고, 그 id를 가리키던 금박 그라데이션·글자 경로 참조도 같이 바꿔요
+// (id를 그냥 지우면 복사본 도장이 숨겨진 원본 그라데이션을 가리켜 금색이 안 나와요)
+function reId(root,suf){const ids=new Set();root.querySelectorAll('[id]').forEach(e=>{ids.add(e.id);e.id=e.id+suf});if(!ids.size)return root;
+  root.querySelectorAll('*').forEach(e=>{for(const a of ['fill','stroke','clip-path','mask','filter','href','xlink:href','style']){const v=e.getAttribute(a);if(!v||v.indexOf('#')<0)continue;
+    const nv=v.replace(/url\(#([^)]+)\)/g,(m,id)=>ids.has(id)?'url(#'+id+suf+')':m).replace(/^#(.+)$/,(m,id)=>ids.has(id)?'#'+id+suf:m);if(nv!==v)e.setAttribute(a,nv)}});return root}
 function stampSheet(){
-  const card=$('stampSec').querySelector('.scard').cloneNode(true);card.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  const card=reId($('stampSec').querySelector('.scard').cloneNode(true),'_s');
   const pk=$('perks').cloneNode(true);pk.removeAttribute('id');pk.hidden=false;
   const lf=member()?0:GOAL-Math.min(S.bags,GOAL);
   sheet('<div class="stsheet"><h3>'+$('perkTitle').textContent+'</h3><p class="lead">'+$('perkLead').textContent+'</p>'+card.outerHTML+'<div class="stack">'+pk.innerHTML+'</div>'+
@@ -1823,12 +1830,13 @@ function render(){
   const lk=member()?'open':'lock', ic=member()?openIco:lockIco, icP=member()?openIco:'<span class="lkp">'+lockIco+'회원 전용</span>';
   $('perkTitle').textContent=member()?'지금 받고 있는 회원 혜택 10가지':'회원이 되면 받는 혜택 10가지';
   $('perkLead').textContent=member()?'모든 주문에 자동으로 적용돼요':'회원가 25,000원 · 10봉 사면 1봉 무료 외 8가지';
-  let bh='';const filled=Math.min(S.bags,BAGS-1);
-  for(let i=0;i<BAGS;i++)bh+='<i class="'+(i===BAGS-1?'free':i<filled?'on':'')+'">'+(i===BAGS-1?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>':'')+'</i>';
+  // 10칸(산 봉) + 선물 1칸 · 회원은 이번 10봉 진행, 아직 회원 전이면 지금까지 산 봉
+  let bh='';const filled=member()?(S.freeBags?BAGS:S.bags%BAGS):Math.min(S.bags,BAGS);
+  for(let i=0;i<=BAGS;i++)bh+='<i class="'+(i===BAGS?'free'+(S.freeBags?' ready':''):i<filled?'on':'')+'">'+(i===BAGS?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>':'')+'</i>';
   $('perks').innerHTML=
     '<div class="pk '+lk+'"><div class="top"><div><div class="n">맨슐랭 회원가</div><div class="v num"><s>정가 '+won(PRICE)+'</s>'+won(MEMBER)+'</div><div class="save">매 봉 '+won(PRICE-MEMBER)+'씩 아껴요</div></div>'+icP+'</div></div>'+
     '<div class="pk '+lk+'"><div class="top"><div><div class="n">10봉 사면 1봉 무료</div><div class="v" style="font-size:20px">10봉 채우면 다음 1봉은 선물</div></div>'+icP+'</div>'+
-      '<div class="bags">'+bh+'</div><div class="bags-cap"><span>지금까지 산 '+S.bags+'봉도 함께 세어져요</span><span class="gold">+1봉</span></div></div>'+
+      '<div class="bags" role="img" aria-label="10봉 중 '+filled+'봉'+(S.freeBags?', 무료 1봉 준비됨':'')+'">'+bh+'</div><div class="bags-cap"><span>'+(member()?(S.freeBags?'무료 1봉이 다음 주문에 담겨요':'이번 10봉 중 '+filled+'봉째'):'지금까지 산 '+S.bags+'봉도 함께 세어져요')+'</span><span class="gold">+1봉</span></div></div>'+
     '<div class="plist">'+PERKS.map(x=>'<div class="pr '+lk+'"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+x[2]+'</svg></div><div class="tx"><b>'+x[0]+'</b><span>'+x[1]+'</span></div><div class="lk">'+ic+'</div></div>').join('')+'</div>';
 
   // friends
@@ -1861,7 +1869,7 @@ function sheet(html){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden;sh.innerHT
   if(was){sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap');sh.scrollTop=0}else sh.classList.remove('swap');shine(sh)}
 // 닫을 때: 상태는 바로 닫고, 보이는 건 복사본이 아래로 내려가며 사라져요
 function close(noGhost){const sc=$('scrim');if(sc.hidden)return;
-  if(noGhost!==true&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
+  if(noGhost!==true&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');reId(g,'_g');g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
   sc.hidden=true;const r=sheet.ret;sheet.ret=null;if(r&&r.isConnected&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
 // 핵심 버튼에 빛이 한 번 스쳐 지나가요
 /* 이름 없는 장식 아이콘(svg)은 화면 낭독기가 '이미지'라고 읽지 않게 숨김 */

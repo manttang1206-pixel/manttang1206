@@ -423,22 +423,41 @@
     if (r.error) throw new Error(r.error.message);
     return r.data;
   }
+  // 후기 사진: 저장소(review-photos, 공개)에 올리고 후기엔 경로만. 예전 방식(data URL)도 그대로 읽어요
+  function rvBase() { return cfg.supabaseUrl + '/storage/v1/object/public/review-photos/'; }
+  function reviewSrc(p) { return !p ? null : /^(data:|https?:)/.test(p) ? p : rvBase() + p; }
   async function myReview() {
     await ready();
     var r = await sb.from('reviews').select('rating,body,photo,approved,updated_at').eq('customer_id', uid).maybeSingle();
     if (r.error) throw new Error(r.error.message);
+    if (r.data) r.data.photo = reviewSrc(r.data.photo);
     return r.data;
   }
   // 고칠 때는 update, 처음이면 insert (upsert는 칼럼 권한 때문에 막혀요)
   async function saveReview(v) {
     await ready();
-    var row = { rating: v.rating, body: v.body, photo: v.photo || null, pet_name: v.petName || null, pet_breed: v.petBreed || null, pet_kg: v.petKg || null };
-    var r = await sb.from('reviews').update(row).eq('customer_id', uid).select('id');
-    if (r.error) throw new Error(r.error.message);
-    if (!r.data || !r.data.length) {
-      r = await sb.from('reviews').insert(row);
-      if (r.error) throw new Error(/row-level|policy/.test(r.error.message) ? '결제한 주문이 있어야 후기를 쓸 수 있어요' : r.error.message);
+    var old = await sb.from('reviews').select('photo').eq('customer_id', uid).maybeSingle();
+    var oldPath = old.data && old.data.photo && !/^data:/.test(old.data.photo) ? old.data.photo : null;
+    var photo = v.photo || null, newPath = null;
+    if (photo && /^data:/.test(photo)) {          // 새로 고른 사진 → 저장소에 올려요
+      newPath = uid + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.jpg';
+      var up = await sb.storage.from('review-photos').upload(newPath, dataUrlToBlob(photo), { contentType: 'image/jpeg' });
+      if (up.error) throw new Error('사진을 올리지 못했어요. 잠시 뒤 다시 해 주세요');
+      photo = newPath;
+    } else if (photo && photo.indexOf(rvBase()) === 0) photo = photo.slice(rvBase().length);   // 그대로 둔 사진
+    var row = { rating: v.rating, body: v.body, photo: photo, pet_name: v.petName || null, pet_breed: v.petBreed || null, pet_kg: v.petKg || null };
+    try {
+      var r = await sb.from('reviews').update(row).eq('customer_id', uid).select('id');
+      if (r.error) throw new Error(r.error.message);
+      if (!r.data || !r.data.length) {
+        r = await sb.from('reviews').insert(row);
+        if (r.error) throw new Error(/row-level|policy/.test(r.error.message) ? '결제한 주문이 있어야 후기를 쓸 수 있어요' : r.error.message);
+      }
+    } catch (e) {
+      if (newPath) try { await sb.storage.from('review-photos').remove([newPath]); } catch (x) {}
+      throw e;
     }
+    if (oldPath && oldPath !== photo) try { await sb.storage.from('review-photos').remove([oldPath]); } catch (e) {}
   }
   // ---------- 완밥 인증 ----------
   function bowlUrl(path) { return cfg.supabaseUrl + '/storage/v1/object/public/bowls/' + path; }
@@ -487,6 +506,10 @@
     try {
       var lb = await sb.storage.from('bowls').list(uid, { limit: 1000 });
       if (lb.data && lb.data.length) await sb.storage.from('bowls').remove(lb.data.map(function (f) { return uid + '/' + f.name; }));
+    } catch (e) {}
+    try {
+      var lr = await sb.storage.from('review-photos').list(uid, { limit: 1000 });
+      if (lr.data && lr.data.length) await sb.storage.from('review-photos').remove(lr.data.map(function (f) { return uid + '/' + f.name; }));
     } catch (e) {}
     try {
       var lq = await sb.storage.from('inquiry-photos').list(uid, { limit: 1000 });

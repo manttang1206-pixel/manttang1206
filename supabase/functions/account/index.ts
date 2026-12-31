@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
       const { data: c } = await db.from("customers").select("id").eq("id", cid).is("deleted_at", null).maybeSingle();
       if (!c) return json({ error: "이미 탈퇴했거나 없는 고객이에요" }, 404);
       // 사진 파일(아이 사진·완밥 사진)부터 지우고 → 표 정리
-      for (const bucket of ["pet-photos", "bowls", "inquiry-photos"]) {
+      for (const bucket of ["pet-photos", "bowls", "inquiry-photos", "review-photos"]) {
         try {
           const { data: L } = await db.storage.from(bucket).list(cid, { limit: 1000 });
           if (L && L.length) await db.storage.from(bucket).remove(L.map((f) => cid + "/" + f.name));

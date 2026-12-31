@@ -571,19 +571,23 @@ document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{document.query
 
 // ---------- 후기 ----------
 let RV=null;
+// 후기 사진: 저장소 경로면 공개 주소로 (예전 data URL은 그대로)
+const rvSrc=p=>!p?'':/^(data:|https?:)/.test(p)?p:(window.MANCHELIN_CONFIG||{}).supabaseUrl+'/storage/v1/object/public/review-photos/'+p;
 async function loadReviews(){
   if(MOCK){RV=RV||[{id:'r1',customer_id:'c1',rating:5,body:'예시) 입 짧은 아이인데 그릇까지 핥아 먹어요.',photo:null,pet_name:'코코',pet_breed:'말티즈',pet_kg:3.1,approved:false,created_at:new Date()}]}
   else{const r=await sb.from('reviews').select('id,customer_id,rating,body,photo,pet_name,pet_breed,pet_kg,approved,created_at').order('created_at',{ascending:false}).limit(500);if(r.error)return $('rvBox').innerHTML='<p class="empty">불러오지 못했어요: '+esc(r.error.message)+'</p>';RV=r.data}
   const byId=Object.fromEntries((C||[]).map(c=>[c.id,c])), wait=RV.filter(x=>!x.approved).length;
   $('rvCnt').textContent=wait||'';
-  $('rvBox').innerHTML=RV.length?RV.map(r=>{const c=byId[r.customer_id]||{};return '<div class="rvrow"><div>'+(r.photo?'<img alt="" src="'+r.photo+'">':'')+'</div><div><b style="color:#B8914F">'+'★★★★★'.slice(0,r.rating)+'</b><span style="color:#ccc">'+'★★★★★'.slice(r.rating)+'</span> <span class="pill '+(r.approved?'ok':'')+'">'+(r.approved?'앱에 보이는 중':'승인 대기')+'</span>'+
+  $('rvBox').innerHTML=RV.length?RV.map(r=>{const c=byId[r.customer_id]||{};return '<div class="rvrow"><div>'+(r.photo?'<img alt="" src="'+esc(rvSrc(r.photo))+'">':'')+'</div><div><b style="color:#B8914F">'+'★★★★★'.slice(0,r.rating)+'</b><span style="color:#ccc">'+'★★★★★'.slice(r.rating)+'</span> <span class="pill '+(r.approved?'ok':'')+'">'+(r.approved?'앱에 보이는 중':'승인 대기')+'</span>'+
     '<p>'+esc(r.body)+'</p><span class="meta">'+esc([r.pet_name,r.pet_breed,r.pet_kg?r.pet_kg+'kg':''].filter(Boolean).join(' · '))+' · '+esc(c.name||'')+' '+esc(c.phone||'')+' · '+ymd(r.created_at)+'</span></div>'+
     '<div class="act"><button class="btn sm'+(r.approved?' ghost':'')+'" data-ap="'+r.id+'">'+(r.approved?'숨기기':'앱에 보이기')+'</button><button class="btn ghost sm" data-del="'+r.id+'" style="color:var(--warn)">삭제</button></div></div>'}).join('')
     :'<p class="empty">아직 후기가 없어요. 배송 완료된 주문 화면과 "잘 먹나요?" 카드에서 고객에게 후기를 부탁해요.</p>';
   $('rvBox').querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{const r=RV.find(x=>x.id===b.dataset.ap);const v=!r.approved;
     if(!MOCK){const q=await sb.from('reviews').update({approved:v}).eq('id',r.id);if(q.error)return toast('저장하지 못했어요: '+q.error.message)}r.approved=v;toast(v?'앱에 보이게 했어요':'숨겼어요');loadReviews()});
   $('rvBox').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('이 후기를 지울까요? 되돌릴 수 없어요'))return;
-    if(!MOCK){const q=await sb.from('reviews').delete().eq('id',b.dataset.del);if(q.error)return toast('지우지 못했어요: '+q.error.message)}RV=RV.filter(x=>x.id!==b.dataset.del);loadReviews()});
+    const del=RV.find(x=>x.id===b.dataset.del);
+    if(!MOCK){const q=await sb.from('reviews').delete().eq('id',b.dataset.del);if(q.error)return toast('지우지 못했어요: '+q.error.message);
+      if(del&&del.photo&&!/^data:/.test(del.photo))sb.storage.from('review-photos').remove([del.photo]).catch(()=>{})}RV=RV.filter(x=>x.id!==b.dataset.del);loadReviews()});
 }
 // ---------- 완밥 피드 (신고·숨기기·삭제) ----------
 let BW=null,BW_ONLY=true;

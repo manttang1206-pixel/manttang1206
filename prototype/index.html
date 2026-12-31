@@ -2319,7 +2319,8 @@ function applyBig(){document.documentElement.classList.toggle('big',!!S.big);app
 const statusBarPlugin=()=>{const C=window.Capacitor;return C&&C.Plugins&&C.Plugins.StatusBar||null};
 const themeOk=()=>!inApp()||!!statusBarPlugin();
 function applyTheme(){const r=document.documentElement,t=themeOk()?S.theme:null;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');
-  const SB=statusBarPlugin();if(SB){const dk=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);try{SB.setStyle({style:dk?'DARK':'LIGHT'}).catch(()=>{})}catch(e){}}}
+  // DARK = 밝은 글자(어두운 화면용), LIGHT = 어두운 글자, DEFAULT = 휴대폰 설정 따라감
+  const SB=statusBarPlugin();if(SB){try{SB.setStyle({style:t==='dark'?'DARK':t==='light'?'LIGHT':'DEFAULT'}).catch(()=>{})}catch(e){}}}
 // =====================================================================
 // 몸무게 기록 → 급여량 · 정기배송 주기 다시 계산
 // =====================================================================

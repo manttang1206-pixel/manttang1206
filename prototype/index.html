@@ -268,6 +268,9 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .dr-top button::before{content:"";position:absolute;inset:-8px}
 .wrapbtn{z-index:2}button.o-feed{position:relative}#menuBtn.dot::after{content:'';position:absolute;top:8px;right:6px;width:8px;height:8px;border-radius:50%;background:#D9534F;box-shadow:0 0 0 2px var(--bg)}
 #quick button{position:relative}.qdot{position:absolute;top:-7px;right:-4px;box-shadow:0 2px 6px rgba(0,0,0,.12);font-style:normal;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--gold-g);color:var(--green-deep)}
+.qdot.done{padding:3px;background:var(--green);color:#fff;display:grid;place-items:center}.qdot.done svg{stroke-width:2.6}
+:root[data-theme="dark"] .qdot.done{background:var(--gold-g);color:var(--green-deep)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .qdot.done{background:var(--gold-g);color:var(--green-deep)}}
 .donedl{margin:10px auto 0;display:inline-block;padding:7px 12px;border-radius:999px;background:var(--raise);font-size:12.5px;color:var(--ink)}
 .invfoot{position:sticky;bottom:calc(-1 * env(safe-area-inset-bottom,0px) - 24px);margin:0 -22px calc(-24px - env(safe-area-inset-bottom,0px));padding:12px 22px calc(16px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;z-index:2}
 .invfoot .codebox{margin:0}
@@ -1607,10 +1610,10 @@ function renderOrbit(){
   const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
   $('quick').className='q5';
   if(LIVE()&&!render.bw){render.bw=1;setTimeout(()=>MDB.bowlMe().then(d=>{S.bowl=d;if(!$('home').hidden)render()}).catch(()=>{render.bw=0}),900)}
-  const bw=S.bowl||(S.bowlLocal&&S.bowlLocal.length?bwLocalMe():{}),bwDot=bw.today?(bw.streak>=2?'<i class="qdot" aria-label="'+bw.streak+'일 연속">🔥'+bw.streak+'</i>':''):'<i class="qdot" aria-label="오늘 아직 안 찍었어요">오늘</i>';
+  const bw=S.bowl||(S.bowlLocal&&S.bowlLocal.length?bwLocalMe():{}),bwDot=bw.today?(bw.streak>=2?'<i role="img" class="qdot" aria-label="'+bw.streak+'일 연속">🔥'+bw.streak+'</i>':'<i role="img" class="qdot done" aria-label="오늘 인증 완료">'+icS('check',11)+'</i>'):'<i role="img" class="qdot" aria-label="오늘 아직 안 찍었어요">오늘</i>';
   $('quick').innerHTML=
     '<button id="qBw">'+qi('<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>')+'완밥 인증'+bwDot+'</button>'+
-    '<button id="qW">'+qi('<path d="M5 7h14l-1.5 13h-11z"/><path d="M9 11a3 3 0 0 0 6 0"/>')+'몸무게'+((()=>{const L=wList(S.pet),t=L.length?new Date(L[L.length-1].d):null;return t&&Date.now()-t>30*DAY?'<i class="qdot" aria-label="잴 때예요">잴 때예요</i>':''})())+'</button>'+
+    '<button id="qW">'+qi('<path d="M5 7h14l-1.5 13h-11z"/><path d="M9 11a3 3 0 0 0 6 0"/>')+'몸무게'+((()=>{const L=wList(S.pet),t=L.length?new Date(L[L.length-1].d):null;return t&&Date.now()-t>30*DAY?'<i role="img" class="qdot" aria-label="잴 때예요">잴 때예요</i>':''})())+'</button>'+
     '<button id="qO">'+qi(IC.box)+'주문 내역</button>'+
     '<button id="qB">'+qi('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>')+'회원 혜택</button>'+
     '<button id="qI">'+qi(IC.gift)+'친구 초대</button>';

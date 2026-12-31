@@ -1387,7 +1387,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 </div></div>
 
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
-<div class="dscrim" id="dscrim" hidden><nav class="drawer" id="drawer" aria-label="메뉴"></nav></div>
+<div class="dscrim" id="dscrim" hidden><nav class="drawer" id="drawer" aria-label="메뉴" role="dialog" aria-modal="true"></nav></div>
 <div class="toast" id="toast" aria-hidden="true" hidden></div>
 <div id="srLive" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0"></div>
 <div class="cele" id="cele" hidden role="dialog" aria-modal="true" aria-label="회원 달성"></div>
@@ -2223,7 +2223,7 @@ function openMenu(){
       item('settings','gear','설정 · 알림','')+'</div>'+
     '<div class="dr-foot"><button id="drTerms">이용약관</button><button id="drPriv">개인정보 처리방침</button><button id="drOut">로그아웃</button><button id="drDel">회원 탈퇴</button></div>'+
     '<div class="bizinfo">맨땅컴퍼니 · 대표 손영성 · 사업자등록번호 205-40-27819<br>통신판매업 제2026-수원영통-1251호<br>경기도 수원시 영통구 광교중앙로248번길 40, 3층 3116호<br>고객센터 010-2650-9367 · manttang1206@gmail.com</div>';
-  $('dscrim').hidden=false;
+  {const wasOpen=!$('dscrim').hidden;$('dscrim').hidden=false;if(!wasOpen){const a=document.activeElement;closeMenu.ret=a&&a!==document.body&&!$('drawer').contains(a)?a:$('menuBtn')}try{$('drClose').focus({preventScroll:true})}catch(e){}}
   $('drClose').onclick=closeMenu;
   $('meCard').onclick=()=>{closeMenu();editProfile()};
   $('drPriv').onclick=()=>{closeMenu();location.href='privacy.html'};
@@ -2252,7 +2252,9 @@ async function roomSheet(){
   $('rmX').onclick=close;
   $('rmGo').onclick=()=>{copyTxt(r.code,'참여코드 '+r.code+'를 복사했어요');setTimeout(()=>openOut(r.url),400)};
 }
-function closeMenu(){$('dscrim').hidden=true}
+function closeMenu(){const d=$('dscrim');if(d.hidden)return;const inside=$('drawer').contains(document.activeElement);d.hidden=true;
+  // 메뉴 안에 초점이 있었으면 메뉴 버튼으로 돌려놓기 (키보드·화면 읽기에서 길을 잃지 않게)
+  if(inside||document.activeElement===document.body){const r=closeMenu.ret;if(r&&r.isConnected&&r.offsetParent!==null)try{r.focus({preventScroll:true})}catch(e){}}}
 function menuGo(m){
   if(m==='room'&&!member()){toast((GOAL-S.bags)+'봉만 더 주문하면 단톡방이 열려요');return}
   closeMenu();
@@ -2577,7 +2579,15 @@ function haptic(k){if(S.haptic===false)return;const H=hapticPlugin();if(!H)retur
   try{const r=k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:k==='m'?'MEDIUM':'LIGHT'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
 // 자주 묻는 질문: 펼치고 접을 때 높이가 부드럽게 (동작 줄이기면 바로)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scrim').hidden)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('scrim').hidden)close();else if(!$('dscrim').hidden)closeMenu()}});
+// 창·메뉴가 열려 있으면 Tab 키 초점이 그 안에서만 돌게 (뒤 화면으로 빠지지 않게)
+document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;
+  const wx=$('wrapX'),box=wx&&!wx.hidden?wx:!$('scrim').hidden?$('sheet'):!$('dscrim').hidden?$('drawer'):null;if(!box)return;
+  const L=[...box.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null&&!x.closest('[hidden],[inert]'));
+  if(!L.length){e.preventDefault();return}
+  const a=document.activeElement,i=L.indexOf(a),first=L[0],last=L[L.length-1];
+  if(!box.contains(a)||a===box){e.preventDefault();(e.shiftKey?last:first).focus();return}
+  if(e.shiftKey&&(a===first||i<0)){e.preventDefault();last.focus()}else if(!e.shiftKey&&(a===last||i<0)){e.preventDefault();first.focus()}});
 // 아이 목록 양끝 흐림: 스크롤 위치에 따라
 function petFade(){const e=$('petSw');if(!e)return;const m=e.scrollWidth-e.clientWidth;e.classList.toggle('more-l',m>2&&e.scrollLeft>2);e.classList.toggle('more-r',m>2&&e.scrollLeft<m-2)}
 document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='petSw')petFade()},true);addEventListener('resize',petFade);
@@ -3219,7 +3229,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.2001"</script>
+<script>window.MANCHELIN_BUILD="1231.2006"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

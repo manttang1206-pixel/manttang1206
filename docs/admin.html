@@ -336,6 +336,16 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginErr').textContent='
   if(!await isAdmin()){await sb.auth.signOut();return $('loginErr').textContent='관리자로 등록된 계정이 아니에요'}
   $('login').hidden=true;load()};
 let lastPaid=null, timer=null;
+// 30초 자동 새로고침 때 쓰던 답변·송장번호·택배사·상태가 지워지지 않게: 손댄 칸(dirty)만 기억했다가 다시 채워요
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-q],[data-k]'))e.target.dataset.dirty='1'},true);
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-q],[data-k]'))e.target.dataset.dirty='1'},true);
+function keepDrafts(fn){
+  const keyOf=el=>el.dataset.q?'#qList textarea[data-q="'+el.dataset.q+'"]':(el.closest('tr[data-id]')?'#oBody tr[data-id="'+el.closest('tr[data-id]').dataset.id+'"] [data-k="'+el.dataset.k+'"]':null);
+  const keep=[...document.querySelectorAll('[data-dirty]')].map(el=>({k:keyOf(el),v:el.value,f:document.activeElement===el,s:el.selectionStart,e:el.selectionEnd})).filter(x=>x.k);
+  const y=window.scrollY;fn();
+  keep.forEach(x=>{const el=document.querySelector(x.k);if(!el)return;el.value=x.v;el.dataset.dirty='1';if(x.f){el.focus({preventScroll:true});try{el.setSelectionRange(x.s,x.e)}catch(_){}}});
+  if(keep.length)window.scrollTo(window.scrollX,y);
+}
 function watch(){if(MOCK||timer)return;timer=setInterval(()=>{if(document.visibilityState==='visible')load(true)},30000)}
 async function load(quiet){
   const [c,o]=await Promise.all([sb.from('admin_customer_list_active').select('*').order('created_at',{ascending:false}),
@@ -345,7 +355,7 @@ async function load(quiet){
   const q=await sb.from('inquiries').select('*').order('created_at',{ascending:false}).limit(300);Q=q.error?[]:q.data;
   const paid=O.filter(x=>SHIPPABLE.includes(x.status)).length;
   if(quiet&&lastPaid!==null&&paid>lastPaid){toast('🔔 새 주문 '+(paid-lastPaid)+'건이 들어왔어요');document.title='(새 주문) 맨슐랭 관리자'}
-  lastPaid=paid;show();watch();loadReviews().catch(()=>{});if(BW_ONLY)loadBowls().catch(()=>{});
+  lastPaid=paid;if(quiet)keepDrafts(show);else show();watch();loadReviews().catch(()=>{});if(BW_ONLY)loadBowls().catch(()=>{});
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')document.title='맨슐랭 관리자'});
 $('refresh').onclick=()=>MOCK?(mockData(),show(),toast('새로고침했어요')):load().then(()=>toast('새로고침했어요'));

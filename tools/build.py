@@ -22,11 +22,13 @@ head = '''<!doctype html>
 <meta property="og:site_name" content="맨슐랭">
 <meta property="og:title" content="맨슐랭 · 우리 아이 맞춤 사료">
 <meta property="og:description" content="우리 아이 몸무게에 딱 맞춘 급여량 · 3봉이면 회원가 25,000원 · 초대받으면 첫 주문 10,000원 할인">
-<meta property="og:image" content="https://manttang1206-pixel.github.io/manttang1206/icon-512.png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
+<meta property="og:image" content="https://manttang1206-pixel.github.io/manttang1206/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="맨슐랭 - 우리 아이 몸무게에 맞춘 사료, 초대받으면 첫 주문 10,000원 할인">
+<meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://manttang1206-pixel.github.io/manttang1206/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">

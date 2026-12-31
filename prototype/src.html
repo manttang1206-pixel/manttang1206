@@ -546,6 +546,7 @@ button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 .shipcard .si{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;position:relative;background:linear-gradient(160deg,#EEF2ED,#E4EBE3);color:var(--green);box-shadow:inset 0 0 0 1px rgba(44,66,51,.07)}
 .shipcard .si svg{width:22px;height:22px}
 .shipcard .si.live::after{content:"";position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--gold-g);box-shadow:0 0 0 2px var(--surface);animation:livePulse 1.8s ease-in-out infinite}
+#qtyOut{display:inline-block}#qtyOut.up{animation:qUp .3s var(--ease)}#qtyOut.dn{animation:qDn .3s var(--ease)}@keyframes qUp{from{transform:translateY(9px);opacity:.15}}@keyframes qDn{from{transform:translateY(-9px);opacity:.15}}#orderPrice{font-variant-numeric:tabular-nums}
 @keyframes livePulse{50%{box-shadow:0 0 0 2px var(--surface),0 0 0 6px rgba(212,182,124,.28)}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .shipcard .si{background:rgba(212,182,124,.1);color:var(--gold-g);box-shadow:inset 0 0 0 1px rgba(212,182,124,.14)}}
 :root[data-theme="dark"] .shipcard .si{background:rgba(212,182,124,.1);color:var(--gold-g);box-shadow:inset 0 0 0 1px rgba(212,182,124,.14)}
@@ -1659,15 +1660,20 @@ function render(){
 }
 function renderBar(){
   const q=quote();
-  $('qtyOut').textContent=S.qty+'봉';
+  const qo=$('qtyOut'),pq=+qo.dataset.q;qo.textContent=S.qty+'봉';qo.dataset.q=S.qty;
+  if(pq&&pq!==S.qty){qo.classList.remove('up','dn');void qo.offsetWidth;qo.classList.add(S.qty>pq?'up':'dn')}
   $('minus').disabled=S.qty<=1;
-  $('orderPrice').innerHTML=won(q.pay-q.ship);
+  rollWon($('orderPrice'),q.pay-q.ship);
   document.querySelector('.qty').classList.toggle('short',S.qty<FREE_SHIP);
   $('metaL').innerHTML=S.qty>=FREE_SHIP?'<span class="ok">3봉 무료배송</span><span class="gap"> · 배송비 3,500원 아꼈어요</span>':'<span class="warn">배송비 3,500원 별도</span> · 3봉이면 무료';
   const disc=q.free+q.cpn+q.cb+q.credit;
   $('metaR').innerHTML=disc?'쿠폰 <b>-'+won(disc)+'</b>':(member()?'회원가 적용':'');
 }
 
+// 금액이 바뀔 때 숫자가 부드럽게 올라가거나 내려가요 (동작 줄이기 켜면 바로 바뀜)
+function rollWon(el,to){const from=+el.dataset.v;el.dataset.v=to;cancelAnimationFrame(rollWon.r);
+  if(!(from>=0)||from===to||!el.textContent||matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=won(to);return}
+  const t0=performance.now(),D=420,f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML=won(k<1?Math.round((from+(to-from)*e)/100)*100:to);if(k<1)rollWon.r=requestAnimationFrame(f)};rollWon.r=requestAnimationFrame(f)}
 function sheet(html){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden;sh.innerHTML='<div class="grab"></div>'+html;sc.hidden=false;
   if(was){sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap');sh.scrollTop=0}else sh.classList.remove('swap');shine(sh)}
 // 닫을 때: 상태는 바로 닫고, 보이는 건 복사본이 아래로 내려가며 사라져요

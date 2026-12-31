@@ -1022,7 +1022,8 @@ html.big .milestone{flex-wrap:wrap}
 .bwme{border-radius:22px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;color:var(--on-green)}
 .bwst{display:flex;align-items:baseline;gap:8px}.bwst b{font-size:30px;font-weight:800;color:var(--gold-g);font-variant-numeric:tabular-nums}.bwst span{font-size:15px;font-weight:600}
 .bwsub{font-size:12.5px;color:var(--on-green-2)}
-.bwcam{display:block;text-align:center;margin-top:8px;background:linear-gradient(135deg,#E7CF9B,var(--gold-g))!important;color:var(--green-deep)!important}
+.bwst.ic{align-items:center;gap:10px}.bwst b.bwic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:rgba(212,182,124,.14);box-shadow:inset 0 0 0 1px rgba(212,182,124,.24);color:var(--gold-g)}
+.bwcam{display:flex!important;align-items:center;justify-content:center;gap:8px;text-align:center;margin-top:8px;background:linear-gradient(135deg,#E7CF9B,var(--gold-g))!important;color:var(--green-deep)!important}
 .bwdone{margin-top:8px;text-align:center;padding:12px;border-radius:14px;background:rgba(243,237,225,.1);font-weight:700;font-size:14px;color:var(--gold-g)}
 .bwhint{margin:-4px 0 0;font-size:12px;color:var(--muted);text-align:center}
 .bwgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -2014,6 +2015,7 @@ const IC={
   bowl:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+  cam:'<path d="M4 8h3l1.5-2.2h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.6"/>',
   rcpt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   phone:'<path d="M5.2 3.5h3.3l1.7 4.3-2.1 1.3a11 11 0 0 0 6.8 6.8l1.3-2.1 4.3 1.7v3.3a1.6 1.6 0 0 1-1.7 1.6A16.6 16.6 0 0 1 3.6 5.2a1.6 1.6 0 0 1 1.6-1.7z"/>'};
 // 작은 선 아이콘 (버튼·목록 칸용)
@@ -2437,13 +2439,13 @@ async function bowlSheet(){
   const draw=()=>{
     const st=me.streak||0;
     sheet('<h3>완밥 인증</h3><p class="lead" style="margin-top:-6px">빈 밥그릇만 올라오는 회원 피드예요. 하루 한 번, 다 먹은 그릇을 찍어 주세요.</p>'+
-      '<div class="bwme greencard"><div class="bwst">'+(st?'<b>🔥 '+st+'</b><span>일 연속 완밥</span>':'<b>🍽</b><span>오늘부터 연속 기록 시작!</span>')+'</div>'+
+      '<div class="bwme greencard"><div class="bwst'+(st?'':' ic')+'">'+(st?'<b>🔥 '+st+'</b><span>일 연속 완밥</span>':'<b class="bwic">'+icS('bowl',24)+'</b><span>오늘부터 연속 기록 시작!</span>')+'</div>'+
         '<div class="bwsub">총 '+(me.total||0)+'번 · 최고 '+(me.best||0)+'일 연속'+(me.on_time?' · ⚡ '+me.on_time+'번':'')+(me.cheers?' · 받은 응원 '+me.cheers:'')+'</div>'+
-        (me.today?'<div class="bwdone">✓ 오늘 인증 완료 · 내일도 만나요</div>':'<label class="primary bwcam" for="bwCam">📷 지금 밥그릇 찍기</label>')+
+        (me.today?'<div class="bwdone">✓ 오늘 인증 완료 · 내일도 만나요</div>':'<label class="primary bwcam" for="bwCam">'+icS('cam',20)+'지금 밥그릇 찍기</label>')+
         '<input id="bwCam" type="file" accept="image/*" capture="environment" hidden></div>'+
       '<p class="bwhint">알림이 온 뒤 <b>15분 안에</b> 올리면 ⚡번개 배지를 받아요</p>'+
       (items.length?'<div class="bwgrid">'+items.map(card).join('')+'</div>'+(end?'':'<button class="ghostbtn" id="bwMore" style="padding:12px">더 보기</button>')
-        :'<div class="empty">아직 올라온 완밥이 없어요<small>첫 번째 빈 그릇의 주인공이 되어 주세요</small></div>')+
+        :'<div class="empty">'+well('bowl','big')+'아직 올라온 완밥이 없어요<small>첫 번째 빈 그릇의 주인공이 되어 주세요</small></div>')+
       '<p class="bwrule"><button id="bwRl">커뮤니티 약속</button> · 신고된 글은 24시간 안에 확인해요</p>');
     $('bwCam').onchange=e=>{const f=e.target.files[0];if(f)bwPick(f)};
     $('bwRl').onclick=()=>bowlRules(draw);
@@ -2923,7 +2925,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1544"</script>
+<script>window.MANCHELIN_BUILD="1231.1547"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

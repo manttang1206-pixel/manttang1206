@@ -161,6 +161,16 @@ console.log('\n[2] 기존 회원 화면');
     await pg.click('#hMine');
     must(/내일 도착해요/.test(await pg.textContent('#sheet')), '답변 표시');
   });
+  await step('1:1 문의: 사진 첨부·빼기·보내기', async () => {
+    const png = { name: 'p.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') };
+    await pg.click('#qNew'); await pg.waitForSelector('#qPh', { state: 'attached' });
+    await pg.setInputFiles('#qPh', png); await pg.waitForSelector('#sheet .qth');
+    await pg.click('#sheet [data-x="0"]'); must(!(await pg.$('#sheet .qth')), '사진 빼기');
+    await pg.setInputFiles('#qPh', png); await pg.waitForSelector('#sheet .qth');
+    await pg.fill('#qBody', '사진 첨부 점검'); await pg.click('#qSend');
+    await pg.waitForSelector('#sheet .qcard .qth img');
+    must(/사진 첨부 점검/.test(await pg.textContent('#sheet')), '내 문의 내역에 표시');
+  });
   await shot(pg, '05-help');
   await closeSheet(pg);
   await step('설정: 알림 토글·큰 글씨', async () => {
@@ -236,6 +246,13 @@ console.log('\n[3] 관리자 화면');
   for (const tab of ['1:1 문의', '성장 지표']) {
     await step('탭: ' + tab, async () => { await pg.click('text=' + tab); await pg.waitForTimeout(300); });
   }
+  await step('문의 답변: 자주 쓰는 답변 넣기 + 자동 새로고침에도 안 지워짐', async () => {
+    await pg.click('text=1:1 문의'); await pg.click('#qList [data-tq][data-ti="0"]');
+    const v = await pg.inputValue('#qList textarea[data-q]');
+    must(/출발/.test(v), '자주 쓰는 답변이 들어가요');
+    await pg.evaluate(() => keepDrafts(show));
+    must((await pg.inputValue('#qList textarea[data-q]')) === v, '새로고침 뒤에도 그대로');
+  });
   await shot(pg, '07-admin');
   await step('스크립트 오류 없음', () => must(!errs.length, errs.join(' | ')));
   await pg.close();

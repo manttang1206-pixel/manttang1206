@@ -46,6 +46,14 @@ jobs:
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           ls -l $AAB
           keytool -printcert -jarfile $AAB | grep -E "Owner|SHA256:"
+      - name: 권한 확인 (광고 ID 없음 · 알림 권한 있음 · 위험한 권한 없음)
+        run: |
+          M=$(find android/app/build/intermediates -name AndroidManifest.xml -path "*release*" | grep -i "merged_manifest" | head -1)
+          echo "합쳐진 매니페스트: $M"
+          grep -o 'uses-permission[^>]*android:name="[^"]*"' "$M" | sed 's/.*name=//' | sort -u
+          if grep -q 'permission.AD_ID' "$M"; then echo "::error::광고 ID 권한이 들어갔어요 (플레이 선언과 달라요)"; exit 1; fi
+          grep -q 'POST_NOTIFICATIONS' "$M" || { echo "::error::알림 권한이 빠졌어요"; exit 1; }
+          if grep -qE 'READ_MEDIA_IMAGES|READ_EXTERNAL_STORAGE|ACCESS_FINE_LOCATION|READ_CONTACTS|CAMERA"' "$M"; then echo "::warning::심사 때 설명이 필요한 권한이 있어요"; fi
       - name: 키 파일 지우기
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"

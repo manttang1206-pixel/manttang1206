@@ -267,7 +267,10 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .wrapbtn::before,.backbtn::before,.chk .see::before,.bwrule button::before{content:"";position:absolute;inset:-9px -6px}
 .dr-top button::before{content:"";position:absolute;inset:-8px}
 .wrapbtn{z-index:2}button.o-feed{position:relative}#menuBtn.dot::after{content:'';position:absolute;top:8px;right:6px;width:8px;height:8px;border-radius:50%;background:#D9534F;box-shadow:0 0 0 2px var(--bg)}
-#quick button{position:relative}.qdot{position:absolute;top:-7px;right:-4px;box-shadow:0 2px 6px rgba(0,0,0,.12);font-style:normal;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--gold-g);color:var(--green-deep)}
+#quick button{position:relative}
+/* 바로가기 이름: 휴대폰 글자 크기를 키워도 옆 칸과 겹치지 않게 두 줄로 (보통 크기에선 한 줄 그대로) */
+#home #quick.q5 button{white-space:normal;word-break:keep-all;line-height:1.2;text-align:center;min-width:0}
+.bar .order.stack{flex-direction:column;justify-content:center;align-items:center;gap:0;line-height:1.15;padding:0 12px}.bar .order.stack .p{font-size:.95em}.qdot{position:absolute;top:-7px;right:-4px;box-shadow:0 2px 6px rgba(0,0,0,.12);font-style:normal;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--gold-g);color:var(--green-deep)}
 .qdot.done{padding:3px;background:var(--green);color:#fff;display:grid;place-items:center}.qdot.done svg{stroke-width:2.6}
 :root[data-theme="dark"] .qdot.done{background:var(--gold-g);color:var(--green-deep)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .qdot.done{background:var(--gold-g);color:var(--green-deep)}}
@@ -1756,7 +1759,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
   document.addEventListener('dblclick',no,{passive:false});
 })();
 // 홈 화면: 한 화면에 다 들어가면 고정하고, 당기면 살짝 밀렸다가 제자리로
-function homeLock(){
+function homeLock(){fitOrder();
   const h=$('home'),R=document.documentElement;if(!h)return;
   const on=!h.hidden&&$('scrim').hidden&&$('dscrim').hidden;
   R.classList.remove('homelock');
@@ -1765,7 +1768,13 @@ function homeLock(){
   const ring=h.querySelector('.ring');if(ring)ring.style.width='';h.classList.remove('tight');
   // 아래 여백(홈 자체가 주문 바 자리 + 홈 인디케이터만큼 비워 둠)과 화면 전체 아래 여백이 겹쳐 세어지지 않게 빼고 계산
   const pb=parseFloat(getComputedStyle(R).paddingBottom)||0, ov=()=>R.scrollHeight-pb-innerHeight;
-  const shrink=o=>{if(!ring||o<=0)return;const w=ring.getBoundingClientRect().width;ring.style.width=Math.max(92,Math.floor(w-o-2))+'px'};
+  // 동그라미 최소 크기: 안의 글자(회원가까지·1봉)가 테두리에 걸리지 않을 만큼 (휴대폰 글자 크기를 키우면 더 크게)
+  // 크기를 줄일 때마다 안쪽 글자 줄들의 네 모서리가 원 안에 들어오는지 재 보고, 안 들어오면 조금씩 키워요
+  const inn=ring&&ring.querySelector('.in');
+  const fits=w=>{if(!inn)return true;ring.style.width=w+'px';const K=[...inn.children].filter(c=>c.offsetParent!==null),H=K.reduce((a,c)=>a+c.offsetHeight,0);let y=-H/2,r=0;
+    for(const c of K){const g=document.createRange();g.selectNodeContents(c);const cw=Math.min(g.getBoundingClientRect().width,c.offsetWidth||1e9),b=y+c.offsetHeight;r=Math.max(r,Math.hypot(cw/2,Math.max(Math.abs(y),Math.abs(b))));y=b}
+    return 2*r+18<=w};
+  const shrink=o=>{if(!ring||o<=0)return;const w=ring.getBoundingClientRect().width;let t=Math.max(92,Math.floor(w-o-2));while(t<w&&!fits(t))t+=4;ring.style.width=Math.min(t,w)+'px'};
   let over=ov();
   if(over>0){shrink(over);over=ov()}
   // 그래도 넘치면 간격을 줄인(tight) 뒤 동그라미를 다시 원래 크기에서부터 필요한 만큼만 줄이기 (너무 작아지지 않게)
@@ -1897,9 +1906,11 @@ function renderBar(){
 }
 
 // 금액이 바뀔 때 숫자가 부드럽게 올라가거나 내려가요 (동작 줄이기 켜면 바로 바뀜)
-function rollWon(el,to){const from=+el.dataset.v;el.dataset.v=to;cancelAnimationFrame(rollWon.r);
-  if(!(from>=0)||from===to||!el.textContent||matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=won(to);return}
-  const t0=performance.now(),D=420,f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML=won(k<1?Math.round((from+(to-from)*e)/100)*100:to);if(k<1)rollWon.r=requestAnimationFrame(f)};rollWon.r=requestAnimationFrame(f)}
+// 주문 버튼: 글자가 커서(휴대폰 글자 크기·큰 글씨) 가격이 잘리면 '주문하기' 위·가격 아래 두 줄로
+function fitOrder(){const b=$('orderBtn');if(!b||!b.offsetParent)return;b.classList.remove('stack');if(b.scrollWidth>b.clientWidth+1)b.classList.add('stack')}
+function rollWon(el,to){const from=+el.dataset.v;el.dataset.v=to;cancelAnimationFrame(rollWon.r);const fit=el.id==='orderPrice'?fitOrder:()=>{};
+  if(!(from>=0)||from===to||!el.textContent||matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=won(to);fit();return}
+  const t0=performance.now(),D=420,f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML=won(k<1?Math.round((from+(to-from)*e)/100)*100:to);if(k<1)rollWon.r=requestAnimationFrame(f);else fit()};rollWon.r=requestAnimationFrame(f)}
 // 창·메뉴·결산·축하 화면이 떠 있으면 뒤 화면을 잠가요(inert): 보이스오버·톡백이 뒤 버튼을 읽거나 누르지 않게
 function syncInert(){const on=['scrim','dscrim','cele','wrapX'].some(id=>{const e=$(id);return e&&!e.hidden});if(syncInert.on===on)return;syncInert.on=on;
   ['su0','su1','su2','su3','home','bar'].forEach(id=>{const e=$(id);if(e)e.inert=on})}

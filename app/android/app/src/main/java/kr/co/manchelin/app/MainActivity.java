@@ -28,6 +28,10 @@ public class MainActivity extends BridgeActivity {
         Bridge b = getBridge();
         if (b != null) {
             b.setWebViewClient(new PayAwareClient(b));
+            // 휴대폰 글자 크기를 따라 앱 글자도 커지되, 150%까지만 (200%에선 화면 글자가 서로 겹쳐요).
+            // 더 크게 보고 싶은 분은 앱 설정의 '큰 글씨'를 함께 켜면 화면 전체가 같이 커져요.
+            android.webkit.WebSettings ws = b.getWebView().getSettings();
+            if (ws.getTextZoom() > 150) ws.setTextZoom(150);
         }
     }
 

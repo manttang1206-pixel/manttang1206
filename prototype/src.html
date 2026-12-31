@@ -2943,7 +2943,7 @@ async function settingsSheet(){
   let perm='';
   if(P){try{perm=(await P.checkPermissions()).receive}catch(e){perm='error'}}
   const permRow=P?(perm==='granted'?'<div class="box2"><span class="v"><b>✓ 알림이 켜져 있어요</b></span><span class="k">아래에서 받고 싶은 알림만 골라 주세요</span></div>'
-      :perm==='denied'?'<div class="box2"><span class="v"><b>알림이 꺼져 있어요</b></span><span class="k">휴대폰 <b>설정 → 애플리케이션 → 맨슐랭 → 알림</b>에서 켜 주세요. 켠 뒤 이 화면을 다시 열면 돼요.</span></div>'
+      :perm==='denied'?'<div class="box2"><span class="v"><b>알림이 꺼져 있어요</b></span><span class="k">'+(window.Capacitor.getPlatform()==='ios'?'<b>설정 → 앱 → 맨슐랭 → 알림</b>':'휴대폰 <b>설정 → 애플리케이션 → 맨슐랭 → 알림</b>')+'에서 켤 수 있어요.</span></div><button class="sbtn" id="stOpenSet" style="margin-top:8px;width:100%">휴대폰 설정 열기</button>'
       :'<button class="primary" id="stPush">알림 켜기</button>')
     :inApp()?'<div class="box2"><span class="v"><b>앱을 업데이트하면 알림을 받을 수 있어요</b></span><span class="k">새 버전 앱을 설치해 주세요</span></div>'
     :'<div class="box2"><span class="v"><b>알림은 맨슐랭 앱에서 받을 수 있어요</b></span><span class="k">앱을 설치하면 배송·사료 알림을 받아요 (앱스토어·플레이스토어 출시 준비 중)</span></div>';
@@ -2959,6 +2959,8 @@ async function settingsSheet(){
   $('stClose').onclick=close;
   $('stMove').onclick=moveSheet;
   $('stUnbl').onclick=async()=>{try{if(LIVE())await MDB.bowlUnblockAll();toast('가린 보호자의 글을 다시 보여드려요')}catch(e){toast('잠시 뒤 다시 해 주세요')}};
+  // 설정 앱에서 알림을 켜고 돌아오면 이 화면을 새로 그려 '켜져 있어요'로
+  if($('stOpenSet'))$('stOpenSet').onclick=()=>{const back=()=>{if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',back);setTimeout(()=>{if(!$('scrim').hidden&&$('stOpenSet'))settingsSheet()},400)};document.addEventListener('visibilitychange',back);location.href='app-settings:'};
   if($('stPush'))$('stPush').onclick=async()=>{const b=$('stPush');b.disabled=true;b.textContent='알림을 켜는 중…';const r=await setupPush(true);
     if(r==='granted')toast('알림을 켰어요');else if(r==='denied')toast('알림이 거절됐어요. 휴대폰 설정에서 켜 주세요');settingsSheet()};
   $('sheet').querySelectorAll('[data-thm]').forEach(b=>b.onclick=()=>{haptic('l');S.theme=b.dataset.thm||null;save();applyTheme();

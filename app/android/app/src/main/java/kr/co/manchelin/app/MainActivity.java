@@ -3,7 +3,9 @@ package kr.co.manchelin.app;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.widget.Toast;
@@ -93,11 +95,34 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    /**
+     * 앱 설정의 [휴대폰 설정 열기] 버튼(app-settings: 링크)은 이 앱의 알림 설정 화면을 열어요.
+     * 아이폰은 같은 링크를 시스템이 맨슐랭 설정으로 열어 줘요.
+     */
+    boolean openAppSettings(Uri uri) {
+        if (!"app-settings".equalsIgnoreCase(uri.getScheme())) return false;
+        Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent notif = Build.VERSION.SDK_INT >= 26
+            ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            : details;
+        try {
+            startActivity(notif);
+        } catch (Exception e) {
+            try {
+                startActivity(details);
+            } catch (Exception e2) {
+                toast("휴대폰 설정 → 애플리케이션 → 맨슐랭 → 알림에서 켜 주세요");
+            }
+        }
+        return true;
+    }
+
     private class PayAwareClient extends BridgeWebViewClient {
         PayAwareClient(Bridge bridge) { super(bridge); }
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            if (openAppSettings(request.getUrl())) return true;
             if (openPaymentLink(request.getUrl().toString())) return true;
             if (openKakaoTalkLink(request.getUrl())) return true;
             return super.shouldOverrideUrlLoading(view, request);

@@ -73,6 +73,10 @@ public class MainActivity extends BridgeActivity {
                 }
             } else if (fallback != null) {
                 getBridge().getWebView().loadUrl(fallback);
+            } else if (scheme.equals("tel")) {
+                toast("이 기기에서는 전화를 걸 수 없어요. 카카오톡 상담을 이용해 주세요");
+            } else if (scheme.equals("mailto") || scheme.equals("sms") || scheme.equals("smsto")) {
+                toast("메시지를 보낼 앱을 찾을 수 없어요");
             } else {
                 toast("결제 앱을 찾을 수 없어요 (" + scheme + ")");
             }

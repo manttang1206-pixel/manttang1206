@@ -2403,7 +2403,10 @@ const statusBarPlugin=()=>{const C=window.Capacitor;return C&&C.Plugins&&C.Plugi
 const themeOk=()=>!inApp()||!!statusBarPlugin();
 function applyTheme(){const r=document.documentElement,t=themeOk()?S.theme:null;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');
   // DARK = 밝은 글자(어두운 화면용), LIGHT = 어두운 글자, DEFAULT = 휴대폰 설정 따라감
-  const SB=statusBarPlugin();if(SB){try{SB.setStyle({style:t==='dark'?'DARK':t==='light'?'LIGHT':'DEFAULT'}).catch(()=>{})}catch(e){}}}
+  const SB=statusBarPlugin();if(SB){try{SB.setStyle({style:t==='dark'?'DARK':t==='light'?'LIGHT':'DEFAULT'}).catch(()=>{})}catch(e){}}
+  // 브라우저·설치형 앱의 위쪽 바 색도 화면 테마와 맞추기 (직접 고른 테마면 그 색 하나로, 아니면 휴대폰 설정 따라)
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(!m.dataset.media)m.dataset.media=m.getAttribute('media')||'';const dk=/dark/.test(m.dataset.media);
+    if(t==='light'||t==='dark'){if((t==='dark')===dk)m.removeAttribute('media');else m.setAttribute('media','not all')}else if(m.dataset.media)m.setAttribute('media',m.dataset.media)})}
 // =====================================================================
 // 몸무게 기록 → 급여량 · 정기배송 주기 다시 계산
 // =====================================================================

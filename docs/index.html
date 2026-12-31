@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#F6F3EE">
+<meta name="theme-color" content="#F6F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0F0C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="맨슐랭">
@@ -2429,7 +2430,10 @@ const statusBarPlugin=()=>{const C=window.Capacitor;return C&&C.Plugins&&C.Plugi
 const themeOk=()=>!inApp()||!!statusBarPlugin();
 function applyTheme(){const r=document.documentElement,t=themeOk()?S.theme:null;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');
   // DARK = 밝은 글자(어두운 화면용), LIGHT = 어두운 글자, DEFAULT = 휴대폰 설정 따라감
-  const SB=statusBarPlugin();if(SB){try{SB.setStyle({style:t==='dark'?'DARK':t==='light'?'LIGHT':'DEFAULT'}).catch(()=>{})}catch(e){}}}
+  const SB=statusBarPlugin();if(SB){try{SB.setStyle({style:t==='dark'?'DARK':t==='light'?'LIGHT':'DEFAULT'}).catch(()=>{})}catch(e){}}
+  // 브라우저·설치형 앱의 위쪽 바 색도 화면 테마와 맞추기 (직접 고른 테마면 그 색 하나로, 아니면 휴대폰 설정 따라)
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(!m.dataset.media)m.dataset.media=m.getAttribute('media')||'';const dk=/dark/.test(m.dataset.media);
+    if(t==='light'||t==='dark'){if((t==='dark')===dk)m.removeAttribute('media');else m.setAttribute('media','not all')}else if(m.dataset.media)m.setAttribute('media',m.dataset.media)})}
 // =====================================================================
 // 몸무게 기록 → 급여량 · 정기배송 주기 다시 계산
 // =====================================================================
@@ -3199,7 +3203,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1917"</script>
+<script>window.MANCHELIN_BUILD="1231.1918"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

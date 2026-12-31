@@ -1751,6 +1751,22 @@ function homeLock(){
   if(over>0){h.classList.add('tight');over=R.scrollHeight-innerHeight}
   if(over<=1){R.classList.add('homelock');scrollTo(0,0)}
 }
+// 창(시트)을 맨 위에서 아래로 끌어내리면 닫기 — 손잡이 모양 그대로, 덜 끌면 제자리로
+(function(){
+  let y0=null,t0=0,d=0,act=false,smp=[];const sh=()=>$('sheet');
+  document.addEventListener('touchstart',e=>{const s=sh();y0=null;if(!s||$('scrim').hidden||e.touches.length>1||!s.contains(e.target))return;
+    if(s.scrollTop>0||e.target.closest('input,textarea,select,[data-hscroll],.petsw,.nodrag'))return;
+    y0=e.touches[0].clientY;t0=performance.now();d=0;act=false;smp=[]},{passive:true});
+  document.addEventListener('touchmove',e=>{if(y0===null)return;const s=sh(),dy=e.touches[0].clientY-y0;
+    if(!act){if(dy<-4||s.scrollTop>0){y0=null;return}if(dy<10)return;act=true;s.style.transition='none'}
+    d=Math.max(0,dy-10);const now=performance.now();smp.push([d,now]);while(smp.length>2&&now-smp[0][1]>100)smp.shift();if(e.cancelable)e.preventDefault();s.style.transform='translate3d(0,'+d.toFixed(1)+'px,0)'},{passive:false});
+  const end=()=>{if(y0===null)return;y0=null;if(!act)return;act=false;const s=sh(),sc=$('scrim'),f=smp[0]||[0,t0],v=(d-f[0])/Math.max(16,performance.now()-f[1]);
+    s.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';
+    if(d>120||(v>.5&&d>40)){s.style.transform='translate3d(0,105%,0)';sc.style.transition='opacity .24s';sc.style.opacity='0';
+      setTimeout(()=>{close(true);s.style.transform=s.style.transition=sc.style.opacity=sc.style.transition=''},230)}
+    else{s.style.transform='';setTimeout(()=>{s.style.transition=''},260)}};
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+})();
 (function(){
   let y0=null,x0=0,dy=0,horiz=null;
   const R=document.documentElement,h=()=>$('home');
@@ -1867,8 +1883,8 @@ function sheet(html){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden;sh.innerHT
   {const h=sh.querySelector('h3,h2,h1');sh.setAttribute('aria-label',h?h.textContent.trim().slice(0,60):'안내');if(!was){const a=document.activeElement;sheet.ret=a&&a!==document.body?a:null}sh.tabIndex=-1;try{sh.focus({preventScroll:true})}catch(e){}}
   if(was){sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap');sh.scrollTop=0}else sh.classList.remove('swap');shine(sh)}
 // 닫을 때: 상태는 바로 닫고, 보이는 건 복사본이 아래로 내려가며 사라져요
-function close(){const sc=$('scrim');if(sc.hidden)return;
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
+function close(noGhost){const sc=$('scrim');if(sc.hidden)return;
+  if(noGhost!==true&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
   sc.hidden=true;const r=sheet.ret;sheet.ret=null;if(r&&r.isConnected&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
 // 핵심 버튼에 빛이 한 번 스쳐 지나가요
 /* 이름 없는 장식 아이콘(svg)은 화면 낭독기가 '이미지'라고 읽지 않게 숨김 */
@@ -3117,7 +3133,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1814"</script>
+<script>window.MANCHELIN_BUILD="1231.1817"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

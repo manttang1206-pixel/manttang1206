@@ -1121,6 +1121,8 @@ html{transition:background-color .25s}
 .bwcheer{align-self:flex-start;margin:4px 8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:34px;font:600 13px var(--body);color:var(--ink)}
 .bwcheer[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 .bwcheer.pop{animation:bwpop .35s var(--ease)}@keyframes bwpop{40%{transform:scale(1.18)}}
+.bwgot{margin:4px 12px 12px;font-size:12px;font-weight:600;color:var(--muted)}
+.bwdone{display:flex;align-items:center;justify-content:center;gap:6px}
 .bwrule{text-align:center;font-size:12px;color:var(--muted);margin:2px 0 0}.bwrule button{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:12px;padding:6px 2px}
 .bwprev{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;display:block}
 .bwrs{flex-direction:column}.bwrs button{text-align:left;border-radius:14px;padding:13px 14px}
@@ -2587,19 +2589,21 @@ async function bowlSheet(){
   if(LIVE()){sheet('<div class="loading"><span></span>완밥 피드를 불러오고 있어요</div>');
     try{const r=await Promise.all([MDB.bowlMe(),MDB.bowlFeed()]);me=r[0];items=r[1];S.bowl=me;end=items.length<20}
     catch(e){close();return toast('피드를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요')}}
-  else{me=bwLocalMe();items=(S.bowlLocal||[]).slice().reverse().map(x=>({id:x.id,pet_name:x.pet,pet_breed:x.breed,src:x.photo,caption:x.cap,created_at:x.at,mine:true,streak:me.streak,cheers:0,cheered:false}));end=true}
+  else{me=bwLocalMe();const ds=new Set((S.bowlLocal||[]).map(x=>x.day)),dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),stk=day=>{let n=0,d=new Date(day+'T12:00:00');while(ds.has(dk(d))){n++;d=new Date(d-DAY)}return n};
+    items=(S.bowlLocal||[]).slice().reverse().map(x=>({id:x.id,pet_name:x.pet,pet_breed:x.breed,src:x.photo,caption:x.cap,created_at:x.at,mine:true,streak:stk(x.day),cheers:0,cheered:false}));end=true}
   const src=it=>it.src||MDB.bowlUrl(it.photo_path);
   const card=it=>'<figure class="bwi" data-id="'+esc(it.id)+'"><div class="bwph"><img loading="lazy" decoding="async" src="'+esc(src(it))+'" alt="'+esc(it.pet_name||'반려견')+'의 빈 밥그릇">'+
       (it.streak>=2?'<span class="bwfire" aria-label="'+it.streak+'일 연속">🔥'+it.streak+'</span>':'')+(it.on_time?'<span class="bwbolt" aria-label="알림 15분 안에 인증">⚡</span>':'')+
       '<button class="bwdot" data-act="'+esc(it.id)+'" aria-label="'+(it.mine?'내 글 메뉴':'신고·숨기기 메뉴')+'">⋯</button></div>'+
     '<figcaption><b>'+esc(it.pet_name||'우리 아이')+'</b><span>'+esc(it.pet_breed?it.pet_breed+' · ':'')+bwAgo(it.created_at)+'</span>'+(it.caption?'<em>'+esc(it.caption)+'</em>':'')+'</figcaption>'+
-    '<button class="bwcheer" data-ch="'+esc(it.id)+'" aria-pressed="'+!!it.cheered+'" aria-label="응원하기, '+(it.cheers||0)+'명">👏 <span>'+(it.cheers||0)+'</span></button></figure>';
+    (it.mine?'<p class="bwgot">'+(it.cheers>0?'👏 '+it.cheers+'명이 응원했어요':'내 인증')+'</p>'
+      :'<button class="bwcheer" data-ch="'+esc(it.id)+'" aria-pressed="'+!!it.cheered+'" aria-label="응원하기, '+(it.cheers||0)+'명">👏 <span>'+(it.cheers>0?it.cheers:'응원')+'</span></button>')+'</figure>';
   const draw=()=>{
     const st=me.streak||0;
     sheet('<h3>완밥 인증</h3><p class="lead" style="margin-top:-6px">빈 밥그릇만 올라오는 회원 피드예요. 하루 한 번, 다 먹은 그릇을 찍어 주세요.</p>'+
       '<div class="bwme greencard"><div class="bwst'+(st?'':' ic')+'">'+(st?'<b>🔥 '+st+'</b><span>일 연속 완밥</span>':'<b class="bwic">'+icS('bowl',24)+'</b><span>오늘부터 연속 기록 시작!</span>')+'</div>'+
         '<div class="bwsub">총 '+(me.total||0)+'번 · 최고 '+(me.best||0)+'일 연속'+(me.on_time?' · ⚡ '+me.on_time+'번':'')+(me.cheers?' · 받은 응원 '+me.cheers:'')+'</div>'+
-        (me.today?'<div class="bwdone">✓ 오늘 인증 완료 · 내일도 만나요</div>':'<label class="primary bwcam" for="bwCam">'+icS('cam',20)+'지금 밥그릇 찍기</label>')+
+        (me.today?'<div class="bwdone">'+icS('check',15)+'오늘 인증 완료 · 내일도 만나요</div>':'<label class="primary bwcam" for="bwCam">'+icS('cam',20)+'지금 밥그릇 찍기</label>')+
         '<input id="bwCam" type="file" accept="image/*" capture="environment" hidden></div>'+
       '<p class="bwhint">알림이 온 뒤 <b>15분 안에</b> 올리면 ⚡번개 배지를 받아요</p>'+
       (items.length?'<div class="bwgrid">'+items.map(card).join('')+'</div>'+(end?'':'<button class="ghostbtn" id="bwMore" style="padding:12px">더 보기</button>')
@@ -2611,8 +2615,8 @@ async function bowlSheet(){
       try{const more=await MDB.bowlFeed(items[items.length-1].created_at);items=items.concat(more);end=more.length<20;draw()}catch(e){b.disabled=false;b.textContent='더 보기';toast('불러오지 못했어요')}};
     $('sheet').querySelectorAll('[data-ch]').forEach(b=>b.onclick=async()=>{const it=items.find(x=>x.id===b.dataset.ch);if(!it)return;
       if(it.mine)return toast('내 글에는 응원할 수 없어요');
-      const on=!it.cheered;it.cheered=on;it.cheers=(it.cheers||0)+(on?1:-1);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=it.cheers;if(on){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
-      if(LIVE())try{const r=await MDB.bowlCheer(it.id);it.cheered=r.on;it.cheers=r.n;b.setAttribute('aria-pressed',r.on);b.querySelector('span').textContent=r.n}catch(e){toast('응원하지 못했어요')}});
+      const on=!it.cheered;it.cheered=on;it.cheers=(it.cheers||0)+(on?1:-1);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=it.cheers>0?it.cheers:'응원';b.setAttribute('aria-label','응원하기, '+it.cheers+'명');if(on){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+      if(LIVE())try{const r=await MDB.bowlCheer(it.id);it.cheered=r.on;it.cheers=r.n;b.setAttribute('aria-pressed',r.on);b.querySelector('span').textContent=r.n>0?r.n:'응원';b.setAttribute('aria-label','응원하기, '+r.n+'명')}catch(e){toast('응원하지 못했어요')}});
     $('sheet').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const it=items.find(x=>x.id===b.dataset.act);if(it)act(it)});
   };
   const act=it=>{

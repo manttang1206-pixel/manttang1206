@@ -845,6 +845,13 @@ header{height:48px;margin-bottom:-4px!important}
 :root[data-theme="dark"] .pick button[aria-pressed="true"] small{color:rgba(233,212,164,.75)}
 .agree{background:var(--raise);box-shadow:none!important}
 .chk{border-top-color:var(--line);padding:14px 0;font-size:15px}
+/* R82: 동의 체크 — 동그란 체크 (밝은: 초록 · 어두운: 금색) */
+.chk input{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--faint);background:var(--surface) center/15px no-repeat;transition:background-color .18s,border-color .18s,transform .18s;cursor:pointer}
+.chk input:checked{background-color:var(--green);border-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E");animation:pop .3s var(--ease)}
+.chk input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.chk.all input{width:26px;height:26px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chk input{background-color:transparent;border-color:rgba(255,255,255,.28)}:root:not([data-theme="light"]) .chk input:checked{background-color:var(--gold-g);border-color:var(--gold-g);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1a14' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"] .chk input{background-color:transparent;border-color:rgba(255,255,255,.28)}:root[data-theme="dark"] .chk input:checked{background-color:var(--gold-g);border-color:var(--gold-g);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1a14' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E")}
 .stepdots i{width:24px;height:4px;border-radius:2px}
 .backbtn{font-size:15px;margin-bottom:-14px}
 .perkmini{font-size:15px;color:var(--sub);gap:12px}
@@ -3037,7 +3044,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1710"</script>
+<script>window.MANCHELIN_BUILD="1231.1711"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

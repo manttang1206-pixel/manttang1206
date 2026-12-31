@@ -1142,6 +1142,7 @@ html{transition:background-color .25s}
 .bwrs{flex-direction:column}.bwrs button{text-align:left;border-radius:14px;padding:13px 14px}
 .bwcele{text-align:center;padding:8px 0 4px}.bwbig{font-size:56px;font-weight:800;color:var(--gold);line-height:1.1;animation:bwpop .6s var(--ease)}.bwcele h3{margin:6px 0}
 /* ===== 연말 결산 ===== */
+.wrapx:focus{outline:none}
 .wrapx{position:fixed;inset:0;z-index:200;background:linear-gradient(165deg,#2C4233,#0f1812);color:#F3EDE1;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .wrapx[hidden]{display:none}
 .wrapx::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 6%,rgba(212,182,124,.3),transparent 55%);pointer-events:none}
@@ -1899,14 +1900,17 @@ function renderBar(){
 function rollWon(el,to){const from=+el.dataset.v;el.dataset.v=to;cancelAnimationFrame(rollWon.r);
   if(!(from>=0)||from===to||!el.textContent||matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=won(to);return}
   const t0=performance.now(),D=420,f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML=won(k<1?Math.round((from+(to-from)*e)/100)*100:to);if(k<1)rollWon.r=requestAnimationFrame(f)};rollWon.r=requestAnimationFrame(f)}
-function sheet(html){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden;sh.innerHTML='<div class="grab"></div>'+html;sc.hidden=false;
+// 창·메뉴·결산·축하 화면이 떠 있으면 뒤 화면을 잠가요(inert): 보이스오버·톡백이 뒤 버튼을 읽거나 누르지 않게
+function syncInert(){const on=['scrim','dscrim','cele','wrapX'].some(id=>{const e=$(id);return e&&!e.hidden});if(syncInert.on===on)return;syncInert.on=on;
+  ['su0','su1','su2','su3','home','bar'].forEach(id=>{const e=$(id);if(e)e.inert=on})}
+function sheet(html){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden;sh.innerHTML='<div class="grab"></div>'+html;sc.hidden=false;syncInert();
   // 화면 읽기(보이스오버·톡백): 창 이름을 제목으로, 열면 창 안으로 초점, 닫으면 원래 버튼으로
   {const h=sh.querySelector('h3,h2,h1');if(h&&h.tagName==='H3')h.setAttribute('aria-level','2');sh.setAttribute('aria-label',h?h.textContent.trim().slice(0,60):'안내');if(!was){const a=document.activeElement;sheet.ret=a&&a!==document.body?a:null}sh.tabIndex=sh.querySelector('button,a[href],input,select,textarea,label[for]')?-1:0;try{sh.focus({preventScroll:true})}catch(e){}}
   if(was){sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap');sh.scrollTop=0}else sh.classList.remove('swap');shine(sh)}
 // 닫을 때: 상태는 바로 닫고, 보이는 건 복사본이 아래로 내려가며 사라져요
 function close(noGhost){const sc=$('scrim');if(sc.hidden)return;
   if(noGhost!==true&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');reId(g,'_g');g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
-  sc.hidden=true;const r=sheet.ret;sheet.ret=null;if(r&&r.isConnected&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
+  sc.hidden=true;syncInert();const r=sheet.ret;sheet.ret=null;if(r&&r.isConnected&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
 // 핵심 버튼에 빛이 한 번 스쳐 지나가요
 /* 이름 없는 장식 아이콘(svg)은 화면 낭독기가 '이미지'라고 읽지 않게 숨김 */
 function hideDeco(root){(root||document).querySelectorAll('svg:not([aria-hidden]):not([aria-label]):not([aria-labelledby]):not([role])').forEach(v=>{if(!v.querySelector('title'))v.setAttribute('aria-hidden','true')})}
@@ -2196,7 +2200,7 @@ function openMenu(){
       item('settings','gear','설정 · 알림','')+'</div>'+
     '<div class="dr-foot"><button id="drTerms">이용약관</button><button id="drPriv">개인정보 처리방침</button><button id="drOut">로그아웃</button><button id="drDel">회원 탈퇴</button></div>'+
     '<div class="bizinfo">맨땅컴퍼니 · 대표 손영성 · 사업자등록번호 205-40-27819<br>통신판매업 제2026-수원영통-1251호<br>경기도 수원시 영통구 광교중앙로248번길 40, 3층 3116호<br>고객센터 010-2650-9367 · manttang1206@gmail.com</div>';
-  {const wasOpen=!$('dscrim').hidden;$('dscrim').hidden=false;if(!wasOpen){const a=document.activeElement;closeMenu.ret=a&&a!==document.body&&!$('drawer').contains(a)?a:$('menuBtn')}try{$('drClose').focus({preventScroll:true})}catch(e){}}
+  {const wasOpen=!$('dscrim').hidden;$('dscrim').hidden=false;syncInert();if(!wasOpen){const a=document.activeElement;closeMenu.ret=a&&a!==document.body&&!$('drawer').contains(a)?a:$('menuBtn')}try{$('drClose').focus({preventScroll:true})}catch(e){}}
   $('drClose').onclick=closeMenu;
   $('meCard').onclick=()=>{closeMenu();editProfile()};
   $('drPriv').onclick=()=>{closeMenu();location.href='privacy.html'};
@@ -2225,7 +2229,7 @@ async function roomSheet(){
   $('rmX').onclick=close;
   $('rmGo').onclick=()=>{copyTxt(r.code,'참여코드 '+r.code+'를 복사했어요');setTimeout(()=>openOut(r.url),400)};
 }
-function closeMenu(){const d=$('dscrim');if(d.hidden)return;const inside=$('drawer').contains(document.activeElement);d.hidden=true;
+function closeMenu(){const d=$('dscrim');if(d.hidden)return;const inside=$('drawer').contains(document.activeElement);d.hidden=true;syncInert();
   // 메뉴 안에 초점이 있었으면 메뉴 버튼으로 돌려놓기 (키보드·화면 읽기에서 길을 잃지 않게)
   if(inside||document.activeElement===document.body){const r=closeMenu.ret;if(r&&r.isConnected&&r.offsetParent!==null)try{r.focus({preventScroll:true})}catch(e){}}}
 function menuGo(m){
@@ -2552,6 +2556,7 @@ function haptic(k){if(S.haptic===false)return;const H=hapticPlugin();if(!H)retur
   try{const r=k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:k==='m'?'MEDIUM':'LIGHT'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
 // 자주 묻는 질문: 펼치고 접을 때 높이가 부드럽게 (동작 줄이기면 바로)
+try{new MutationObserver(syncInert).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true})}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('scrim').hidden)close();else if(!$('dscrim').hidden)closeMenu()}});
 // 창·메뉴가 열려 있으면 Tab 키 초점이 그 안에서만 돌게 (뒤 화면으로 빠지지 않게)
 document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;
@@ -2805,16 +2810,21 @@ function wrapOpen(){
   const d=wrapData(),sl=wrapSlides(d);let i=0,tm=null;
   let el=$('wrapX');if(!el){el=document.createElement('div');el.id='wrapX';el.className='wrapx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',d.Y+' 맨슐랭 결산');document.body.appendChild(el)}
   const stop=()=>{clearTimeout(tm);tm=null};
-  const shut=()=>{stop();el.hidden=true;el.innerHTML='';document.removeEventListener('keydown',key);S.wrapSeen=d.Y;save();render()};
+  const shut=()=>{stop();el.hidden=true;el.innerHTML='';document.removeEventListener('keydown',key);S.wrapSeen=d.Y;save();render();
+    // 닫으면 연 버튼(결산 버튼·메뉴)으로 초점 돌려놓기
+    syncInert();const r=wrapOpen.ret&&wrapOpen.ret.isConnected&&wrapOpen.ret.offsetParent!==null?wrapOpen.ret:$('wrapBtn');wrapOpen.ret=null;if(r&&r.offsetParent!==null)try{r.focus({preventScroll:true})}catch(e){}};
   const go=k=>{stop();i=Math.max(0,Math.min(sl.length-1,k));const s=sl[i];
     el.innerHTML='<div class="wbars">'+sl.map((_,j)=>'<i class="'+(j<i?'on':j===i?'cur':'')+'"><b></b></i>').join('')+'</div>'+
       '<button class="wclose" id="wrX" aria-label="닫기">✕</button><div class="wslide '+s.c+'" aria-live="polite">'+s.h+'</div>';
     $('wrX').onclick=shut;el.querySelectorAll('.cu').forEach(c=>countUp(c,180));
+    // 장면이 바뀌며 초점이 있던 버튼이 사라지면 결산 창 자체로 (키보드·화면 읽기에서 길 잃지 않게)
+    if(!el.contains(document.activeElement))try{el.focus({preventScroll:true})}catch(e){}
     if(s.end){$('wrX2').onclick=shut;$('wrSh').onclick=async()=>{const b=$('wrSh');b.disabled=true;try{await shareImg(await wrapCard(d),'manchelin-'+d.Y+'.png',d.who+'의 '+d.Y+' 맨슐랭 결산 #맨슐랭결산')}finally{if($('wrSh'))$('wrSh').disabled=false}}}
     else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tm=setTimeout(()=>go(i+1),4800)};
   el.onclick=e=>{if(e.target.closest('button'))return;const r=el.getBoundingClientRect();go(e.clientX<r.left+r.width*.3?i-1:i+1)};
   const key=e=>{if(el.hidden)return;if(e.key==='Escape')shut();else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1)};
-  document.addEventListener('keydown',key);el.hidden=false;go(0);
+  {const a=document.activeElement;wrapOpen.ret=a&&a!==document.body&&!el.contains(a)?a:null}el.tabIndex=-1;
+  document.addEventListener('keydown',key);el.hidden=false;syncInert();go(0);
 }
 async function wrapCard(d){
   const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');

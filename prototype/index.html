@@ -2444,6 +2444,31 @@ const hapticPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.
   if(C.Plugins&&C.Plugins.Haptics)return C.Plugins.Haptics;
   if(C.isPluginAvailable&&!C.isPluginAvailable('Haptics'))return null;
   try{return hapticPlugin.p||(hapticPlugin.p=C.registerPlugin('Haptics'))}catch(e){return null}};
+/* 뒤로가기(안드로이드 뒤로 버튼·제스처, 웹 브라우저 뒤로): 맨 위에 열린 것부터 하나씩 닫기
+   결산 → 회원 축하 → 창(시트) → 메뉴 → 가입 이전 단계 · 닫을 게 없으면 false (앱은 홈으로 내려두기) */
+function backStep(){
+  const wx=$('wrapX');if(wx&&!wx.hidden){const b=$('wrX');if(b)b.click();else wx.hidden=true;return true}
+  const ce=$('cele');if(ce&&!ce.hidden){const b=$('celeOk');if(b)b.click();else ce.hidden=true;return true}
+  if(!$('scrim').hidden){const sb=$('sheet').querySelector('button[id$="Back"]');if(sb&&!sb.hidden&&!sb.disabled){sb.click();return true}close();return true}
+  if(!$('dscrim').hidden){closeMenu();return true}
+  const cur=[...document.querySelectorAll('section[id^=su],main[id^=su],div[id^=su]')].find(e=>/^su[1-9]$/.test(e.id)&&!e.hidden);
+  if(cur){const b=cur.querySelector('.backbtn');if(b&&!b.hidden&&!b.closest('[hidden]')){b.click();return true}}
+  return false}
+const appPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;
+  if(C.Plugins&&C.Plugins.App)return C.Plugins.App;if(C.isPluginAvailable&&!C.isPluginAvailable('App'))return null;
+  try{return appPlugin.p||(appPlugin.p=C.registerPlugin('App'))}catch(e){return null}};
+(function setupBack(){
+  const A=appPlugin();
+  if(A&&A.addListener){try{const r=A.addListener('backButton',()=>{if(!backStep()){try{A.minimizeApp().catch(()=>{})}catch(e){}}});if(r&&r.catch)r.catch(()=>{})}catch(e){}return}
+  // 웹: 창·메뉴가 열리면 방문 기록을 한 칸 쌓아 두고, 브라우저 뒤로가기를 누르면 창만 닫기
+  const ov=()=>!$('scrim').hidden||!$('dscrim').hidden||($('wrapX')&&!$('wrapX').hidden)||($('cele')&&!$('cele').hidden);
+  let was=false,skip=0;
+  new MutationObserver(()=>{const on=ov();if(on===was)return;was=on;
+    if(on){if(!(history.state&&history.state.mcOv))history.pushState({mcOv:1},'')}
+    else if(history.state&&history.state.mcOv){skip++;history.back()}})
+    .observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  addEventListener('popstate',()=>{if(skip){skip--;return}if(ov()){backStep();if(ov()){was=true;history.pushState({mcOv:1},'')}else was=false}});
+})();
 function haptic(k){if(S.haptic===false)return;const H=hapticPlugin();if(!H)return;
   try{const r=k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:k==='m'?'MEDIUM':'LIGHT'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);

@@ -310,6 +310,9 @@ button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 .mini{display:flex;gap:4px}
 .mini i{width:8px;height:8px;border-radius:50%;border:1px solid var(--faint)}
 .mini i.on{background:var(--green);border-color:var(--green)}
+/* R91: 어두운 모드 진행 칸·상태 배지 금색 */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bags i.on,:root:not([data-theme="light"]) .mini i.on{background:rgba(212,182,124,.72);border-color:transparent}:root:not([data-theme="light"]) .st.go{background:rgba(212,182,124,.16);color:var(--gold-g);box-shadow:inset 0 0 0 1px rgba(212,182,124,.35)}}
+:root[data-theme="dark"] .bags i.on,:root[data-theme="dark"] .mini i.on{background:rgba(212,182,124,.72);border-color:transparent}:root[data-theme="dark"] .st.go{background:rgba(212,182,124,.16);color:var(--gold-g);box-shadow:inset 0 0 0 1px rgba(212,182,124,.35)}
 .fr .got{color:var(--gold);font-weight:600;white-space:nowrap;min-width:64px;text-align:right}
 
 .demo{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
@@ -420,6 +423,8 @@ button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 .hs::before{content:"";position:absolute;left:14.5px;top:30px;bottom:0;width:1px;background:var(--line)}
 .hs:last-child::before{display:none}
 .hn{width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--on-green);display:grid;place-items:center;font-weight:700;font-size:14px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hn{background:rgba(212,182,124,.16);color:var(--gold-g);box-shadow:inset 0 0 0 1px rgba(212,182,124,.4)}}
+:root[data-theme="dark"] .hn{background:rgba(212,182,124,.16);color:var(--gold-g);box-shadow:inset 0 0 0 1px rgba(212,182,124,.4)}
 .hs b{display:block;font-size:15px;line-height:1.4}
 .hs span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .hs .get{margin:8px 0 0;display:inline-block;background:var(--raise);border-radius:8px;padding:6px 10px;font-size:14px}
@@ -3078,7 +3083,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1736"</script>
+<script>window.MANCHELIN_BUILD="1231.1743"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

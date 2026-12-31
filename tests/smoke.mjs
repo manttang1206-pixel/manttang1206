@@ -258,6 +258,58 @@ console.log('\n[3-2] 견생 테스트');
   await pg.close();
 }
 
+// ───────────────── 3-3. 안전장치 (예전에 고친 문제가 다시 생기지 않게) ─────────────────
+console.log('\n[3-3] 안전장치');
+{
+  const seed = (extra) => Object.assign({
+    owner: { name: '테스트' }, consent: { terms: true, at: new Date().toISOString() }, myCode: 'MJTEST', bags: 1, celebrated: true,
+    first: new Date(Date.now() - 20 * 864e5).toISOString(),
+    pets: [{ name: '보리', breed: '말티즈', birth: '2021-03-01', kg: 9.5, sex: 'm', neut: '1', body: 'ok', act: 'mid', worry: [], allergy: [], weights: [{ d: '2026-10-10', kg: 9.5 }] }], cur: 0,
+    orders: [{ id: 'x1', at: new Date(Date.now() - 20 * 864e5).toISOString(), qty: 1, pay: 39000, status: 'delivered' }]
+  }, extra || {});
+  const open = async (state) => {
+    const errs = []; const pg = await newPage(errs);
+    await pg.addInitScript((v) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('manchelin.v1', v); sessionStorage.setItem('seeded', '1'); } }, typeof state === 'string' ? state : JSON.stringify(state));
+    await pg.goto(docs('index.html')); await pg.waitForTimeout(900);
+    return { pg, errs };
+  };
+  await step('저장 기록이 깨져도(목록 자리에 글자) 멈추지 않고 첫 화면', async () => {
+    const { pg, errs } = await open(JSON.stringify({ owner: 'x', pets: 'y', orders: 'z', bags: '3' }));
+    must(await visible(pg, '#su0'), '첫 화면이 보여야 해요'); must(!errs.length, errs.join(' | ')); await pg.close();
+  });
+  await step('보호자는 있는데 아이 정보가 비면 아이 정보 입력으로', async () => {
+    const { pg, errs } = await open({ owner: { name: '김' }, pets: [{ name: '초코' }] });
+    must(await visible(pg, '#su2'), '아이 정보 화면이 보여야 해요'); must(!errs.length, errs.join(' | ')); await pg.close();
+  });
+  await step('몸무게 오타(9.5 → 19)는 한 번 더 눌러야 저장', async () => {
+    const { pg, errs } = await open(seed());
+    await pg.evaluate(() => weightSheet()); await sheetOpen(pg);
+    await pg.fill('#wIn', '19'); await pg.click('#wSave'); await pg.waitForTimeout(200);
+    must(await pg.evaluate(() => S.pets[0].kg) === 9.5, '첫 번째 누름에서는 저장되면 안 돼요');
+    await pg.click('#wSave'); await pg.waitForTimeout(200);
+    must(await pg.evaluate(() => S.pets[0].kg) === 19, '두 번째 누름에서 저장');
+    must(!errs.length, errs.join(' | ')); await pg.close();
+  });
+  await step('아이폰 노치 자리: 홈 맨 위 버튼이 시계 밑에 가려지지 않아요', async () => {
+    const { pg, errs } = await open(seed());
+    const cdp = await pg.context().newCDPSession(pg);
+    try { await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } }); } catch (e) { await pg.close(); return; } // 지원 안 하는 브라우저면 건너뛰기
+    await pg.evaluate(() => homeLock()); await pg.waitForTimeout(300);
+    const top = await pg.evaluate(() => { const b = document.querySelector('#home header button, #home header [role=button], #wrapBtn:not([hidden])') || document.querySelector('#home header'); return b.getBoundingClientRect().top; });
+    must(top >= 58, '맨 위 버튼 위치 ' + top.toFixed(1) + 'px (59px 근처 아래여야 해요)');
+    must(!errs.length, errs.join(' | ')); await pg.close();
+  });
+  await step('정보 수정을 저장하지 않고 나가면 원래대로', async () => {
+    const { pg, errs } = await open(seed());
+    await pg.evaluate(() => editPet()); await pg.waitForSelector('#su2', { state: 'visible' });
+    await pg.fill('#pName', '바뀐이름'); await pg.fill('#pKg', '95'); await pg.click('#su2Next'); await pg.waitForTimeout(200);
+    await pg.click('#su2Back'); await pg.waitForTimeout(300);
+    must(await pg.evaluate(() => S.pets[0].name) === '보리', '이름이 원래대로여야 해요');
+    must(await pg.evaluate(() => S.pets[0].kg) === 9.5, '몸무게가 원래대로여야 해요');
+    must(!errs.length, errs.join(' | ')); await pg.close();
+  });
+}
+
 // ───────────────── 4. 공개 파일 점검 ─────────────────
 console.log('\n[4] 공개 파일 점검');
 {

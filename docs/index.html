@@ -1586,7 +1586,10 @@ function josa(name,a,b){const c=name.charCodeAt(name.length-1);return (c>=0xAC00
 function renderPets(){
   $('petSw').innerHTML=S.pets.map((p,i)=>'<button class="pchip'+(i===S.cur?' on':'')+'" data-i="'+i+'" aria-pressed="'+(i===S.cur)+'"'+(i===S.cur?' aria-label="'+esc(p.name)+', 선택됨 · 한 번 더 누르면 정보 수정"':'')+'><span class="pa" aria-hidden="true">'+(p.photo?'<img alt="" src="'+p.photo+'">':esc(p.name[0]||'?'))+'</span>'+esc(p.name)+'</button>').join('')+
     '<button class="pchip add" id="petAdd"><span class="pa" aria-hidden="true">+</span>아이 추가</button>';
-  $('petSw').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(+b.dataset.i===S.cur)return editPet();S.cur=+b.dataset.i;S.pet=S.pets[S.cur];save();render()});
+  $('petSw').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(+b.dataset.i===S.cur)return editPet();const prev=S.cur;S.cur=+b.dataset.i;S.pet=S.pets[S.cur];
+    // 정보가 덜 채워진 아이(몸무게·생일 없음)를 고르면 빈 홈 대신 바로 정보 채우기 → 취소하면 원래 아이로
+    if(!(S.pet&&S.pet.name&&S.pet.kg>0&&S.pet.birth)){editPet();petFill.prev=prev;$('su2Title').textContent=(S.pet.name?S.pet.name+' ':'우리 아이 ')+'정보를 채워 주세요';return toast('몸무게·생일을 알려 주시면 급여량을 계산해 드려요')}
+    save();render()});
   $('petAdd').onclick=addPet;
 }
 // 마지막 주문 + 하루 급여량(여러 마리 합산)으로 사료가 떨어지는 날 계산
@@ -3020,7 +3023,7 @@ function fillPetForm(P){$('pName').value=P.name||'';$('pBreed').value=P.breed||'
   $('pv').innerHTML=P.photo?'<img alt="" src="'+P.photo+'">':'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';}
 function addPet(){ADD=true;EDIT=false;PREV=S.cur;S.pet=newPet();fillPetForm(S.pet);fillTags();$('su2Title').textContent='새 아이를 소개해 주세요';$('su2Next').textContent='추가하기';document.querySelector('#su2 .stepdots').hidden=true;show('su2')}
 $('su1Back').onclick=()=>EDIT?(petRestore(),$('petDel').hidden=true,EDIT=false,show('home'),render()):show('su0');
-$('su2Back').onclick=()=>{if(PETONLY){petRestore();PETONLY=false;EDIT=false;delete S.ownerDraft;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;show('home');render();return}if(ADD){ADD=false;S.pet=S.pets[PREV]||S.pets[0];document.querySelector('#su2 .stepdots').hidden=false;show('home');render()}else show('su1')};
+$('su2Back').onclick=()=>{if(PETONLY){petRestore();if(petFill.prev!=null){S.cur=petFill.prev;S.pet=S.pets[S.cur]||S.pets[0];petFill.prev=null}PETONLY=false;EDIT=false;delete S.ownerDraft;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;show('home');render();return}if(ADD){ADD=false;S.pet=S.pets[PREV]||S.pets[0];document.querySelector('#su2 .stepdots').hidden=false;show('home');render()}else show('su1')};
 $('su3Back').onclick=()=>show('su2');
 function su0(){
   const c=QS.get('c'), r=QS.get('ref');
@@ -3116,7 +3119,7 @@ $('su2Next').onclick=()=>{
     // 몸무게를 바꿨으면 오늘 기록으로도 남겨 그래프·몸무게 줄과 맞추기
     if(P.kg!==lst.kg){const d=today0(),j=L.findIndex(x=>x.d===d);if(j>=0)L[j].kg=P.kg;else L.push({d,kg:P.kg});L.sort((a,b)=>a.d<b.d?-1:1);if(LIVE()&&P.dbId)MDB.weigh(P,P.kg,d)}}
   delete $('su2Next').dataset.ok;
-  if(EDIT){PETSNAP=null;S.owner=Object.assign(S.owner||{},S.ownerDraft);delete S.ownerDraft;EDIT=false;PETONLY=false;$('petDel').hidden=true;$('su2Back').hidden=false;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast('정보를 저장했어요')}
+  if(EDIT){PETSNAP=null;S.owner=Object.assign(S.owner||{},S.ownerDraft);delete S.ownerDraft;EDIT=false;PETONLY=false;petFill.prev=null;$('petDel').hidden=true;$('su2Back').hidden=false;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast('정보를 저장했어요')}
   $('cCode').value=QS.get('c')||'';$('rCode').value=QS.get('ref')||'';show('su3');
 };
 const ags=()=>[...document.querySelectorAll('.ag')];
@@ -3167,12 +3170,12 @@ function editProfile(){
   show('su1');
 }
 // 아이 칩을 한 번 더 누르면 아이 정보만 바로 고쳐요
-let PETONLY=false;
+let PETONLY=false;const petFill={prev:null};
 function editPet(){editProfile();S.ownerDraft={};PETONLY=true;document.querySelector('#su2 .stepdots').hidden=true;show('su2')}
 $('petDel').onclick=()=>{const P=S.pet;
   sheet('<h3>'+esc(P.name)+' 정보를 지울까요?</h3><p class="lead">급여량·정기배송 추천이 남은 아이 기준으로 바뀌고, '+esc(P.name)+josa(P.name,'이','')+'의 생일·몸무게 기록도 함께 지워져요.</p><button class="primary" id="pdNo">취소</button><button class="danger" id="pdYes">지우기</button>');
   $('pdNo').onclick=close;
-  $('pdYes').onclick=()=>{const i=S.pets.indexOf(P);if(i<0)return close();if(P.dbId)S.removedPets=(S.removedPets||[]).concat(P.dbId);S.pets.splice(i,1);S.cur=0;S.pet=S.pets[0];EDIT=false;PETONLY=false;$('petDel').hidden=true;$('su2Back').hidden=false;document.querySelector('#su2 .stepdots').hidden=false;delete S.ownerDraft;close();sync();show('home');render();toast(P.name+' 정보를 지웠어요')}};
+  $('pdYes').onclick=()=>{const i=S.pets.indexOf(P);if(i<0)return close();if(P.dbId)S.removedPets=(S.removedPets||[]).concat(P.dbId);S.pets.splice(i,1);S.cur=0;S.pet=S.pets[0];EDIT=false;PETONLY=false;petFill.prev=null;$('petDel').hidden=true;$('su2Back').hidden=false;document.querySelector('#su2 .stepdots').hidden=false;delete S.ownerDraft;close();sync();show('home');render();toast(P.name+' 정보를 지웠어요')}};
 $('minus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();if(S.qty===FREE_SHIP-1)toast('3봉 미만은 배송비 3,500원이 붙어요')}};
 $('plus').onclick=()=>{if(S.qty<10){S.qty++;renderBar()}};
 async function needCard(next){if(S.card)return next();if(LIVE()){sheet('<div class="loading"><span></span>등록된 카드를 확인하고 있어요</div>');await MDB.refresh();if(S.card)return next()}cardSheet()}
@@ -3209,7 +3212,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1947"</script>
+<script>window.MANCHELIN_BUILD="1231.1948"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

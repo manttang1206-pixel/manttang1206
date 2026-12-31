@@ -1261,13 +1261,13 @@ html{transition:background-color .25s}
     <p><b>사진 올리기</b><em class="opt" style="display:block;margin:2px 0 4px">나중에 해도 돼요</em>홈 화면에 우리 아이가 나오고, 회원 선물 도자기 밥그릇에 새겨져요</p>
   </div>
   <div class="two">
-    <div class="field"><label for="pName">이름</label><input id="pName" placeholder="보리"></div>
-    <div class="field"><label for="pBreed">견종</label><input id="pBreed" list="breeds" autocomplete="off" placeholder="말티즈"></div>
+    <div class="field"><label for="pName">이름</label><input id="pName" placeholder="보리" maxlength="12" autocomplete="off" enterkeyhint="next"></div>
+    <div class="field"><label for="pBreed">견종</label><input id="pBreed" list="breeds" autocomplete="off" placeholder="말티즈" maxlength="20" enterkeyhint="next"></div>
   </div>
   <datalist id="breeds"></datalist>
   <div class="two" data-g="1">
     <div class="field"><label for="pBirth">생일 <em class="opt">모르면 대략</em></label><input id="pBirth" type="date"></div>
-    <div class="field"><label for="pKg">몸무게 (kg)</label><input id="pKg" inputmode="decimal" placeholder="3.5"></div>
+    <div class="field"><label for="pKg">몸무게 (kg)</label><input id="pKg" inputmode="decimal" placeholder="3.5" maxlength="5" enterkeyhint="done"></div>
   </div>
   <div class="field" data-g="2"><span class="flab">성별</span><div class="pick" data-k="sex"><button data-v="m">남아</button><button data-v="f">여아</button></div></div>
   <div class="field" data-g="3"><span class="flab">중성화</span><div class="pick" data-k="neut"><button data-v="1">했어요</button><button data-v="0">안 했어요</button></div></div>
@@ -1288,8 +1288,8 @@ html{transition:background-color .25s}
   <div class="stepdots" data-step="3"><i></i><i></i><i></i></div>
   <h1>거의 다 됐어요</h1>
   <p class="sub">받으신 쿠폰이나 초대 코드가 있으면 넣어주세요</p>
-  <div class="field"><label for="cCode">명함 쿠폰 번호 <em class="opt">있으면</em></label><input class="code" id="cCode" placeholder="MJ-0000-0000" autocomplete="off"></div>
-  <div class="field"><label for="rCode">친구 초대 코드 <em class="opt">있으면</em></label><input class="code" id="rCode" placeholder="MJ0000" autocomplete="off"></div>
+  <div class="field"><label for="cCode">명함 쿠폰 번호 <em class="opt">있으면</em></label><input class="code" id="cCode" placeholder="MJ-0000-0000" autocomplete="off" maxlength="24" autocapitalize="characters" spellcheck="false"></div>
+  <div class="field"><label for="rCode">친구 초대 코드 <em class="opt">있으면</em></label><input class="code" id="rCode" placeholder="MJ0000" autocomplete="off" maxlength="24" autocapitalize="characters" spellcheck="false"></div>
   <div class="agree">
     <label class="chk all"><input type="checkbox" id="agAll"><span>전체 동의</span></label>
     <label class="chk"><input type="checkbox" class="ag" data-req="1" id="agTerms"><span><b>[필수]</b> 이용약관 동의</span><button type="button" class="see" id="seeTerms">보기</button></label>
@@ -2442,7 +2442,7 @@ function weightSheet(){
   let kg=+P.kg||5;
   const draw=()=>{
     sheet('<h3>'+esc(P.name)+' 몸무게 기록</h3><p class="lead">한 달에 한 번 재면 급여량을 정확하게 맞춰 드려요</p>'+
-      '<div class="wbig"><button id="wM" aria-label="0.1kg 빼기">−</button><input id="wIn" inputmode="decimal" value="'+kg+'" aria-label="몸무게"><small>kg</small><button id="wP" aria-label="0.1kg 더하기">+</button></div><p class="wdelta" id="wDelta" aria-live="polite"></p>'+
+      '<div class="wbig"><button id="wM" aria-label="0.1kg 빼기">−</button><input id="wIn" inputmode="decimal" value="'+kg+'" aria-label="몸무게" maxlength="5" enterkeyhint="done"><small>kg</small><button id="wP" aria-label="0.1kg 더하기">+</button></div><p class="wdelta" id="wDelta" aria-live="polite"></p>'+
       '<div class="box2">'+wChart(L)+(L.length>1?(()=>{const f=L[0],l=L[L.length-1],dk=Math.round((l.kg-f.kg)*10)/10,mo=Math.max(1,Math.round((new Date(l.d)-new Date(f.d))/DAY/30));return '<p class="wtrend">'+mo+'개월 동안 <b>'+(dk>0?'+':dk<0?'−':'')+Math.abs(dk)+'kg</b> ('+f.kg+' → '+l.kg+'kg) · 지금 하루 <b>'+feed(P).g+'g</b></p>'})():'')+'</div>'+
       '<button class="primary" id="wSave">오늘 몸무게 저장</button>');
     const rd=()=>{const v=Math.round((parseFloat($('wIn').value)||0)*10)/10;return v};
@@ -3165,7 +3165,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1847"</script>
+<script>window.MANCHELIN_BUILD="1231.1848"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

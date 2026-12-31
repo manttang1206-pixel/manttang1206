@@ -1205,6 +1205,8 @@ html{transition:background-color .25s}
 .w7 .ghostbtn{color:#F3EDE1;padding:12px;background:none;border:0}
 @media (prefers-reduced-motion: reduce){.wbars i.cur b{animation:none;width:100%}}
 
+/* 글이 두 줄이 될 때 마지막 줄에 한 단어만 덩그러니 남지 않게 (지원하는 브라우저에서) */
+body{text-wrap-style:pretty}
 /* 앱(아이폰 노치·다이내믹 아일랜드, 안드로이드 상태 표시줄) */
 /* 화면 전체 위·아래 여백(:root padding)은 있지만, 홈이 한 화면에 맞아 고정될 때(body position:fixed)는 그 여백이 무시돼 맨 위가 시계 밑으로 들어갔음 → 고정 모드에서도 같은 여백 */
 html.homelock body{padding-top:env(safe-area-inset-top,0px)}
@@ -3197,7 +3199,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1915"</script>
+<script>window.MANCHELIN_BUILD="1231.1917"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

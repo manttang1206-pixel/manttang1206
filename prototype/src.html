@@ -909,6 +909,11 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";position:absolute;right:6px;top:22px;width:8px;height:8px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
 .faq details[open] summary::after{transform:rotate(-135deg);top:26px}
+.faq details{overflow:hidden}.faq details.shut summary::after{transform:rotate(45deg);top:22px}
+.faq details[open]:not(.shut) p{animation:faqIn .32s var(--ease) both}
+.faq details.shut p{opacity:0;transition:opacity .15s}
+@keyframes faqIn{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.faq details[open] p{animation:none}}
 .faq p{margin:0 0 16px;font-size:14px;color:var(--sub,var(--muted));line-height:1.65}
 .qcard{background:var(--raise);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .qcard .qh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
@@ -2315,6 +2320,12 @@ const hapticPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.
 function haptic(k){if(S.haptic===false)return;const H=hapticPlugin();if(!H)return;
   try{const r=k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:k==='m'?'MEDIUM':'LIGHT'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
+// 자주 묻는 질문: 펼치고 접을 때 높이가 부드럽게 (동작 줄이기면 바로)
+document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('.faq summary');if(!sm)return;const d=sm.parentElement;
+  if(!d.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;e.preventDefault();if(d.dataset.an)return;
+  const h0=d.offsetHeight,ez='cubic-bezier(.3,.7,.3,1)';d.dataset.an=1;
+  if(d.open){d.classList.add('shut');d.animate({height:[h0+'px',sm.offsetHeight+'px']},{duration:230,easing:ez}).onfinish=()=>{d.open=false;d.classList.remove('shut');delete d.dataset.an}}
+  else{d.open=true;d.animate({height:[h0+'px',d.offsetHeight+'px']},{duration:280,easing:ez}).onfinish=()=>{delete d.dataset.an}}});
 async function setupPush(force){
   const C=window.Capacitor, L=(m)=>{if(window.MDB&&MDB.log)MDB.log('push',m)};
   if(!S.owner||(setupPush.done&&!force))return;

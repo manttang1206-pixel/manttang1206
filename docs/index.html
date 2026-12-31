@@ -907,6 +907,22 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .btn2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn2 button,.sbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:14px 10px;font:600 14px var(--body)}
 .sbtn{width:100%}
+/* R66: 버튼 아이콘 · 목록 아이콘 칸 */
+.btn2 button,.sbtn{display:flex;align-items:center;justify-content:center;gap:7px}
+.btn2 button>svg,.sbtn>svg{flex:none;color:var(--green);margin-left:-3px}
+.well{width:40px;height:40px;border-radius:13px;display:grid!important;place-items:center;flex:none;position:relative;background:linear-gradient(160deg,#EEF2ED,#E4EBE3);color:var(--green)!important;box-shadow:inset 0 0 0 1px rgba(44,66,51,.07)}
+.well svg{display:block}
+.well.off{filter:grayscale(1);opacity:.55}
+.well.live::after{content:"";position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--gold-g);box-shadow:0 0 0 2px var(--raise);animation:livePulse 1.8s ease-in-out infinite}
+.well.big{width:56px;height:56px;border-radius:18px;margin:2px auto 12px}
+.well.big svg{width:26px;height:26px}
+.oi{justify-content:flex-start!important;gap:12px!important}
+.oi .oi-tx{flex:1;min-width:0}
+.oi .oi-tx,.oi .oi-tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oi .oi-r,.oi>.st{margin-left:auto}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .well{background:rgba(212,182,124,.1);color:var(--gold-g)!important;box-shadow:inset 0 0 0 1px rgba(212,182,124,.14)}:root:not([data-theme="light"]) .btn2 button>svg,:root:not([data-theme="light"]) .sbtn>svg{color:var(--gold-g)}}
+:root[data-theme="dark"] .well{background:rgba(212,182,124,.1);color:var(--gold-g)!important;box-shadow:inset 0 0 0 1px rgba(212,182,124,.14)}
+:root[data-theme="dark"] .btn2 button>svg,:root[data-theme="dark"] .sbtn>svg{color:var(--gold-g)}
 .notice{font-size:12px;color:var(--muted);line-height:1.6;background:var(--raise);border-radius:12px;padding:12px 14px}
 .notice b{color:var(--ink)}
 .ta{width:100%;min-height:130px;resize:vertical;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);font:500 16px/1.5 var(--body)}
@@ -1964,7 +1980,11 @@ const IC={
   pouch:'<path d="M7.5 3h9l-.8 3L18 9v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l2.3-3z"/><path d="M8.3 6h7.4"/><path d="M9.5 17c0-2.8 1.9-4.6 5-4.6 0 2.8-1.9 4.6-5 4.6zM9.5 17l2.6-2.6"/>',
   bowl:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
-  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+  phone:'<path d="M5.2 3.5h3.3l1.7 4.3-2.1 1.3a11 11 0 0 0 6.8 6.8l1.3-2.1 4.3 1.7v3.3a1.6 1.6 0 0 1-1.7 1.6A16.6 16.6 0 0 1 3.6 5.2a1.6 1.6 0 0 1 1.6-1.7z"/>'};
+// 작은 선 아이콘 (버튼·목록 칸용)
+const icS=(k,s)=>'<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
+const well=(k,c)=>'<span class="well'+(c?' '+c:'')+'">'+icS(k,21)+'</span>';
 const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg>';
 function openMenu(){
   const P=S.pet, cpns=(S.tickets?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0)+(S.freeBags?1:0);
@@ -2029,7 +2049,7 @@ function menuGo(m){
     if(S.credit)r.push(['친구 초대 쿠폰',won(S.credit)+' · 한 번에 모두 사용 가능','기한 없음']);
     if(S.friendDisc)r.push(['친구 초대 첫 주문 쿠폰','10,000원','첫 주문']);
     if(S.comeback)r.push(['다시 만나서 반가워요 쿠폰','10,000원','다음 주문']);
-    sheet('<h3>쿠폰함</h3><div class="olist">'+(r.length?r.map(x=>'<div class="oi"><div>'+x[0]+'<span>'+x[1]+'</span></div><span class="st">'+x[2]+'</span></div>').join(''):'<div class="empty">지금 쓸 수 있는 쿠폰이 없어요<small>친구를 초대하면 1명당 30,000원 쿠폰을 드려요</small><button class="primary" id="emInv">친구 초대하기</button></div>')+'</div>');if($('emInv'))$('emInv').onclick=inviteSheet;return}
+    sheet('<h3>쿠폰함</h3><div class="olist">'+(r.length?r.map(x=>'<div class="oi">'+well(/10봉/.test(x[0])?'gift':'tk')+'<div class="oi-tx">'+x[0]+'<span>'+x[1]+'</span></div><span class="st">'+x[2]+'</span></div>').join(''):'<div class="empty">'+well('tk','big')+'지금 쓸 수 있는 쿠폰이 없어요<small>친구를 초대하면 1명당 30,000원 쿠폰을 드려요</small><button class="primary" id="emInv">친구 초대하기</button></div>')+'</div>');if($('emInv'))$('emInv').onclick=inviteSheet;return}
   if(m==='pay'){const showCard=BILL()||S.card;sheet('<h3>'+(showCard?'결제 카드 · 배송지':'배송지')+'</h3>'+(showCard?'<div class="cardrow"><div class="chipcard"></div><div class="tx">'+(S.card?S.card.name:'등록된 카드 없음')+'<span>'+(S.card?'간편결제'+(S.sub?' · 정기배송':'')+'에 쓰는 카드':'첫 주문 때 한 번만 등록해요')+'</span></div><button id="cardEdit">'+(S.card?'변경':'등록')+'</button></div>':'')+
     '<div class="cardrow"><div class="tx">'+(S.owner?S.owner.addr+' '+(S.owner.addr2||''):'-')+'<span>기본 배송지 · '+(S.owner?S.owner.name+' · '+S.owner.phone:'')+'</span></div><button id="addrEdit">변경</button></div>');
   if($('addrEdit'))$('addrEdit').onclick=()=>{close();editProfile()};
@@ -2052,7 +2072,7 @@ const trackUrl=o=>'https://m.search.naver.com/search.naver?query='+encodeURIComp
 function openOut(u){try{const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(e){}}else location.href=u}catch(e){location.href=u}}
 function ordersSheet(){
   sheet('<h3>주문·배송 조회</h3><div class="olist">'+(S.orders.length?S.orders.map((o,i)=>{const d=new Date(o.at),t=ost(o);
-    return '<button class="oi" data-o="'+i+'"><div>'+PRODUCT+' × '+o.qty+'<span>'+md(d)+' 주문 · '+won(o.pay||0)+(o.sub?' · 정기배송':'')+'</span></div><span class="oi-r"><span class="st '+t[1]+'">'+t[0]+'</span>'+chev+'</span></button>'}).join(''):'<div class="empty">아직 주문이 없어요<small>1봉 살 때마다 스탬프 1개 · 3개면 회원가 25,000원</small><button class="primary" id="emBuy">첫 주문하기</button></div>')+'</div>'+(S.orders.length?'<button class="primary" id="reBuy" style="margin-top:14px">지난번처럼 '+S.orders[0].qty+'봉 다시 주문</button>':''));
+    return '<button class="oi" data-o="'+i+'">'+well(o.status==='shipped'?'box':'pouch',(t[1]==='off'?'off':'')+(o.status==='shipped'?' live':''))+'<div class="oi-tx">'+PRODUCT+'<span>'+o.qty+'봉 · '+md(d)+' 주문 · '+won(o.pay||0)+(o.sub?' · 정기배송':'')+'</span></div><span class="oi-r"><span class="st '+t[1]+'">'+t[0]+'</span>'+chev+'</span></button>'}).join(''):'<div class="empty">'+well('pouch','big')+'아직 주문이 없어요<small>1봉 살 때마다 스탬프 1개 · 3개면 회원가 25,000원</small><button class="primary" id="emBuy">첫 주문하기</button></div>')+'</div>'+(S.orders.length?'<button class="primary" id="reBuy" style="margin-top:14px">지난번처럼 '+S.orders[0].qty+'봉 다시 주문</button>':''));
   if($('emBuy'))$('emBuy').onclick=cartSheet;
   if($('reBuy'))$('reBuy').onclick=()=>{S.qty=S.orders[0].qty;renderBar();cartSheet()};
   $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>orderSheet(+b.dataset.o));
@@ -2151,9 +2171,9 @@ function helpSheet(){
   const qs=S.inquiries||[], wait=qs.filter(q=>!q.answer).length;
   sheet('<h3>고객센터</h3><p class="lead">맨땅이가 직접 답해 드려요 · '+esc(cfg().csHours||'평일 10:00 - 18:00')+'</p>'+
     '<button class="primary" id="hAsk">1:1 문의하기</button>'+
-    ((cfg().kakaoChannel||cfg().csPhone)?'<div class="btn2">'+(cfg().kakaoChannel?'<button id="hKakao"'+(cfg().csPhone?'':' style="grid-column:1/-1"')+'>카카오톡 상담</button>':'')+(cfg().csPhone?'<button id="hCall"'+(cfg().kakaoChannel?'':' style="grid-column:1/-1"')+'>전화하기</button>':'')+'</div>':'')+
-    (qs.length?'<button class="sbtn" id="hMine">내 문의 내역 '+qs.length+'건'+(wait?' · 답변 대기 '+wait:'')+'</button>':'')+
-    '<button class="sbtn" id="hMix">사료 바꾸는 법 · 7일 전환표</button>'+
+    ((cfg().kakaoChannel||cfg().csPhone)?'<div class="btn2">'+(cfg().kakaoChannel?'<button id="hKakao"'+(cfg().csPhone?'':' style="grid-column:1/-1"')+'>'+icS('chat')+'카카오톡 상담</button>':'')+(cfg().csPhone?'<button id="hCall"'+(cfg().kakaoChannel?'':' style="grid-column:1/-1"')+'>'+icS('phone')+'전화하기</button>':'')+'</div>':'')+
+    (qs.length?'<button class="sbtn" id="hMine">'+icS('help')+'내 문의 내역 '+qs.length+'건'+(wait?' · 답변 대기 '+wait:'')+'</button>':'')+
+    '<button class="sbtn" id="hMix">'+icS('repeat')+'사료 바꾸는 법 · 7일 전환표</button>'+
     '<div><div class="h2s" style="margin-bottom:4px">자주 묻는 질문</div><div class="faq">'+FAQ.filter(f=>!/정기배송|결제 카드를 바꾸/.test(f[0])||BILL()||S.sub).map(f=>'<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>').join('')+'</div></div>');
   $('hAsk').onclick=()=>inquirySheet('etc',null,helpSheet);
   if($('hKakao'))$('hKakao').onclick=()=>openOut(cfg().kakaoChannel);
@@ -2560,7 +2580,7 @@ function productSheet(){
     '<div class="box2"><span class="k">배송 안내</span><span class="v">결제 후 <b>영업일 기준 1~2일 안에</b> 받아요. 평일에 출고하고, 금·토·일요일 주문은 다음 주 월요일에 출고해요.<br>배송비 3,500원 · 3봉부터 무료</span></div>'+
     '<div class="box2"><span class="k">보관 방법</span><span class="v">직사광선을 피해 서늘하고 건조한 곳에 두세요. 개봉 후에는 <b>지퍼를 꼭 닫고</b> 한 달 안에 먹이는 게 가장 신선해요.'+(pr.expiry?'<br>소비기한: '+esc(pr.expiry):'')+(pr.origin?'<br>제조: '+esc(pr.origin):'')+'</span></div>'+
     (S.owner&&S.orders.some(o=>o.status!=='refunded')?'<button class="sbtn" id="piRev">우리 아이 후기 남기기</button>':'')+
-    '<button class="sbtn" id="piMix">사료 바꾸는 법 · 7일 전환표</button>'+
+    '<button class="sbtn" id="piMix">'+icS('repeat')+'사료 바꾸는 법 · 7일 전환표</button>'+
     '<button class="primary" id="piOk">'+(S.owner?'주문하기':'가입하고 시작하기')+'</button></div>');
   loadReviews($('revBox'));if($('piRev'))$('piRev').onclick=()=>reviewSheet(productSheet);
   $('piMix').onclick=mixSheet;$('piOk').onclick=()=>{if(S.owner)return cartSheet();close();$('su0Go').click()};
@@ -2859,7 +2879,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1424"</script>
+<script>window.MANCHELIN_BUILD="1231.1533"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

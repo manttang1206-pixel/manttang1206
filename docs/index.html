@@ -1655,7 +1655,7 @@ function renderShip(){
   el.hidden=i<0;if(i<0)return;const o=L[i], st=o.status||'paid';
   const h={paid:'결제 완료 · 곧 준비해요',preparing:'상품을 준비하고 있어요',shipped:'배송 중이에요'}[st];
   const sub=st==='shipped'?'보통 내일 도착'+(o.courier?' · '+esc(o.courier):''):'도착 '+arrivalTxt();
-  el.innerHTML='<button class="shipcard" id="shipGo"><span class="si'+(st==='shipped'?' live':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(st==='shipped'?'<path d="M2.5 6.5h11v9.5h-11z"/><path d="M13.5 9.5h4l3 3.2V16h-7"/><circle cx="6.5" cy="17.6" r="1.7"/><circle cx="16.8" cy="17.6" r="1.7"/>':'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>')+'</svg></span><span class="tx"><b>'+h+'</b><span>'+sub+' · '+o.qty+'봉</span></span><span class="go">자세히 ›</span></button>';
+  el.innerHTML='<button class="shipcard" id="shipGo"><span class="si'+(st==='shipped'?' live':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(st==='shipped'?'<path d="M2.5 6.5h11v9.5h-11z"/><path d="M13.5 9.5h4l3 3.2V16h-7"/><circle cx="6.5" cy="17.6" r="1.7"/><circle cx="16.8" cy="17.6" r="1.7"/>':'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>')+'</svg></span><span class="tx"><b>'+h+'</b><span>'+sub+' · '+o.qty+'봉</span></span><span class="go">자세히<span aria-hidden="true"> ›</span></span></button>';
   $('shipGo').onclick=()=>orderSheet(i);
 }
 function renderPayWarn(){
@@ -1869,6 +1869,9 @@ function close(){const sc=$('scrim');if(sc.hidden)return;
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
   sc.hidden=true;const r=sheet.ret;sheet.ret=null;if(r&&r.isConnected&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
 // 핵심 버튼에 빛이 한 번 스쳐 지나가요
+/* 이름 없는 장식 아이콘(svg)은 화면 낭독기가 '이미지'라고 읽지 않게 숨김 */
+function hideDeco(root){(root||document).querySelectorAll('svg:not([aria-hidden]):not([aria-label]):not([aria-labelledby]):not([role])').forEach(v=>{if(!v.querySelector('title'))v.setAttribute('aria-hidden','true')})}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.tagName==='svg'||n.tagName==='SVG')hideDeco(n.parentNode);else hideDeco(n)}}).observe(document.documentElement,{childList:true,subtree:true});
 function shine(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=(root||document).querySelector('.primary:not([hidden])');if(!b)return;b.classList.remove('shine');void b.offsetWidth;b.classList.add('shine')}
 // 결제 서버(토스 자동결제)가 연결돼 있으면 true
 const LIVE=()=>!!(window.MDB&&MDB.live);
@@ -2138,7 +2141,7 @@ function openMenu(){
   const P=S.pet, cpns=(S.tickets?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0)+(S.freeBags?1:0);
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
   $('drawer').innerHTML='<div class="dr-top"><button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
-    '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정 ›</span></div></div>'+
+    '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정<span aria-hidden="true"> ›</span></span></div></div>'+
     '<div class="mlist">'+item('product','pouch','맨슐랭 사료 정보','<b class="hint">급여량·성분</b>')+'</div>'+
     '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문·배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
     (BILL()||S.sub?'<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>':'')+
@@ -2681,7 +2684,7 @@ function wrapData(){
 }
 function wrapSlides(d){
   const n=esc(d.who),eun=josa(d.who,'은','는'),sl=[];
-  sl.push({c:'w0',h:'<svg class="wring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrF" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B8945A"/><stop offset=".5" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="url(#wrF)" stroke-width=".9" stroke-linecap="round" stroke-dasharray="18.2 5.9"/></svg><div class="wy">'+d.Y+'</div><div class="wt">'+n+'의<br>맨슐랭 결산</div><p class="ws">올 한 해, 어떤 밥을 먹었는지 돌아볼까요?</p><p class="wtap">화면을 누르면 넘어가요 ›</p>'});
+  sl.push({c:'w0',h:'<svg class="wring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrF" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B8945A"/><stop offset=".5" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="url(#wrF)" stroke-width=".9" stroke-linecap="round" stroke-dasharray="18.2 5.9"/></svg><div class="wy">'+d.Y+'</div><div class="wt">'+n+'의<br>맨슐랭 결산</div><p class="ws">올 한 해, 어떤 밥을 먹었는지 돌아볼까요?</p><p class="wtap">화면을 누르면 넘어가요<span aria-hidden="true"> ›</span></p>'});
   sl.push(d.bags?{c:'w1',h:'<p class="wk">올해 '+n+eun+'</p><div class="wn"><span class="cu" data-n="'+d.kg+'">'+d.kg+'</span><small>kg</small></div><p class="wk">맨슐랭을 먹었어요</p><p class="ws">'+d.bags+'봉'+(d.meal?' · 하루 '+d.g+'g씩 약 <b>'+d.meal+'일분</b>':'')+'</p>'}
     :{c:'w1',h:'<p class="wk">'+n+eun+' 올해</p><div class="wn sm">맨슐랭과<br>처음 만났어요</div><p class="ws">첫 봉을 뜯는 날, 여기에 기록이 쌓여요</p>'});
   sl.push({c:'w2',h:'<p class="wk">맨슐랭과 함께한 지</p><div class="wn"><span class="cu" data-n="'+d.days+'">'+d.days+'</span><small>일</small></div><p class="ws">'+d.t0.getFullYear()+'.'+pad(d.t0.getMonth()+1)+'.'+pad(d.t0.getDate())+'부터'+(d.orders?' · 올해 주문 '+d.orders+'번':'')+'</p>'});
@@ -2839,7 +2842,7 @@ function haveSheet(){
   sheet('<h3>쓰던 계정 불러오기</h3><p class="lead">전에 쓰던 폰에서 <b>메뉴 → 설정 → 다른 폰으로 옮기기</b>를 누르면 8자리 코드가 나와요.</p>'+
     '<div class="field"><label for="mvIn">옮기기 코드</label><input id="mvIn" autocomplete="one-time-code" autocapitalize="characters" maxlength="9" placeholder="ABCD-2345" style="text-transform:uppercase;letter-spacing:.1em;font-size:18px"></div>'+
     '<button class="primary" id="mvGo">불러오기</button>'+
-    '<div class="box2"><span class="k">폰을 잃어버렸나요?</span><span class="v">고객센터로 연락주시면 본인 확인 후 코드를 보내드려요.</span>'+(cfg().kakaoChannel?'<button class="lnk" id="mvKakao" style="background:none;border:0;padding:6px 0 0;color:var(--gold);font-weight:600;text-align:left">카카오톡으로 문의하기 ›</button>':'')+'</div>'+
+    '<div class="box2"><span class="k">폰을 잃어버렸나요?</span><span class="v">고객센터로 연락주시면 본인 확인 후 코드를 보내드려요.</span>'+(cfg().kakaoChannel?'<button class="lnk" id="mvKakao" style="background:none;border:0;padding:6px 0 0;color:var(--gold);font-weight:600;text-align:left">카카오톡으로 문의하기<span aria-hidden="true"> ›</span></button>':'')+'</div>'+
     '<button class="ghostbtn" id="mvBack" style="padding:14px">돌아가기</button>');
   $('mvBack').onclick=close;if($('mvKakao'))$('mvKakao').onclick=()=>openOut(cfg().kakaoChannel);
   $('mvIn').oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);e.target.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v};
@@ -3080,11 +3083,12 @@ load();applyBig();
 if(QS.get('billing')||QS.get('pay')){const fin=QS.get('pay')?payReturn:billingReturn;if(S.owner){show('home');render()}else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
   if(document.readyState==='complete')fin();else window.addEventListener('load',fin)}
 else if(S.owner){show('home');render();if(QS.get('open'))openDeep(location.search);else setTimeout(mktRecheck,3000);setTimeout(setupPush,1500)}else su0();
+hideDeco();
 if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(window.MANCHELIN_BUILD||'?')+' owner='+!!S.owner+' pushOn='+!!S.pushOn)},800);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1753"</script>
+<script>window.MANCHELIN_BUILD="1231.1756"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

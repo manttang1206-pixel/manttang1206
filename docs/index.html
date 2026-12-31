@@ -837,6 +837,13 @@ header{height:48px;margin-bottom:-4px!important}
 .mi{padding:18px;font-size:16px}
 .me{border-radius:22px;padding:20px}
 .toast{font-size:14px;padding:12px 18px}
+/* R76: 토스트 — 긴 문구 줄바꿈 · 성공/주의 아이콘 · 내려오며 등장 */
+.toast{display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100vw - 32px);white-space:normal;line-height:1.4;border-radius:22px;box-shadow:0 10px 28px -12px rgba(0,0,0,.45)}
+.toast:not([hidden]){animation:toastIn .38s cubic-bezier(.2,.9,.3,1.2)}
+.toast span{text-wrap:balance}.toast .tk{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.toast .tk.ok{background:var(--gold-g);color:#1b1a14}.toast .tk.bad{background:#C0583A;color:#fff}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.toast:not([hidden]){animation:none}}
 /* 가입 화면은 흰 바탕 (토스식) */
 html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surface)}
 .greencard{box-shadow:none}
@@ -2776,7 +2783,12 @@ async function settingsSheet(){
     if(k==='mkt'){S.consent=Object.assign({},S.consent||{},{marketing:on,marketingAt:new Date().toISOString()});sync();toast(mktNotice(on));return}
     S.notify=Object.assign({},S.notify||{},{[k]:on});sync();toast(on?'알림을 켰어요':'알림을 껐어요')});
 }
-function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2000)}
+function toast(t){const el=$('toast');t=String(t);
+  // 문구로 성공·주의를 가려 작은 아이콘을 붙여요
+  const bad=/못했|못 했|확인해 주세요|입력해 주세요|골라주세요|동의해 주세요|넣어 주세요|다시 해|다시 눌러|없는 번호|거절|쓸 수 없|아직 준비되지/.test(t),
+    ok=!bad&&/했어요|켰어요|바꿨어요|지웠어요|가렸어요|드려요|저장|복사/.test(t);
+  el.innerHTML=(ok?'<i class="tk ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>':bad?'<i class="tk bad"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 6v8M12 18.5v.01"/></svg></i>':'')+'<span>'+esc(t)+'</span>';
+  el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,t.length>26?3200:2200)}
 const SCREENS=['su0','su1','su2','su3'];
 const SCR_ORDER=['su0','su1','su2','su3','home'];let SCR_CUR=null;
 function show(id){const back=SCR_CUR&&SCR_ORDER.indexOf(id)<SCR_ORDER.indexOf(SCR_CUR)&&id!=='home';
@@ -2974,7 +2986,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1646"</script>
+<script>window.MANCHELIN_BUILD="1231.1649"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

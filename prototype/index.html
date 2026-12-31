@@ -1129,6 +1129,7 @@ html{transition:background-color .25s}
 .bwcheer[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 .bwcheer.pop{animation:bwpop .35s var(--ease)}@keyframes bwpop{40%{transform:scale(1.18)}}
 .bwgot{margin:4px 12px 12px;font-size:12px;font-weight:600;color:var(--muted)}
+.bwnoph{position:absolute;inset:0;display:grid;place-items:center;background:var(--raise);color:var(--muted)}
 .bwdone{display:flex;align-items:center;justify-content:center;gap:6px}
 .bwrule{text-align:center;font-size:12px;color:var(--muted);margin:2px 0 0}.bwrule button{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:12px;padding:6px 2px}
 .bwprev{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;display:block}
@@ -1869,7 +1870,7 @@ function rollWon(el,to){const from=+el.dataset.v;el.dataset.v=to;cancelAnimation
   const t0=performance.now(),D=420,f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML=won(k<1?Math.round((from+(to-from)*e)/100)*100:to);if(k<1)rollWon.r=requestAnimationFrame(f)};rollWon.r=requestAnimationFrame(f)}
 function sheet(html){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden;sh.innerHTML='<div class="grab"></div>'+html;sc.hidden=false;
   // 화면 읽기(보이스오버·톡백): 창 이름을 제목으로, 열면 창 안으로 초점, 닫으면 원래 버튼으로
-  {const h=sh.querySelector('h3,h2,h1');sh.setAttribute('aria-label',h?h.textContent.trim().slice(0,60):'안내');if(!was){const a=document.activeElement;sheet.ret=a&&a!==document.body?a:null}sh.tabIndex=-1;try{sh.focus({preventScroll:true})}catch(e){}}
+  {const h=sh.querySelector('h3,h2,h1');sh.setAttribute('aria-label',h?h.textContent.trim().slice(0,60):'안내');if(!was){const a=document.activeElement;sheet.ret=a&&a!==document.body?a:null}sh.tabIndex=sh.querySelector('button,a[href],input,select,textarea,label[for]')?-1:0;try{sh.focus({preventScroll:true})}catch(e){}}
   if(was){sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap');sh.scrollTop=0}else sh.classList.remove('swap');shine(sh)}
 // 닫을 때: 상태는 바로 닫고, 보이는 건 복사본이 아래로 내려가며 사라져요
 function close(noGhost){const sc=$('scrim');if(sc.hidden)return;
@@ -2608,8 +2609,8 @@ async function bowlSheet(){
     catch(e){close();return toast('피드를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요')}}
   else{me=bwLocalMe();const ds=new Set((S.bowlLocal||[]).map(x=>x.day)),dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),stk=day=>{let n=0,d=new Date(day+'T12:00:00');while(ds.has(dk(d))){n++;d=new Date(d-DAY)}return n};
     items=(S.bowlLocal||[]).slice().reverse().map(x=>({id:x.id,pet_name:x.pet,pet_breed:x.breed,src:x.photo,caption:x.cap,created_at:x.at,mine:true,streak:stk(x.day),cheers:0,cheered:false}));end=true}
-  const src=it=>it.src||MDB.bowlUrl(it.photo_path);
-  const card=it=>'<figure class="bwi" data-id="'+esc(it.id)+'"><div class="bwph"><img loading="lazy" decoding="async" src="'+esc(src(it))+'" alt="'+esc(it.pet_name||'반려견')+'의 빈 밥그릇">'+
+  const src=it=>it.src||(it.photo_path&&window.MDB?MDB.bowlUrl(it.photo_path):'');
+  const card=it=>'<figure class="bwi" data-id="'+esc(it.id)+'"><div class="bwph">'+(src(it)?'<img loading="lazy" decoding="async" src="'+esc(src(it))+'" alt="'+esc(it.pet_name||'반려견')+'의 빈 밥그릇">':'<div class="bwnoph" role="img" aria-label="사진 없음 (폰 저장 공간이 부족해 사진만 지웠어요)">'+icS('bowl',30)+'</div>')+
       (it.streak>=2?'<span class="bwfire" aria-label="'+it.streak+'일 연속">🔥'+it.streak+'</span>':'')+(it.on_time?'<span class="bwbolt" aria-label="알림 15분 안에 인증">⚡</span>':'')+
       '<button class="bwdot" data-act="'+esc(it.id)+'" aria-label="'+(it.mine?'내 글 메뉴':'신고·숨기기 메뉴')+'">⋯</button></div>'+
     '<figcaption><b>'+esc(it.pet_name||'우리 아이')+'</b><span>'+esc(it.pet_breed?it.pet_breed+' · ':'')+bwAgo(it.created_at)+'</span>'+(it.caption?'<em>'+esc(it.caption)+'</em>':'')+'</figcaption>'+

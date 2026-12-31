@@ -166,6 +166,9 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .pr .tx{flex:1;min-width:0}
 .pr .tx b{display:block;font-size:14px;font-weight:600;line-height:1.4}
 .pr .tx span{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:2px}
+.pr .tx .prdd{display:inline-flex;gap:4px;margin-top:6px;padding:3px 9px;border-radius:999px;background:rgba(166,130,74,.12);color:#76592A;font-style:normal;font-size:12px;font-weight:600}.pr .tx .prdd b{font-size:12px;font-weight:700;color:inherit;display:inline}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pr .tx .prdd{background:rgba(212,182,124,.14);color:var(--gold-g)}}
+:root[data-theme="dark"] .pr .tx .prdd{background:rgba(212,182,124,.14);color:var(--gold-g)}
 .pr .lk{color:var(--muted);flex:none}
 .pr.lock{opacity:.5}
 .pr.open .lk{color:var(--gold)}
@@ -1838,7 +1841,7 @@ function render(){
     '<div class="pk '+lk+'"><div class="top"><div><div class="n">맨슐랭 회원가</div><div class="v num"><s>정가 '+won(PRICE)+'</s>'+won(MEMBER)+'</div><div class="save">매 봉 '+won(PRICE-MEMBER)+'씩 아껴요</div></div>'+icP+'</div></div>'+
     '<div class="pk '+lk+'"><div class="top"><div><div class="n">10봉 사면 1봉 무료</div><div class="v" style="font-size:20px">10봉 채우면 다음 1봉은 선물</div></div>'+icP+'</div>'+
       '<div class="bags" role="img" aria-label="10봉 중 '+filled+'봉'+(S.freeBags?', 무료 1봉 준비됨':'')+'">'+bh+'</div><div class="bags-cap"><span>'+(member()?(S.freeBags?'무료 1봉이 다음 주문에 담겨요':'이번 10봉 중 '+filled+'봉째'):'지금까지 산 '+S.bags+'봉도 함께 세어져요')+'</span><span class="gold">+1봉</span></div></div>'+
-    '<div class="plist">'+PERKS.map(x=>'<div class="pr '+lk+'"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+x[2]+'</svg></div><div class="tx"><b>'+x[0]+'</b><span>'+x[1]+'</span></div><div class="lk">'+ic+'</div></div>').join('')+'</div>';
+    '<div class="plist">'+PERKS.map(x=>'<div class="pr '+lk+'"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+x[2]+'</svg></div><div class="tx"><b>'+x[0]+'</b><span>'+x[1]+'</span>'+(member()&&FD&&x[0].startsWith('회원 6개월차')?'<em class="prdd">'+nx[0]+'까지 <b class="num">D-'+Math.round((nx[1]-today)/DAY)+'</b> · '+md(nx[1])+'</em>':'')+'</div><div class="lk">'+ic+'</div></div>').join('')+'</div>';
 
   // friends
   $('frWrap').hidden=!(S.friends.length||S.credit);

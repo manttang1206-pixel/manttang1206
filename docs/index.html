@@ -2999,16 +2999,17 @@ async function reviewSheet(back){
   };draw();
 }
 // 승인된 후기를 상품 정보 화면에 (없으면 칸 자체를 숨겨요)
+// 후기 사진이 커서(장당 최대 ~300KB) 처음엔 3개만 받고, [모두 보기]를 누르면 나머지를 받아요
 async function loadReviews(el){
   if(!el||!window.MDB||!MDB.publicReviews||!MDB.live)return;
-  let d;try{d=await MDB.publicReviews(20)}catch(e){return}
+  let d;try{d=await MDB.publicReviews(3)}catch(e){return}
   if(!d||!d.count||!$(el.id))return;
   const card=r=>'<div class="rev">'+(r.photo?'<img alt="'+esc(r.pet_name||'')+' 사진" src="'+r.photo+'" loading="lazy">':'')+'<div>'+starRow(r.rating)+'<p>'+esc(r.body)+'</p><span>'+esc([r.pet_name,r.pet_breed,r.pet_kg?r.pet_kg+'kg':''].filter(Boolean).join(' · '))+' · '+esc(r.who)+'</span></div></div>';
-  const it=d.items||[];
-  el.innerHTML='<div class="h2s" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline">보호자 후기 <span style="font-size:13px;font-weight:600">'+starRow(Math.round(d.avg||5))+' '+d.avg+' · '+d.count+'개</span></div>'+
-    it.slice(0,3).map(card).join('')+(it.length>3?'<button class="sbtn" id="revMore">후기 '+d.count+'개 모두 보기</button>':'');
+  const it=d.items||[],head='<div class="h2s" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline">보호자 후기 <span style="font-size:13px;font-weight:600">'+starRow(Math.round(d.avg||5))+' '+d.avg+' · '+d.count+'개</span></div>';
+  el.innerHTML=head+it.slice(0,3).map(card).join('')+(d.count>3?'<button class="sbtn" id="revMore">후기 '+d.count+'개 모두 보기</button>':'');
   el.hidden=false;
-  if($('revMore'))$('revMore').onclick=()=>{el.innerHTML=el.innerHTML.replace(/<button class="sbtn" id="revMore">[^<]*<\/button>/,'')+it.slice(3).map(card).join('')};
+  if($('revMore'))$('revMore').onclick=async()=>{const b=$('revMore');b.disabled=true;b.textContent='불러오는 중…';
+    try{const all=await MDB.publicReviews(50);el.innerHTML=head+(all.items||[]).map(card).join('')}catch(e){b.disabled=false;b.textContent='후기 '+d.count+'개 모두 보기';toast('후기를 불러오지 못했어요')}};
 }
 // ---- 계정 옮기기: 기존 폰에서 코드 만들기 → 새 폰 첫 화면에서 입력
 async function moveSheet(){
@@ -3290,7 +3291,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.2202"</script>
+<script>window.MANCHELIN_BUILD="1231.2213"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

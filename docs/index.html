@@ -2724,7 +2724,7 @@ async function bowlSheet(){
       (items.length?'<div class="bwgrid">'+items.map(card).join('')+'</div>'+(end?'':'<button class="ghostbtn" id="bwMore" style="padding:12px">더 보기</button>')
         :'<div class="empty">'+well('bowl','big')+'아직 올라온 완밥이 없어요<small>첫 번째 빈 그릇의 주인공이 되어 주세요</small></div>')+
       '<p class="bwrule"><button id="bwRl">커뮤니티 약속</button> · 신고된 글은 24시간 안에 확인해요</p>');
-    $('bwCam').onchange=e=>{const f=e.target.files[0];if(f)bwPick(f)};
+    $('bwCam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bwPick(f)};
     $('bwRl').onclick=()=>bowlRules(draw);
     if($('bwMore'))$('bwMore').onclick=async()=>{const b=$('bwMore');b.disabled=true;b.textContent='불러오는 중…';
       try{const more=await MDB.bowlFeed(items[items.length-1].created_at);items=items.concat(more);end=more.length<20;draw()}catch(e){b.disabled=false;b.textContent='더 보기';toast('불러오지 못했어요')}};
@@ -2756,12 +2756,16 @@ async function bowlSheet(){
   };
   draw();
 }
+// 고른 사진 열기: 파일을 통째로 글자로 바꾸지 않고(메모리 절약) 바로 열어요. 못 여는 형식(HEIC 등)이면 안내
+function openImg(f,cb){if(!f)return;if(f.type&&!/^image\//.test(f.type))return toast('사진 파일만 올릴 수 있어요');
+  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{cb(im)}finally{URL.revokeObjectURL(u)}};
+  im.onerror=()=>{URL.revokeObjectURL(u);toast(/hei[cf]/i.test(f.type+f.name)?'이 사진 형식(HEIC)은 열 수 없어요. 카메라 설정에서 JPG로 바꾸거나 다른 사진을 골라 주세요':'사진을 열지 못했어요. 다른 사진을 골라 주세요')};im.src=u}
 // 사진 고르면: 정사각형으로 잘라 줄이고 → 미리보기 → 올리기 → 축하 + 스토리 카드
 function bwPick(f){
-  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  openImg(f,im=>{
     const s=Math.min(im.width,im.height),n=Math.min(1080,s),c=document.createElement('canvas');c.width=c.height=n;
     c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,n,n);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>900000&&q>.4){q-=.08;d=c.toDataURL('image/jpeg',q)}
-    bwPreview(d)};im.onerror=()=>toast('사진을 열지 못했어요');im.src=r.result};r.readAsDataURL(f)}
+    bwPreview(d)})}
 function bwPreview(photo){
   let pi=S.cur||0;const pets=S.pets.filter(p=>p.name);
   const draw=()=>{const P=pets[pi]||S.pet;
@@ -2948,8 +2952,8 @@ async function reviewSheet(back){
       '<p class="lead" style="margin:0;font-size:12px;text-align:center">앱에는 이름 첫 글자와 아이 이름·견종·몸무게만 보여요</p>');
     $('rvBody').value=t;
     $('sheet').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rating=+b.dataset.r;$('sheet').querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.r<=rating)));if($('rvLbl'))$('rvLbl').textContent=RVL[rating]});
-    $('rvPh').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=720,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}photo=d;draw()};im.src=r.result};r.readAsDataURL(f)};
+    $('rvPh').onchange=e=>{const f=e.target.files[0];openImg(f,im=>{const M=720,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}photo=d;draw()})};
     if($('rvPhX'))$('rvPhX').onclick=()=>{photo=null;draw()};
     $('rvSave').onclick=async()=>{const body=$('rvBody').value.trim();if(body.length<5){toast('5글자 이상 적어 주세요');return $('rvBody').focus()}
       const b=$('rvSave');b.disabled=true;b.textContent='보내는 중…';
@@ -3122,9 +3126,9 @@ $('su1Next').onclick=()=>{
 };
 $('pv').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('photo').click()}};
 // 사진은 400px 정사각형으로 줄여서 저장 (용량 절약)
-$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+$('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';openImg(f,im=>{
   const n=400,c=document.createElement('canvas');c.width=c.height=n;const s=Math.min(im.width,im.height),x=(im.width-s)/2,y=(im.height-s)/2;
-  c.getContext('2d').drawImage(im,x,y,s,s,0,0,n,n);S.pet.photo=c.toDataURL('image/jpeg',.82);$('pv').innerHTML='<img alt="" src="'+S.pet.photo+'">'};im.src=r.result};r.readAsDataURL(f)};
+  c.getContext('2d').drawImage(im,x,y,s,s,0,0,n,n);S.pet.photo=c.toDataURL('image/jpeg',.82);$('pv').innerHTML='<img alt="" src="'+S.pet.photo+'">'})};
 function readPet(){const P=S.pet;P.name=$('pName').value.trim();P.breed=$('pBreed').value.trim();P.birth=$('pBirth').value;P.kg=Math.round((parseFloat($('pKg').value)||0)*10)/10;return P}
 function renderFeedPrev(){
   const P=readPet();
@@ -3250,7 +3254,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.2017"</script>
+<script>window.MANCHELIN_BUILD="1231.2023"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

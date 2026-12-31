@@ -2,8 +2,10 @@
 // 호출: DB 예약 작업(x-cron-secret)만
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
+// 비밀값(key_handoff)·단톡방 정보(member_room_info)·잠깐 쓰는 표(transfer_*)·진단 기록(client_logs)은 일부러 빼요
 const TABLES = ["customers", "pets", "pet_weights", "orders", "subscriptions", "billing", "referrals",
-  "inquiries", "dormant_reasons", "push_tokens", "push_log", "admins"];
+  "inquiries", "dormant_reasons", "push_tokens", "push_log", "admins", "owner_alert",
+  "reviews", "coupon_codes", "bowl_posts", "bowl_cheers", "bowl_reports", "bowl_blocks", "bowl_slots"];
 const KEEP = 12;
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 

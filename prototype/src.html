@@ -1466,7 +1466,10 @@ function stampPreview(){
 function stampSheet(){
   const card=$('stampSec').querySelector('.scard').cloneNode(true);card.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
   const pk=$('perks').cloneNode(true);pk.removeAttribute('id');pk.hidden=false;
-  sheet('<div class="stsheet"><h3>'+$('perkTitle').textContent+'</h3><p class="lead">'+$('perkLead').textContent+'</p>'+card.outerHTML+'<div class="stack">'+pk.innerHTML+'</div></div>');
+  const lf=member()?0:GOAL-Math.min(S.bags,GOAL);
+  sheet('<div class="stsheet"><h3>'+$('perkTitle').textContent+'</h3><p class="lead">'+$('perkLead').textContent+'</p>'+card.outerHTML+'<div class="stack">'+pk.innerHTML+'</div>'+
+    (lf?'<div class="invfoot"><button class="primary" id="stBuy">'+lf+'봉 주문하고 회원 되기</button></div>':'')+'</div>');
+  if($('stBuy'))$('stBuy').onclick=()=>{S.qty=Math.max(S.qty,lf);renderBar();cartSheet()};
 }
 function renderRunout(){
   const r=runoutInfo(), el=$('runout'), names=fedPets().map(p=>p.name).join('·');

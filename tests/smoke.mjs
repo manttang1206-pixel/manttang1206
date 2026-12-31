@@ -331,7 +331,7 @@ console.log('\n[4] 공개 파일 점검');
     }
   });
   await step('약관·개인정보처리방침에 사업자 정보', () => {
-    for (const f of ['terms.html', 'privacy.html']) {
+    for (const f of ['terms.html', 'privacy.html', 'delete-account.html']) {
       const t = fs.readFileSync(path.join(root, 'docs', f), 'utf8');
       must(/205-40-27819/.test(t), f + ': 사업자등록번호');
     }

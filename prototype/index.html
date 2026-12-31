@@ -2724,7 +2724,7 @@ async function bowlSheet(){
     const st=me.streak||0;
     sheet('<h3>완밥 인증</h3><p class="lead" style="margin-top:-6px">빈 밥그릇만 올라오는 회원 피드예요. 하루 한 번, 다 먹은 그릇을 찍어 주세요.</p>'+
       '<div class="bwme greencard"><div class="bwst'+(st?'':' ic')+'">'+(st?'<b>🔥 '+st+'</b><span>일 연속 완밥</span>':'<b class="bwic">'+icS('bowl',24)+'</b><span>오늘부터 연속 기록 시작!</span>')+'</div>'+
-        '<div class="bwsub">총 '+(me.total||0)+'번 · 최고 '+(me.best||0)+'일 연속'+(me.on_time?' · ⚡ '+me.on_time+'번':'')+(me.cheers?' · 받은 응원 '+me.cheers:'')+'</div>'+
+        '<div class="bwsub">'+(me.total?'총 '+me.total+'번 · 최고 '+(me.best||0)+'일 연속':'첫 사진을 올리면 연속 기록이 시작돼요')+(me.on_time?' · ⚡ '+me.on_time+'번':'')+(me.cheers?' · 받은 응원 '+me.cheers:'')+'</div>'+
         (me.today?'<div class="bwdone">'+icS('check',15)+'오늘 인증 완료 · 내일도 만나요</div>':'<label class="primary bwcam" for="bwCam">'+icS('cam',20)+'지금 밥그릇 찍기</label>')+
         '<input id="bwCam" type="file" accept="image/*" capture="environment" hidden></div>'+
       '<p class="bwhint">알림이 온 뒤 <b>15분 안에</b> 올리면 ⚡번개 배지를 받아요</p>'+

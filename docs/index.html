@@ -240,6 +240,8 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .ohero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,rgba(212,182,124,.16),transparent 60%);pointer-events:none}
 .ohero>*{position:relative}
 .o-top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--on-green-2)}
+.o-top>span:first-child{display:flex;min-width:0;white-space:nowrap;padding-right:10px}.o-top .o-brand{flex:none}
+.o-top .o-nmw{min-width:0;overflow:hidden;text-overflow:ellipsis}.o-top .o-tail{flex:none;white-space:pre}
 .o-top b{color:var(--gold-g);font-weight:700}
 .o-brand{font-family:var(--serif);letter-spacing:.18em;font-size:11px;color:var(--gold-g)}
 .ring{position:relative;width:min(220px,58vw);aspect-ratio:1;margin:6px 0 4px}
@@ -281,7 +283,7 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .spv b{color:var(--gold-g)}
 .addup{border:0;margin-left:6px;padding:5px 10px;border-radius:999px;background:var(--green);color:var(--on-green);font-size:12px;font-weight:700;white-space:nowrap;vertical-align:middle}
 .addup.g{background:var(--gold-g);color:var(--green-deep)}
-.o-pet{margin:-4px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
+.o-pet{margin:-4px 0 0;text-align:center;font-size:12.5px;color:var(--muted);text-wrap:balance;word-break:keep-all}
 .o-pet b{color:var(--ink);font-weight:600}
 .wtrend{margin:10px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
 .wtrend b{color:var(--ink)}
@@ -1598,14 +1600,16 @@ function renderOrbit(){
     :'1봉 살 때마다 스탬프 1개 · 남은 사료도 알려드려요';
   // 아이가 셋 이상이면 '맨땅이 외 2마리'로 줄여서 카드 윗줄이 넘치지 않게
   const NM=S.pets.length>2?S.pets[0].name+' 외 '+(S.pets.length-1)+'마리':S.pets.length>1?S.pets.map(x=>x.name).join('·'):P.name;
-  const greet=FD?esc(NM)+josa(NM,'과','와')+' 맨슐랭 <b>D+'+dplus+'</b>':esc(NM)+'의 맨슐랭';
+  // 이름이 길면 이름만 말줄임 — '외 2마리와 맨슐랭 D+61'은 항상 보이게
+  const NMn=S.pets.length>2?S.pets[0].name:NM, NMt=S.pets.length>2?' 외 '+(S.pets.length-1)+'마리':'';
+  const greet='<span class="o-nmw">'+esc(NMn)+'</span><span class="o-tail">'+NMt+(FD?josa(NM,'과','와')+' 맨슐랭 <b>D+'+dplus+'</b>':'의 맨슐랭')+'</span>';
   const sw=$('petSw');
   el.innerHTML='<div class="ohero greencard">'+
     '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
     '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="'+esc(lbl+' '+big.replace(/<[^>]+>/g,''))+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100"><defs><linearGradient id="ringFoil" gradientUnits="userSpaceOnUse" x1="8" y1="92" x2="92" y2="8"><stop offset="0" stop-color="#B8945A"/><stop offset=".45" stop-color="#E9D4A4"/><stop offset=".62" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs>'+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
     '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">'+icS('tk',15)+'쿠폰 <b>'+won(dc)+'</b> · 다음 주문에 자동 할인</p>':''})()+
-    (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문<span aria-hidden="true"> ›</span></b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
+    (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문<span aria-hidden="true"> ›</span></b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>2?fedPets().length+'마리 합쳐서 하루 <b>'+household().g+'g</b>':fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
   el.querySelector('.osw').appendChild(sw);
   {const nq=(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id)),mb=$('menuBtn');if(mb){mb.classList.toggle('dot',nq);mb.setAttribute('aria-label',nq?'메뉴 · 새 답변이 있어요':'메뉴')}}
   requestAnimationFrame(()=>{const on=sw.querySelector('.on,[aria-pressed="true"],[aria-selected="true"]');if(on&&sw.scrollWidth>sw.clientWidth)sw.scrollLeft=on.offsetLeft-(sw.clientWidth-on.offsetWidth)/2;petFade()});
@@ -3161,7 +3165,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1845"</script>
+<script>window.MANCHELIN_BUILD="1231.1847"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

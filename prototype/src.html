@@ -2566,6 +2566,8 @@ async function setupPush(force){
   const OS=C.getPlatform();if(OS!=='android'&&OS!=='ios')return;
   const P=pushPlugin();
   if(!P)return L('no plugin: available='+(C.isPluginAvailable?C.isPluginAvailable('PushNotifications'):'?')+' '+Object.keys(C.Plugins||{}).join(','));
+  // 앱으로 돌아올 때: 묻지 않고 확인만 (거절한 분께 다시 권한 창을 띄우지 않기). 휴대폰 설정에서 켜고 돌아왔으면 그때 등록
+  if(setupPush.done&&force==='resume'){try{const p=await P.checkPermissions();if(p.receive==='granted'&&!setupPush.reg){setupPush.reg=true;await P.register()}return p.receive}catch(e){return 'error'}}
   if(setupPush.done){try{let p=await P.checkPermissions();if(p.receive!=='granted')p=await P.requestPermissions();L('permission(again): '+p.receive);if(p.receive==='granted')await P.register();return p.receive}catch(e){L('error: '+(e&&e.message||e));return 'error'}}
   setupPush.done=true;
   try{
@@ -2577,7 +2579,7 @@ async function setupPush(force){
     let p=await P.checkPermissions();
     if(p.receive!=='granted'&&p.receive!=='denied')p=await P.requestPermissions();
     L('permission: '+p.receive);
-    if(p.receive==='granted')await P.register();
+    if(p.receive==='granted'){setupPush.reg=true;await P.register()}
     return p.receive;
   }catch(e){L('error: '+(e&&e.message||e));return 'error'}
 }
@@ -3179,7 +3181,7 @@ else if(S.owner&&!(S.pet&&S.pet.name&&S.pet.kg>0&&S.pet.birth)){if(!S.pets.lengt
 else if(S.owner){show('home');render();if(QS.get('open'))openDeep(location.search);else setTimeout(mktRecheck,3000);setTimeout(setupPush,1500)}else su0();
 hideDeco();
 if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(window.MANCHELIN_BUILD||'?')+' owner='+!!S.owner+' pushOn='+!!S.pushOn)},800);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done?'resume':false)});
 // 앱을 띄워 둔 채 날이 바뀌었거나 30분 넘게 지나 다시 열면: 완밥 '오늘' 배지·D+·사료 남은 날을 새로 계산
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!S.owner)return;const d=today0(),now=Date.now();
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});

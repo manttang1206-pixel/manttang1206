@@ -2599,6 +2599,7 @@ async function shareImg(cv,name,text){
   sheet('<h3>이미지를 길게 눌러 저장해 주세요</h3><img src="'+data+'" alt="'+esc(text)+'" style="width:100%;border-radius:16px;display:block"><button class="ghostbtn" id="imX" style="padding:14px">닫기</button>');$('imX').onclick=close;return false
 }
 const CVF=()=>getComputedStyle(document.body).fontFamily||'sans-serif';
+const CV_GLYPHS='MANCHELIN 맨슐랭 결산 완밥 인증 먹은 사료 함께한 날 올해 지난해 주문 몸무게 변화 싹싹 비웠어요 내년에도 올해도 맛있게 먹자 앱에서 우리 아이 결산 보기 첫 만남 연속 빈 밥그릇 0123456789kg일번년의−+.·';
 function cvRR(x,c,y,w,h,r){x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath()}
 function cvBg(x,W,H){const g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,'#2C4233');g.addColorStop(1,'#101a13');x.fillStyle=g;x.fillRect(0,0,W,H);
   const r=x.createRadialGradient(W*.85,H*.08,0,W*.85,H*.08,W*.9);r.addColorStop(0,'rgba(212,182,124,.28)');r.addColorStop(1,'rgba(212,182,124,0)');x.fillStyle=r;x.fillRect(0,0,W,H)}
@@ -2717,7 +2718,8 @@ function bwDone(photo,P,res){
 }
 async function bwCard(photo,P,st,bolt){
   const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  try{await document.fonts.ready}catch(e){}
+  // 이미지에만 들어가는 글자(화면엔 없는 글자)의 글꼴 조각도 먼저 받아 두기 — 최대 2.5초
+  try{await Promise.race([document.fonts.load('700 48px "Pretendard Variable"',(document.body.innerText||'')+CV_GLYPHS),new Promise(r=>setTimeout(r,2500))]);await document.fonts.ready}catch(e){}
   cvBg(x,W,H);
   cvText(x,'MANCHELIN',150,{s:40,c:'#D4B67C',w:700,ls:14});
   cvText(x,'오늘의 완밥 인증',214,{s:36,c:'rgba(243,237,225,.72)',w:500});
@@ -2787,7 +2789,8 @@ function wrapOpen(){
 }
 async function wrapCard(d){
   const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  try{await document.fonts.ready}catch(e){}
+  // 이미지에만 들어가는 글자(화면엔 없는 글자)의 글꼴 조각도 먼저 받아 두기 — 최대 2.5초
+  try{await Promise.race([document.fonts.load('700 48px "Pretendard Variable"',(document.body.innerText||'')+CV_GLYPHS),new Promise(r=>setTimeout(r,2500))]);await document.fonts.ready}catch(e){}
   cvBg(x,W,H);
   // 금박: 왼쪽 진한 금 → 가운데 밝은 빛 → 오른쪽 금 (앱 결산 화면과 같은 색)
   const foil=(x0,x1,y0,y1)=>{const g=x.createLinearGradient(x0,y0||0,x1,y1||0);[[0,'#B8945A'],[.32,'#E9D4A4'],[.48,'#FBF0D2'],[.64,'#D9BC84'],[1,'#B8945A']].forEach(c=>g.addColorStop(c[0],c[1]));return g};
@@ -3153,7 +3156,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1832"</script>
+<script>window.MANCHELIN_BUILD="1231.1834"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

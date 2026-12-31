@@ -1132,7 +1132,8 @@ html{transition:background-color .25s}
 .slot.goal .hole span{font-weight:600;letter-spacing:.02em}
 .slot.on .hole{border:0!important;background:none}
 /* ===== 완밥 인증 ===== */
-#quick.q5{grid-template-columns:repeat(5,1fr);gap:6px}#quick.q5 button{font-size:12px;letter-spacing:-.3px;white-space:nowrap}
+#quick.q5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#quick.q5 button{font-size:12px;letter-spacing:-.3px;white-space:nowrap}
+.big #quick.q5 button{white-space:normal;word-break:keep-all;line-height:1.2;text-align:center}
 .wrapbtn{margin-right:auto;border:0;border-radius:999px;padding:7px 12px;font:700 12.5px var(--body);color:var(--green-deep);background:linear-gradient(135deg,#E7CF9B,var(--gold-g));box-shadow:0 4px 12px -4px rgba(166,130,74,.55)}
 .wrapbtn:active{transform:scale(.96)}.wrapbtn.seen{box-shadow:none;background:var(--raise);color:var(--gold)}
 .bwme{border-radius:22px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;color:var(--on-green)}
@@ -3157,7 +3158,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1838"</script>
+<script>window.MANCHELIN_BUILD="1231.1842"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

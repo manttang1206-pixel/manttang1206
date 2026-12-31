@@ -58,4 +58,11 @@ if('serviceWorker' in navigator){
 '''
 first, rest = html.split('\n', 1)
 (root / 'docs/index.html').write_text(head + first + '\n</head>\n<body>\n' + rest + tail)
+# 고객센터 페이지(스토어 '지원 URL'): 앱의 자주 묻는 질문(FAQ)을 그대로 넣어 늘 같은 내용이 되게
+import re as _re, html as _html
+_i = src.index('const FAQ=['); _j = src.index('];', _i)
+_faq = _re.findall(r"\['([^']*)','([^']*)'\]", src[_i:_j])
+assert len(_faq) >= 5, 'FAQ를 못 찾았어요'
+_items = '\n'.join('<details><summary>' + _html.escape(q) + '</summary><p>' + _html.escape(a) + '</p></details>' for q, a in _faq)
+(root / 'docs/support.html').write_text((root / 'prototype/support.tpl.html').read_text().replace('<!--FAQ-->', _items))
 print('built')

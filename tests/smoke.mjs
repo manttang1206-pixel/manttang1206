@@ -331,10 +331,19 @@ console.log('\n[4] 공개 파일 점검');
     }
   });
   await step('약관·개인정보처리방침에 사업자 정보', () => {
-    for (const f of ['terms.html', 'privacy.html', 'delete-account.html']) {
+    for (const f of ['terms.html', 'privacy.html', 'delete-account.html', 'support.html']) {
       const t = fs.readFileSync(path.join(root, 'docs', f), 'utf8');
       must(/205-40-27819/.test(t), f + ': 사업자등록번호');
     }
+  });
+  await step('고객센터 페이지에 앱의 자주 묻는 질문이 모두 있어요', () => {
+    const t = fs.readFileSync(path.join(root, 'docs', 'support.html'), 'utf8');
+    const app = fs.readFileSync(path.join(root, 'prototype', 'src.html'), 'utf8');
+    const faq = app.slice(app.indexOf('const FAQ=['), app.indexOf('];', app.indexOf('const FAQ=[')));
+    const qs = [...faq.matchAll(/\['([^']*)','/g)].map(m => m[1]);
+    must(qs.length >= 5, 'FAQ 질문 수');
+    for (const q of qs) must(t.includes(q.replace(/&/g, '&amp;')), '고객센터에 없음: ' + q);
+    must(/pf\.kakao\.com/.test(t) && /010-2650-9367/.test(t), '연락처');
   });
   await step('서비스워커 캐시 이름이 있어요', () => {
     must(/manchelin-v\d+/.test(fs.readFileSync(path.join(root, 'docs', 'sw.js'), 'utf8')), 'sw.js 캐시 이름');

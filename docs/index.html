@@ -3116,7 +3116,7 @@ $('su2Next').onclick=()=>{
     // 몸무게를 바꿨으면 오늘 기록으로도 남겨 그래프·몸무게 줄과 맞추기
     if(P.kg!==lst.kg){const d=today0(),j=L.findIndex(x=>x.d===d);if(j>=0)L[j].kg=P.kg;else L.push({d,kg:P.kg});L.sort((a,b)=>a.d<b.d?-1:1);if(LIVE()&&P.dbId)MDB.weigh(P,P.kg,d)}}
   delete $('su2Next').dataset.ok;
-  if(EDIT){PETSNAP=null;S.owner=Object.assign(S.owner||{},S.ownerDraft);delete S.ownerDraft;EDIT=false;PETONLY=false;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast('정보를 저장했어요')}
+  if(EDIT){PETSNAP=null;S.owner=Object.assign(S.owner||{},S.ownerDraft);delete S.ownerDraft;EDIT=false;PETONLY=false;$('petDel').hidden=true;$('su2Back').hidden=false;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast('정보를 저장했어요')}
   $('cCode').value=QS.get('c')||'';$('rCode').value=QS.get('ref')||'';show('su3');
 };
 const ags=()=>[...document.querySelectorAll('.ag')];
@@ -3172,7 +3172,7 @@ function editPet(){editProfile();S.ownerDraft={};PETONLY=true;document.querySele
 $('petDel').onclick=()=>{const P=S.pet;
   sheet('<h3>'+esc(P.name)+' 정보를 지울까요?</h3><p class="lead">급여량·정기배송 추천이 남은 아이 기준으로 바뀌고, '+esc(P.name)+josa(P.name,'이','')+'의 생일·몸무게 기록도 함께 지워져요.</p><button class="primary" id="pdNo">취소</button><button class="danger" id="pdYes">지우기</button>');
   $('pdNo').onclick=close;
-  $('pdYes').onclick=()=>{const i=S.pets.indexOf(P);if(i<0)return close();if(P.dbId)S.removedPets=(S.removedPets||[]).concat(P.dbId);S.pets.splice(i,1);S.cur=0;S.pet=S.pets[0];EDIT=false;PETONLY=false;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;delete S.ownerDraft;close();sync();show('home');render();toast(P.name+' 정보를 지웠어요')}};
+  $('pdYes').onclick=()=>{const i=S.pets.indexOf(P);if(i<0)return close();if(P.dbId)S.removedPets=(S.removedPets||[]).concat(P.dbId);S.pets.splice(i,1);S.cur=0;S.pet=S.pets[0];EDIT=false;PETONLY=false;$('petDel').hidden=true;$('su2Back').hidden=false;document.querySelector('#su2 .stepdots').hidden=false;delete S.ownerDraft;close();sync();show('home');render();toast(P.name+' 정보를 지웠어요')}};
 $('minus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();if(S.qty===FREE_SHIP-1)toast('3봉 미만은 배송비 3,500원이 붙어요')}};
 $('plus').onclick=()=>{if(S.qty<10){S.qty++;renderBar()}};
 async function needCard(next){if(S.card)return next();if(LIVE()){sheet('<div class="loading"><span></span>등록된 카드를 확인하고 있어요</div>');await MDB.refresh();if(S.card)return next()}cardSheet()}
@@ -3199,7 +3199,7 @@ load();applyBig();
 // 토스에서 돌아왔으면: 결제 연결 모듈(db.js)이 다 불러와진 뒤에 마무리해요
 if(QS.get('billing')||QS.get('pay')){const fin=QS.get('pay')?payReturn:billingReturn;if(S.owner){show('home');render()}else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
   if(document.readyState==='complete')fin();else window.addEventListener('load',fin)}
-else if(S.owner&&!(S.pet&&S.pet.name&&S.pet.kg>0&&S.pet.birth)){if(!S.pets.length){S.pets=[S.pet];S.cur=0}editPet();toast('우리 아이 정보를 한 번만 채워 주세요')}
+else if(S.owner&&!(S.pet&&S.pet.name&&S.pet.kg>0&&S.pet.birth)){if(!S.pets.length){S.pets=[S.pet];S.cur=0}editPet();$('su2Back').hidden=true;$('su2Title').textContent=(S.pet.name?S.pet.name+' ':'우리 아이 ')+'정보를 채워 주세요';toast('우리 아이 정보를 한 번만 채워 주세요')}
 else if(S.owner){show('home');render();if(QS.get('open'))openDeep(location.search);else setTimeout(mktRecheck,3000);setTimeout(setupPush,1500)}else su0();
 hideDeco();
 if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(window.MANCHELIN_BUILD||'?')+' owner='+!!S.owner+' pushOn='+!!S.pushOn)},800);
@@ -3209,7 +3209,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1942"</script>
+<script>window.MANCHELIN_BUILD="1231.1945"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

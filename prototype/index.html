@@ -359,8 +359,8 @@ button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 .mi{width:100%;display:flex;align-items:center;gap:14px;padding:16px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font-size:15px;text-align:left}
 .mi:first-child{border-top:0}
 .mi .ic{width:22px;color:var(--green);flex:none}
-.mi .lb{flex:1;min-width:0;white-space:nowrap}
-.mi .rt{min-width:0}.mi .rt .hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi .lb{flex:1;min-width:0}
+.drawer .mi .lb{white-space:nowrap;flex:1 0 auto}.drawer .mi .rt{flex:0 1 auto;min-width:0;overflow:hidden}.mi .rt>svg{flex:none}.mi .rt .hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:374px){.drawer .mi .hint{display:none}}
 .mi .rt{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .mi .rt b{color:var(--gold)}
 .mi.lock .lb{color:var(--muted)}
@@ -815,7 +815,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .me .tx b{display:flex;align-items:center;gap:8px;font-size:18px}
 .me .tx span{white-space:nowrap}
 .me .tx b .badge{font-size:11px;font-weight:600;padding:2px 8px}
-.me .tx span{overflow:hidden;text-overflow:ellipsis}.me .tx b .badge{flex:none}
+.me .tx span{overflow:hidden;text-overflow:ellipsis}.me .tx b .badge{flex:none}.me .tx b{flex-wrap:wrap;row-gap:4px}
 @media (max-width:359px){.big .drawer{width:100%}.big .mi .hint{display:none}.big .me .tx b{flex-wrap:wrap;gap:4px}}
 .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .steps3 div{background:var(--raise);border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -1858,7 +1858,7 @@ function pay(){
 }
 function shipEta(){const d=new Date().getDay();return d===5||d===6||d===0?'월요일에 출발해서 화~수요일쯤 도착해요':'보통 1~2일 안에 도착해요'}
 function paidUI(was,before,qty,subMsg){
-  S.mode='once';
+  S.mode='once';haptic('ok');
   const became=!was&&member(), gotFree=Math.floor(S.bags/BAGS)>Math.floor(before/BAGS);
   if(became){S.qty=FREE_SHIP;sync();close();celebrate();return}
   const seal=member()?(became?'MEMBER':(S.bags%BAGS||BAGS)+' / 10<br>봉'):'STAMP<br>'+S.bags+' / '+GOAL;
@@ -2213,7 +2213,7 @@ function weightSheet(){
 // 회원 달성 축하 (스탬프 3개를 채운 순간, 한 번만)
 // =====================================================================
 function celebrate(){
-  S.celebrated=true;save();
+  S.celebrated=true;save();haptic('ok');
   const el=$('cele'), nm=S.pet&&S.pet.name||'우리 아이';
   const list=[['맨슐랭 회원가','매 봉 '+won(MEMBER)+' (정가 '+won(PRICE)+')'],['10봉 사면 1봉 무료','지금까지 산 봉도 함께 세어져요']].concat(PERKS.map(p=>[p[0],p[1]]));
   el.innerHTML='<div class="in"><div class="seal2">'+stampSvg('cele','MEMBER')+'</div><h1>맨슐랭 회원이 되었어요</h1><p>'+esc(nm)+josa(nm,'과','와')+' 함께한 3봉, 이제 모든 혜택이 열렸어요</p>'+
@@ -2238,6 +2238,14 @@ const pushPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.is
   if(C.Plugins&&C.Plugins.PushNotifications)return C.Plugins.PushNotifications;
   if(C.isPluginAvailable&&!C.isPluginAvailable('PushNotifications'))return null;
   try{return pushPlugin.p||(pushPlugin.p=C.registerPlugin('PushNotifications'))}catch(e){return null}};
+// 버튼 진동(앱에서만): 주문·수량처럼 중요한 버튼을 누를 때 살짝 '톡'. 설정에서 끌 수 있어요
+const hapticPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;
+  if(C.Plugins&&C.Plugins.Haptics)return C.Plugins.Haptics;
+  if(C.isPluginAvailable&&!C.isPluginAvailable('Haptics'))return null;
+  try{return hapticPlugin.p||(hapticPlugin.p=C.registerPlugin('Haptics'))}catch(e){return null}};
+function haptic(k){if(S.haptic===false)return;const H=hapticPlugin();if(!H)return;
+  try{const r=k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:k==='m'?'MEDIUM':'LIGHT'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
 async function setupPush(force){
   const C=window.Capacitor, L=(m)=>{if(window.MDB&&MDB.log)MDB.log('push',m)};
   if(!S.owner||(setupPush.done&&!force))return;
@@ -2401,7 +2409,7 @@ function bwPreview(photo){
   };draw();
 }
 function bwDone(photo,P,res){
-  const st=res.streak||1;
+  const st=res.streak||1;haptic('ok');
   sheet('<div class="bwcele"><div class="bwbig">🔥 '+st+'</div><h3>'+(st>1?st+'일 연속 완밥!':'첫 완밥 인증!')+'</h3>'+
     '<p class="lead">'+(res.on_time?'⚡ <b>번개 인증</b>까지 받았어요. ':'')+esc(P.name)+josa(P.name,'이','가')+' 오늘도 싹싹 비웠어요'+(st>=7?' · 일주일 넘게 이어가는 중이에요':'')+'</p></div>'+
     '<button class="primary" id="bwSh">인스타 스토리에 자랑하기</button><button class="ghostbtn" id="bwFd" style="padding:14px">피드 보러 가기</button>');
@@ -2604,7 +2612,7 @@ async function settingsSheet(){
   sheet('<h3>설정</h3>'+
     '<div><div class="h2s" style="margin-bottom:8px">알림</div>'+permRow+'</div>'+
     '<div class="mlist" style="border:0">'+NOTI.filter(x=>x[0]!=='sub'||BILL()||S.sub).map(x=>sw(x[0],x[1],x[2],n[x[0]]!==false)).join('')+sw('mkt','혜택 · 이벤트 소식','쿠폰, 신상품, 이벤트를 알려드려요 (마케팅 수신 동의)',mk)+'</div>'+
-    '<div><div class="h2s" style="margin-bottom:8px">화면</div><div class="mlist" style="border:0">'+sw('big','큰 글씨로 보기','글자와 버튼을 크게 보여드려요',!!S.big)+'</div></div>'+
+    '<div><div class="h2s" style="margin-bottom:8px">화면</div><div class="mlist" style="border:0">'+sw('big','큰 글씨로 보기','글자와 버튼을 크게 보여드려요',!!S.big)+(hapticPlugin()?sw('hap','버튼 진동','주문·수량 버튼을 누를 때 살짝 진동해요',S.haptic!==false):'')+'</div></div>'+
     '<div><div class="h2s" style="margin-bottom:8px">계정</div><div class="mlist" style="border:0"><button class="mi" id="stMove" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">다른 폰으로 옮기기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">폰을 바꾸거나 앱을 다시 깔아도 스탬프·쿠폰이 그대로예요</small></span><span class="rt">›</span></button>'+
       '<button class="mi" id="stUnbl" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">완밥 피드에서 가린 보호자 다시 보기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">[이 보호자 글 안 보기]로 가린 글을 모두 다시 보여드려요</small></span><span class="rt">›</span></button></div></div>'+
     '<div class="box2"><span class="k">앱 정보</span><span class="v">맨슐랭 '+(inApp()?'앱':'웹')+' · 화면 버전 '+(window.MANCHELIN_BUILD||'-')+'<br>앱 버전: '+((navigator.userAgent.match(/ManchelinApp\/?([\d.]*)/)||[])[1]||(inApp()?'1.0':'-'))+'<br>알림 연결: '+(P?(perm==='granted'?(S.pushOn?'연결됨':'등록 중'):'꺼짐'):'지원 안 함')+'</span></div>'+
@@ -2615,6 +2623,8 @@ async function settingsSheet(){
   if($('stPush'))$('stPush').onclick=async()=>{const b=$('stPush');b.disabled=true;b.textContent='알림을 켜는 중…';const r=await setupPush(true);
     if(r==='granted')toast('알림을 켰어요');else if(r==='denied')toast('알림이 거절됐어요. 휴대폰 설정에서 켜 주세요');settingsSheet()};
   $('sheet').querySelectorAll('[data-n]').forEach(c=>c.onchange=()=>{const k=c.dataset.n,on=c.checked;
+    haptic('l');
+    if(k==='hap'){S.haptic=on;save();if(on)haptic('m');return}
     if(k==='big'){S.big=on;applyBig();save();return}
     if(k==='mkt'){S.consent=Object.assign({},S.consent||{},{marketing:on,marketingAt:new Date().toISOString()});sync();toast(mktNotice(on));return}
     S.notify=Object.assign({},S.notify||{},{[k]:on});sync();toast(on?'알림을 켰어요':'알림을 껐어요')});

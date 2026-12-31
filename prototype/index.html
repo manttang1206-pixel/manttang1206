@@ -1033,6 +1033,25 @@ html.big .milestone{flex-wrap:wrap}
 .wsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin:10px 0 14px}
 .wsum div{border:1px solid rgba(212,182,124,.35);background:rgba(243,237,225,.06);border-radius:18px;padding:16px 8px;display:flex;flex-direction:column;gap:4px}
 .wsum b{font-size:26px;color:#D4B67C;font-weight:800}.wsum span{font-size:12.5px;color:rgba(243,237,225,.7)}
+/* R69: 결산 — 금박 숫자 · 차례로 등장 · 장마다 그림 */
+.wslide>*{animation:wUp .7s var(--ease) both}
+.wslide>*:nth-child(2){animation-delay:.08s}.wslide>*:nth-child(3){animation-delay:.16s}.wslide>*:nth-child(4){animation-delay:.24s}.wslide>*:nth-child(5){animation-delay:.32s}.wslide>*:nth-child(6){animation-delay:.4s}
+.wslide>.wtap{animation:wUp .7s var(--ease) .9s both}
+@keyframes wUp{from{opacity:0;transform:translateY(14px)}}
+.wy,.wn,.wsum b{background:linear-gradient(100deg,#B8945A 0%,#E9D4A4 32%,#FBF0D2 46%,#D9BC84 62%,#B8945A 100%);background-size:240% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.wy,.wn{animation-name:wUp,wShine;animation-duration:.7s,2.4s;animation-timing-function:var(--ease),ease;animation-fill-mode:both,both}
+@keyframes wShine{from{background-position:100% 0}to{background-position:0 0}}
+.wemo{font-size:60px;line-height:1}
+.w0 .ws{max-width:230px}
+.wslide>.wring{position:absolute;inset:0;margin:auto;width:min(92vw,360px);height:min(92vw,360px);opacity:.55;pointer-events:none;animation:wSpin 60s linear infinite,wRingIn 1.4s ease both;transform-origin:center}
+@keyframes wSpin{to{transform:rotate(360deg)}}
+@keyframes wRingIn{from{opacity:0}}
+.wch{width:100%;max-width:300px;margin-top:8px}
+.wrapx .wchart{--wc:#D4B67C}.wrapx .wchart .pt,.wrapx .wchart .end{stroke:#1a2a1f}.wrapx .wchart .pt{fill:#1f3125}.wrapx .wchart .tagt{fill:#1b1a14}.wrapx .wchart text{fill:rgba(243,237,225,.6)}.wrapx .wchart .gd{stroke:rgba(243,237,225,.14)}
+.wst{display:flex;gap:12px;margin-top:10px}
+.wst i{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(212,182,124,.42);animation:wUp .6s var(--ease) both;animation-delay:calc(.45s + var(--j)*.12s)}
+.wst i.on{border-color:transparent;background:linear-gradient(135deg,#B8945A,#FBF0D2 50%,#C9A66B);box-shadow:0 0 14px rgba(233,212,164,.4)}
+@media (prefers-reduced-motion:reduce){.wslide>*,.wy,.wn,.wst i,.wslide>.wring{animation:none!important}}
 .w7 .primary{width:100%;max-width:340px;background:linear-gradient(135deg,#E7CF9B,#D4B67C)!important;color:#152119!important}
 .w7 .ghostbtn{color:#F3EDE1;padding:12px;background:none;border:0}
 @media (prefers-reduced-motion: reduce){.wbars i.cur b{animation:none;width:100%}}
@@ -2496,17 +2515,17 @@ function wrapData(){
 }
 function wrapSlides(d){
   const n=esc(d.who),eun=josa(d.who,'은','는'),sl=[];
-  sl.push({c:'w0',h:'<div class="wy">'+d.Y+'</div><div class="wt">'+n+'의<br>맨슐랭 결산</div><p class="ws">올 한 해, 어떤 밥을 먹었는지 돌아볼까요?</p><p class="wtap">화면을 누르면 넘어가요 ›</p>'});
-  sl.push(d.bags?{c:'w1',h:'<p class="wk">올해 '+n+eun+'</p><div class="wn">'+d.kg+'<small>kg</small></div><p class="wk">맨슐랭을 먹었어요</p><p class="ws">'+d.bags+'봉'+(d.meal?' · 하루 '+d.g+'g씩 약 <b>'+d.meal+'일분</b>':'')+'</p>'}
+  sl.push({c:'w0',h:'<svg class="wring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrF" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B8945A"/><stop offset=".5" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="url(#wrF)" stroke-width=".9" stroke-linecap="round" stroke-dasharray="18.2 5.9"/></svg><div class="wy">'+d.Y+'</div><div class="wt">'+n+'의<br>맨슐랭 결산</div><p class="ws">올 한 해, 어떤 밥을 먹었는지 돌아볼까요?</p><p class="wtap">화면을 누르면 넘어가요 ›</p>'});
+  sl.push(d.bags?{c:'w1',h:'<p class="wk">올해 '+n+eun+'</p><div class="wn"><span class="cu" data-n="'+d.kg+'">'+d.kg+'</span><small>kg</small></div><p class="wk">맨슐랭을 먹었어요</p><p class="ws">'+d.bags+'봉'+(d.meal?' · 하루 '+d.g+'g씩 약 <b>'+d.meal+'일분</b>':'')+'</p>'}
     :{c:'w1',h:'<p class="wk">'+n+eun+' 올해</p><div class="wn sm">맨슐랭과<br>처음 만났어요</div><p class="ws">첫 봉을 뜯는 날, 여기에 기록이 쌓여요</p>'});
-  sl.push({c:'w2',h:'<p class="wk">맨슐랭과 함께한 지</p><div class="wn">'+d.days+'<small>일</small></div><p class="ws">'+d.t0.getFullYear()+'.'+pad(d.t0.getMonth()+1)+'.'+pad(d.t0.getDate())+'부터'+(d.orders?' · 올해 주문 '+d.orders+'번':'')+'</p>'});
+  sl.push({c:'w2',h:'<p class="wk">맨슐랭과 함께한 지</p><div class="wn"><span class="cu" data-n="'+d.days+'">'+d.days+'</span><small>일</small></div><p class="ws">'+d.t0.getFullYear()+'.'+pad(d.t0.getMonth()+1)+'.'+pad(d.t0.getDate())+'부터'+(d.orders?' · 올해 주문 '+d.orders+'번':'')+'</p>'});
   if(d.W.length>=2){const a=+d.W[0].kg,b=+d.W[d.W.length-1].kg,df=Math.round((b-a)*10)/10;
-    sl.push({c:'w3',h:'<p class="wk">'+esc(d.P.name)+'의 몸무게</p><div class="wn md">'+a+' → '+b+'<small>kg</small></div><p class="ws">'+(df>0?df+'kg 늘었어요':df<0?(-df)+'kg 줄었어요':'올해도 그대로예요')+' · 몸무게를 '+d.W.length+'번 기록했어요</p>'})}
+    sl.push({c:'w3',h:'<p class="wk">'+esc(d.P.name)+'의 몸무게</p><div class="wn md">'+a+' → '+b+'<small>kg</small></div><div class="wch">'+wChart(d.W)+'</div><p class="ws">'+(df>0?df+'kg 늘었어요':df<0?(-df)+'kg 줄었어요':'올해도 그대로예요')+' · 몸무게를 '+d.W.length+'번 기록했어요</p>'})}
   else if(d.W.length===1)sl.push({c:'w3',h:'<p class="wk">'+esc(d.P.name)+'의 몸무게</p><div class="wn md">'+d.W[0].kg+'<small>kg</small></div><p class="ws">내년엔 한 달에 한 번 재 보면 변화가 보여요</p>'});
-  if(d.bowl&&d.bowl.year_total)sl.push({c:'w4',h:'<p class="wk">빈 밥그릇 인증</p><div class="wn">'+d.bowl.year_total+'<small>번</small></div><p class="ws">최고 '+d.bowl.best+'일 연속 완밥 🔥'+(d.bowl.cheers?' · 받은 응원 👏 '+d.bowl.cheers:'')+'</p>'});
+  if(d.bowl&&d.bowl.year_total)sl.push({c:'w4',h:'<p class="wk">빈 밥그릇 인증</p><div class="wn"><span class="cu" data-n="'+d.bowl.year_total+'">'+d.bowl.year_total+'</span><small>번</small></div><p class="ws">최고 '+d.bowl.best+'일 연속 완밥 🔥'+(d.bowl.cheers?' · 받은 응원 👏 '+d.bowl.cheers:'')+'</p>'});
   sl.push(d.mem?{c:'w5',h:'<p class="wk">'+d.Y+'년, 맨슐랭</p><div class="wn md">★★★ 회원</div><p class="ws">스탬프 '+d.stamps+'개 · 내년에도 회원가로 만나요</p>'}
-    :{c:'w5',h:'<p class="wk">스탬프</p><div class="wn">'+d.stamps+'<small>/'+GOAL+'</small></div><p class="ws">'+(GOAL-d.stamps)+'봉만 더 모으면 맨슐랭 회원이에요</p>'});
-  if(d.bday)sl.push({c:'w6',h:'<div class="wn md">🎂</div><p class="wk">'+d.bday.md+'</p><div class="wt">'+esc(d.P.name)+'의<br>'+d.bday.age+'번째 생일</div><p class="ws">올해도 함께 축하했어요</p>'});
+    :{c:'w5',h:'<p class="wk">스탬프</p><div class="wn"><span class="cu" data-n="'+d.stamps+'">'+d.stamps+'</span><small>/'+GOAL+'</small></div><div class="wst" aria-hidden="true">'+Array.from({length:GOAL},(_,j)=>'<i class="'+(j<d.stamps?'on':'')+'" style="--j:'+j+'"></i>').join('')+'</div><p class="ws">'+(GOAL-d.stamps)+'봉만 더 모으면 맨슐랭 회원이에요</p>'});
+  if(d.bday)sl.push({c:'w6',h:'<div class="wemo">🎂</div><p class="wk">'+d.bday.md+'</p><div class="wt">'+esc(d.P.name)+'의<br>'+d.bday.age+'번째 생일</div><p class="ws">올해도 함께 축하했어요</p>'});
   sl.push({c:'w7',end:1,h:'<p class="wk">'+n+'의 '+d.Y+'</p><div class="wsum">'+wrapStats(d).map(s=>'<div><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join('')+'</div>'+
     '<button class="primary" id="wrSh">결산 이미지 저장·공유</button><button class="ghostbtn" id="wrX2">닫기</button>'});
   return sl;
@@ -2514,6 +2533,9 @@ function wrapSlides(d){
 function wrapStats(d){const r=[['먹은 사료',d.bags?d.kg+'kg':'첫 만남'],['함께한 날',d.days+'일']];
   if(d.bowl&&d.bowl.year_total)r.push(['완밥 인증',d.bowl.year_total+'번']);else r.push(['올해 주문',d.orders+'번']);
   if(d.W.length>=2){const df=Math.round((d.W[d.W.length-1].kg-d.W[0].kg)*10)/10;r.push(['몸무게 변화',(df>0?'+':'')+df+'kg'])}else r.push(['스탬프',d.stamps+'개']);return r}
+// 숫자가 0부터 올라가는 움직임 (동작 줄이기면 생략)
+function countUp(e,delay){const s=e.dataset.n,to=+s,dec=(s.split('.')[1]||'').length;if(!(to>0)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const D=Math.min(1100,500+to*12);e.textContent=(0).toFixed(dec);setTimeout(()=>{const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/D);e.textContent=(to*(1-Math.pow(1-k,3))).toFixed(dec);if(k<1&&e.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)},delay||0)}
 function wrapOpen(){
   const d=wrapData(),sl=wrapSlides(d);let i=0,tm=null;
   let el=$('wrapX');if(!el){el=document.createElement('div');el.id='wrapX';el.className='wrapx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',d.Y+' 맨슐랭 결산');document.body.appendChild(el)}
@@ -2522,7 +2544,7 @@ function wrapOpen(){
   const go=k=>{stop();i=Math.max(0,Math.min(sl.length-1,k));const s=sl[i];
     el.innerHTML='<div class="wbars">'+sl.map((_,j)=>'<i class="'+(j<i?'on':j===i?'cur':'')+'"><b></b></i>').join('')+'</div>'+
       '<button class="wclose" id="wrX" aria-label="닫기">✕</button><div class="wslide '+s.c+'" aria-live="polite">'+s.h+'</div>';
-    $('wrX').onclick=shut;
+    $('wrX').onclick=shut;el.querySelectorAll('.cu').forEach(c=>countUp(c,180));
     if(s.end){$('wrX2').onclick=shut;$('wrSh').onclick=async()=>{const b=$('wrSh');b.disabled=true;try{await shareImg(await wrapCard(d),'manchelin-'+d.Y+'.png',d.who+'의 '+d.Y+' 맨슐랭 결산 #맨슐랭결산')}finally{if($('wrSh'))$('wrSh').disabled=false}}}
     else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tm=setTimeout(()=>go(i+1),4800)};
   el.onclick=e=>{if(e.target.closest('button'))return;const r=el.getBoundingClientRect();go(e.clientX<r.left+r.width*.3?i-1:i+1)};

@@ -227,6 +227,8 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .o-goal b{color:var(--gold-g)}
 .o-cpn{margin:2px 0 0;padding:6px 12px;border-radius:999px;background:var(--gold-g);color:var(--green-deep);font-size:12.5px;font-weight:600}
 .o-cpn b{font-weight:800}
+.o-cpn{display:inline-flex;align-items:center;gap:5px}.o-cpn svg{flex:none;margin-left:-2px}
+.wrapbtn{display:inline-flex;align-items:center;gap:5px}.wrapbtn svg{flex:none;margin-left:-1px}
 .o-feed{margin:2px 0 0;font-size:12.5px;color:var(--on-green-2);display:flex;align-items:center;gap:6px}
 .o-feed.hot{color:var(--gold-g);font-weight:600}
 .o-feed i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
@@ -1460,7 +1462,7 @@ function renderOrbit(){
     '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
     '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="스탬프 '+k+'/'+n+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100"><defs><linearGradient id="ringFoil" gradientUnits="userSpaceOnUse" x1="8" y1="92" x2="92" y2="8"><stop offset="0" stop-color="#B8945A"/><stop offset=".45" stop-color="#E9D4A4"/><stop offset=".62" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs>'+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
-    '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">🎟 쿠폰 <b>'+won(dc)+'</b> · 다음 주문에 자동 할인</p>':''})()+
+    '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">'+icS('tk',15)+'쿠폰 <b>'+won(dc)+'</b> · 다음 주문에 자동 할인</p>':''})()+
     (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문 ›</b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
   el.querySelector('.osw').appendChild(sw);
   {const nq=(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id)),mb=$('menuBtn');if(mb){mb.classList.toggle('dot',nq);mb.setAttribute('aria-label',nq?'메뉴 · 새 답변이 있어요':'메뉴')}}
@@ -1478,7 +1480,7 @@ function renderOrbit(){
     '<button id="qB">'+qi('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>')+'회원 혜택</button>'+
     '<button id="qI">'+qi(IC.gift)+'친구 초대</button>';
   $('qB').onclick=stampSheet;$('qI').onclick=inviteSheet;$('qBw').onclick=bowlSheet;
-  {const wb=$('wrapBtn');if(wb){const on=wrapOn();wb.hidden=!on;if(on){wb.textContent='🎁 '+wrapYear()+' 결산';wb.classList.toggle('seen',S.wrapSeen===wrapYear());wb.onclick=wrapOpen}}}
+  {const wb=$('wrapBtn');if(wb){const on=wrapOn();wb.hidden=!on;if(on){wb.innerHTML=icS('gift',14)+wrapYear()+' 결산';wb.classList.toggle('seen',S.wrapSeen===wrapYear());wb.onclick=wrapOpen}}}
   $('qO').onclick=()=>menuGo('orders');$('qW').onclick=()=>$('wRow').click();
   const ob=$('orderBtn');if(ob)ob.classList.add('pulse');
 }
@@ -2642,7 +2644,7 @@ async function reviewSheet(back){
       (cur?'<div class="notice">'+(cur.approved?'지금 앱에 공개돼 있어요. 고치면 다시 확인한 뒤 올라가요.':'맨땅이가 확인하고 있어요. 곧 올라가요.')+'</div>':'')+
       '<div class="rvstars" role="group" aria-label="별점">'+[1,2,3,4,5].map(n=>'<button data-r="'+n+'" aria-pressed="'+(n<=rating)+'" aria-label="별 '+n+'개">★</button>').join('')+'</div><p class="rvlbl" id="rvLbl" aria-live="polite">'+RVL[rating]+'</p>'+
       '<div class="field"><label for="rvBody">어땠나요?</label><textarea class="ta" id="rvBody" rows="4" maxlength="500" placeholder="예) 입 짧은 아이인데 그릇까지 핥아 먹어요. 알갱이 크기도 딱 좋아요."></textarea></div>'+
-      '<div class="rvph">'+(photo?'<img alt="첨부한 사진" src="'+photo+'"><button id="rvPhX">사진 빼기</button>':'<label class="sbtn" for="rvPh" style="display:block;text-align:center">📷 먹는 사진 올리기 (선택)</label>')+'<input id="rvPh" type="file" accept="image/*" hidden></div>'+
+      '<div class="rvph">'+(photo?'<img alt="첨부한 사진" src="'+photo+'"><button id="rvPhX">사진 빼기</button>':'<label class="sbtn" for="rvPh">'+icS('cam')+'먹는 사진 올리기 (선택)</label>')+'<input id="rvPh" type="file" accept="image/*" hidden></div>'+
       '<button class="primary" id="rvSave">'+(cur?'고친 후기 보내기':'후기 보내기')+'</button>'+
       '<p class="lead" style="margin:0;font-size:12px;text-align:center">앱에는 이름 첫 글자와 아이 이름·견종·몸무게만 보여요</p>');
     $('rvBody').value=t;

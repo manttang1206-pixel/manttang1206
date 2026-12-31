@@ -738,6 +738,10 @@ header{height:48px;margin-bottom:-4px!important}
 .pet .d b{font-size:1em;color:var(--gold)}
 #feedLeft{font-size:13px;margin-top:2px}
 .petsw{margin-top:16px}
+/* R89: 아이 목록이 옆으로 더 있으면 끝을 흐리게 */
+.petsw.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.petsw.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
+.petsw.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
 .pchip{box-shadow:none;background:var(--raise);padding:6px 14px 6px 6px;font-size:14px}
 .pchip.on{background:var(--btn);color:var(--btn-ink);box-shadow:none}
 .pchip.add{background:none;border:1px dashed var(--faint)}
@@ -1544,7 +1548,8 @@ function renderOrbit(){
   const feedTx=S.dormant&&!S.comeback?'다시 오시면 10,000원 쿠폰을 드려요':S.sub?'정기배송 중 · 다음 배송 '+md(new Date(S.sub.next))
     :r?(r.left<=0?'사료가 떨어졌을 시기예요':hot?'사료 약 '+r.left+'일분 남았어요':'사료 약 '+r.left+'일분 남았어요 · '+md(r.end)+'('+dow(r.end)+')쯤 떨어져요')
     :'1봉 살 때마다 스탬프 1개 · 남은 사료도 알려드려요';
-  const NM=S.pets.length>1?S.pets.map(x=>x.name).join('·'):P.name;
+  // 아이가 셋 이상이면 '맨땅이 외 2마리'로 줄여서 카드 윗줄이 넘치지 않게
+  const NM=S.pets.length>2?S.pets[0].name+' 외 '+(S.pets.length-1)+'마리':S.pets.length>1?S.pets.map(x=>x.name).join('·'):P.name;
   const greet=FD?esc(NM)+josa(NM,'과','와')+' 맨슐랭 <b>D+'+dplus+'</b>':esc(NM)+'의 맨슐랭';
   const sw=$('petSw');
   el.innerHTML='<div class="ohero greencard">'+
@@ -1555,7 +1560,7 @@ function renderOrbit(){
     (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문 ›</b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
   el.querySelector('.osw').appendChild(sw);
   {const nq=(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id)),mb=$('menuBtn');if(mb){mb.classList.toggle('dot',nq);mb.setAttribute('aria-label',nq?'메뉴 · 새 답변이 있어요':'메뉴')}}
-  requestAnimationFrame(()=>{const on=sw.querySelector('.on,[aria-pressed="true"],[aria-selected="true"]');if(on&&sw.scrollWidth>sw.clientWidth)sw.scrollLeft=on.offsetLeft-(sw.clientWidth-on.offsetWidth)/2});
+  requestAnimationFrame(()=>{const on=sw.querySelector('.on,[aria-pressed="true"],[aria-selected="true"]');if(on&&sw.scrollWidth>sw.clientWidth)sw.scrollLeft=on.offsetLeft-(sw.clientWidth-on.offsetWidth)/2;petFade()});
   const rg=el.querySelector('.ring');rg.onclick=stampSheet;rg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stampSheet()}};
   if($('oFeed'))$('oFeed').onclick=()=>{S.qty=Math.max(S.qty,bestQty());renderBar();cartSheet()};
   const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
@@ -2430,6 +2435,9 @@ function haptic(k){if(S.haptic===false)return;const H=hapticPlugin();if(!H)retur
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
 // 자주 묻는 질문: 펼치고 접을 때 높이가 부드럽게 (동작 줄이기면 바로)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scrim').hidden)close()});
+// 아이 목록 양끝 흐림: 스크롤 위치에 따라
+function petFade(){const e=$('petSw');if(!e)return;const m=e.scrollWidth-e.clientWidth;e.classList.toggle('more-l',m>2&&e.scrollLeft>2);e.classList.toggle('more-r',m>2&&e.scrollLeft<m-2)}
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='petSw')petFade()},true);addEventListener('resize',petFade);
 document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('.faq summary');if(!sm)return;const d=sm.parentElement;
   if(!d.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;e.preventDefault();if(d.dataset.an)return;
   const h0=d.offsetHeight,ez='cubic-bezier(.3,.7,.3,1)';d.dataset.an=1;

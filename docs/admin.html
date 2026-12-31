@@ -69,6 +69,15 @@ main{padding-block:20px 60px;display:flex;flex-direction:column;gap:20px}
 .ctbl tr[data-id] td:nth-child(8)::before{content:"주문 "}.ctbl tr[data-id] td:nth-child(9)::before{content:"· "}
 .ctbl tr[data-id] td:nth-child(5){order:7;flex:1 1 100%;font-size:12px;color:var(--muted)}.ctbl tr[data-id] td:nth-child(5)::before{content:"고민 · "}
 .ctbl tr:not([data-id]) td{display:block;border:0}}
+/* 폰에서 다시 불러올 고객: 보호자·휴대폰·지난 날 / 아이 / 마지막 주문·쉬는 이유·알림 */
+@media(max-width:700px){.dtbl{background:none;border:0;overflow:visible}.dtbl thead{display:none}.dtbl table,.dtbl tbody{display:block;width:100%;min-width:0}
+.dtbl tr[data-id]{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-sizing:border-box}
+.dtbl tr[data-id] td{display:block;padding:0;border:0;white-space:normal;min-width:0}
+.dtbl tr[data-id] td:nth-child(1){order:1;font-size:15px}.dtbl tr[data-id] td:nth-child(2){order:2;color:var(--muted)}.dtbl tr[data-id] td:nth-child(5){order:3;margin-left:auto}
+.dtbl tr[data-id] td:nth-child(3){order:4;flex:1 1 100%}
+.dtbl tr[data-id] td:nth-child(4),.dtbl tr[data-id] td:nth-child(7){order:5;font-size:12.5px;color:var(--muted)}.dtbl tr[data-id] td:nth-child(6){order:6;flex:1 1 100%;font-size:12.5px;color:var(--muted)}
+.dtbl tr[data-id] td:nth-child(4)::before{content:"마지막 주문 "}.dtbl tr[data-id] td:nth-child(6)::before{content:"쉬는 이유 · "}
+.dtbl tr:not([data-id]) td{display:block;border:0}}
 @media(max-width:700px){.bdrow{grid-template-columns:52px 1fr}.bdrow>*:nth-child(n+3){grid-column:2}.bdrow .ad{grid-column:2}}
 .cpmk{display:grid;grid-template-columns:2fr 110px 1fr auto;gap:12px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .cpmk p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
@@ -239,7 +248,7 @@ td.wrap2{white-space:normal;min-width:160px}
       <p style="margin:0 0 10px;color:var(--muted);font-size:13px">마지막 주문이 <b>30일</b> 지났거나, 가입하고 <b>14일</b>이 지나도록 주문이 없는 고객이에요. 알림 동의한 고객만 문자·알림톡을 보낼 수 있어요.</p>
       <p style="margin:0 0 10px;font-size:13px;background:var(--line,#eee);padding:8px 10px;border-radius:8px">📌 혜택 문자 보낼 때 꼭: 맨 앞에 <b>(광고)</b> · 끝에 <b>맨땅컴퍼니 010-2650-9367</b>과 <b>무료 수신거부 방법</b> · <b>밤 9시~아침 8시 발송 금지</b></p>
       <div class="tools"><button class="btn sm" id="dcsv">문자 발송용 엑셀 (알림 동의 고객)</button></div>
-      <div class="tblwrap" style="margin-top:12px"><table>
+      <div class="tblwrap dtbl" style="margin-top:12px"><table>
         <thead><tr><th>보호자</th><th>휴대폰</th><th>아이</th><th>마지막 주문</th><th>지난 날</th><th>주문을 쉬는 이유</th><th>알림</th></tr></thead>
         <tbody id="dBody"></tbody></table></div>
     </section>
@@ -459,7 +468,7 @@ function renderDormant(){
   const L=C.filter(c=>c.last_order_at?now-new Date(c.last_order_at)>30*DAY:now-new Date(c.created_at)>14*DAY)
     .map(c=>({c,days:Math.floor((now-new Date(c.last_order_at||c.created_at))/DAY)})).sort((a,b)=>b.days-a.days);
   $('dCnt').textContent=L.length||'';
-  $('dBody').innerHTML=L.length?L.map(({c,days})=>'<tr data-id="'+c.id+'"><td><b>'+esc(c.name)+'</b></td><td class="num">'+esc(c.phone)+'</td><td>'+petCell(c)+'</td><td class="num">'+(c.last_order_at?ymd(c.last_order_at):'주문 없음')+'</td><td class="num"><span class="pill '+(days>45?'warn':'')+'">'+days+'일</span></td><td>'+esc(c.last_dormant_reason||'-')+'</td><td>'+(c.marketing?'<span class="pill ok">동의</span>':'<span class="pill">미동의</span>')+'</td></tr>').join('')
+  $('dBody').innerHTML=L.length?L.map(({c,days})=>'<tr data-id="'+c.id+'"><td><b>'+esc(c.name)+'</b></td><td class="num">'+esc(c.phone)+'</td><td>'+petCell(c)+'</td><td class="num">'+(c.last_order_at?ymd(c.last_order_at):'없음')+'</td><td class="num"><span class="pill '+(days>45?'warn':'')+'">'+days+'일</span></td><td>'+esc(c.last_dormant_reason||'-')+'</td><td>'+(c.marketing?'<span class="pill ok">동의</span>':'<span class="pill">미동의</span>')+'</td></tr>').join('')
     :'<tr><td colspan="7" class="empty">다시 불러올 고객이 없어요</td></tr>';
   $('dBody').querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>detail(r.dataset.id));
   window._dormant=L;

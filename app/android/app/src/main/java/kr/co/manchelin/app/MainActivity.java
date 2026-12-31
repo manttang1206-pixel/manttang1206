@@ -78,12 +78,28 @@ public class MainActivity extends BridgeActivity {
         return true;
     }
 
+    /**
+     * 카카오톡 채널 상담(pf.kakao.com)·오픈채팅(open.kakao.com) 링크는 앱 안(웹뷰)에서 열면 맨슐랭 화면이 카카오 웹페이지로 바뀌어
+     * 돌아오기 어려워요. 카카오페이 결제 때문에 *.kakao.com 은 앱 안 이동을 허용해 두었으니, 이 두 곳만 카카오톡 앱(없으면 브라우저)으로 열어요.
+     */
+    boolean openKakaoTalkLink(Uri uri) {
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+        if (!(host.equals("pf.kakao.com") || host.equals("open.kakao.com"))) return false;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
+        }
+    }
+
     private class PayAwareClient extends BridgeWebViewClient {
         PayAwareClient(Bridge bridge) { super(bridge); }
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             if (openPaymentLink(request.getUrl().toString())) return true;
+            if (openKakaoTalkLink(request.getUrl())) return true;
             return super.shouldOverrideUrlLoading(view, request);
         }
     }

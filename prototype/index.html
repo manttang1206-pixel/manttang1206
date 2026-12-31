@@ -995,6 +995,16 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .feedcmp b{display:block;font-size:26px;letter-spacing:-.03em}
 .feedcmp span{font-size:12px;color:var(--muted)}
 .feedcmp .ar{color:var(--muted)}
+/* R80: 몸무게 저장 — 지난 기록과 차이 · 저장 후 그래프 · 급여량 변화 */
+.wdelta{margin:8px 0 0;text-align:center;font-size:13px;color:var(--muted);min-height:18px}
+.wdelta b{font-weight:700;color:var(--ink)}
+.wsaved{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:4px}
+.wsaved h3{margin:4px 0 0}.wsaved .wdelta{margin:0}
+.feedcmp .ar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--raise)}
+.feedcmp b.nw{color:var(--gold)}
+.feedsame{text-align:center;font-size:14px;color:var(--sub);padding:12px;border-radius:14px;background:var(--raise)}.feedsame b{color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .wdelta b{color:var(--gold-g)}}
+:root[data-theme="dark"] .wdelta b{color:var(--gold-g)}
 .swi{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .swi input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:999px;background:var(--faint);position:relative;flex:none;transition:background .2s;cursor:pointer}
 .swi input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -2038,7 +2048,7 @@ function inviteSheet(){
     if(navigator.share){navigator.share({title:'맨슐랭',text:text,url:link}).catch(()=>{})}
     else copyTxt(text+' '+link,'초대 링크를 복사했어요. 카카오톡에 붙여넣어 주세요')};
 }
-const IC={
+const IC={check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
   tk:'<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
   card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
@@ -2314,12 +2324,17 @@ function weightSheet(){
   let kg=+P.kg||5;
   const draw=()=>{
     sheet('<h3>'+esc(P.name)+' 몸무게 기록</h3><p class="lead">한 달에 한 번 재면 급여량을 정확하게 맞춰 드려요</p>'+
-      '<div class="wbig"><button id="wM" aria-label="0.1kg 빼기">−</button><input id="wIn" inputmode="decimal" value="'+kg+'" aria-label="몸무게"><small>kg</small><button id="wP" aria-label="0.1kg 더하기">+</button></div>'+
+      '<div class="wbig"><button id="wM" aria-label="0.1kg 빼기">−</button><input id="wIn" inputmode="decimal" value="'+kg+'" aria-label="몸무게"><small>kg</small><button id="wP" aria-label="0.1kg 더하기">+</button></div><p class="wdelta" id="wDelta" aria-live="polite"></p>'+
       '<div class="box2">'+wChart(L)+(L.length>1?(()=>{const f=L[0],l=L[L.length-1],dk=Math.round((l.kg-f.kg)*10)/10,mo=Math.max(1,Math.round((new Date(l.d)-new Date(f.d))/DAY/30));return '<p class="wtrend">'+mo+'개월 동안 <b>'+(dk>0?'+':'')+dk+'kg</b> ('+f.kg+' → '+l.kg+'kg) · 지금 하루 <b>'+feed(P).g+'g</b></p>'})():'')+'</div>'+
       '<button class="primary" id="wSave">오늘 몸무게 저장</button>');
     const rd=()=>{const v=Math.round((parseFloat($('wIn').value)||0)*10)/10;return v};
-    $('wM').onclick=()=>{kg=Math.max(.5,Math.round((rd()-.1)*10)/10);$('wIn').value=kg};
-    $('wP').onclick=()=>{kg=Math.min(99,Math.round((rd()+.1)*10)/10);$('wIn').value=kg};
+    // 그래프 맨 끝(마지막 기록)과 비교해 바로 보여 줘요
+    const prevKg=L.length?L[L.length-1].kg:null;
+    const dTxt=v=>{if(prevKg==null||!(v>0))return '';const dk=Math.round((v-prevKg)*10)/10;return dk===0?'지난 기록과 같아요':'지난 기록보다 <b>'+(dk>0?'+':'−')+Math.abs(dk)+'kg</b>'};
+    const upd=()=>{const e=$('wDelta');if(e)e.innerHTML=dTxt(rd())};upd();
+    $('wIn').oninput=upd;
+    $('wM').onclick=()=>{kg=Math.max(.5,Math.round((rd()-.1)*10)/10);$('wIn').value=kg;upd()};
+    $('wP').onclick=()=>{kg=Math.min(99,Math.round((rd()+.1)*10)/10);$('wIn').value=kg;upd()};
     $('wSave').onclick=()=>{const v=rd();if(!(v>0&&v<100)){toast('몸무게를 확인해 주세요');return $('wIn').focus()}
       const before=fedPets().length?household():null, bF=P.kg>0&&P.birth?feed(P):null;
       const d=today0(), j=L.findIndex(x=>x.d===d);if(j>=0)L[j].kg=v;else L.push({d,kg:v});L.sort((a,b)=>a.d<b.d?-1:1);
@@ -2327,8 +2342,11 @@ function weightSheet(){
       const aF=feed(P);
       let subTip='';
       if(S.sub){const w=plan(S.sub.qty).w;if(w!==S.sub.weeks)subTip='<div class="notice">급여량이 바뀌어서 정기배송 <b>'+S.sub.qty+'봉</b>은 이제 <b>'+w+'주</b>마다 받는 게 딱 맞아요 (지금 '+S.sub.weeks+'주).</div><button class="primary" id="wSub">'+w+'주마다로 바꾸기</button>'}
-      sheet('<h3>저장했어요</h3>'+
-        (bF?'<div class="feedcmp"><div><b class="num">'+bF.g+'g</b><span>예전 하루 급여량</span></div><span class="ar">→</span><div><b class="num" style="color:var(--gold)">'+aF.g+'g</b><span>새 하루 급여량</span></div></div>':'')+
+      const dl=dTxt(v);
+      sheet('<div class="wsaved">'+well('check','big')+'<h3>'+esc(P.name)+' '+v+'kg 저장했어요</h3>'+(dl?'<p class="wdelta">'+dl+'</p>':'')+'</div>'+
+        (L.length>1?'<div class="box2">'+wChart(L)+'</div>':'')+
+        (bF&&bF.g!==aF.g?'<div class="feedcmp"><div><b class="num">'+bF.g+'g</b><span>예전 하루 급여량</span></div><span class="ar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div><b class="num nw">'+aF.g+'g</b><span>새 하루 급여량</span></div></div>'
+          :bF?'<div class="feedsame">하루 급여량은 그대로 <b>'+aF.g+'g</b>이에요</div>':'')+
         '<p class="lead" style="margin:0;text-align:center">'+feedLine()+'</p>'+subTip+
         '<button class="'+(subTip?'ghostbtn':'primary')+'" id="wOk"'+(subTip?' style="padding:14px"':'')+'>확인</button>');
       if($('wSub'))$('wSub').onclick=()=>{S.sub.weeks=plan(S.sub.qty).w;sync();render();close();toast('정기배송을 '+S.sub.weeks+'주마다로 바꿨어요')};

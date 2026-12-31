@@ -135,7 +135,7 @@
         sb.rpc('my_card'),
         sb.from('subscriptions').select('weeks,qty,next_at,active,fail_count,updated_at').eq('customer_id', uid).maybeSingle(),
         sb.from('orders').select('id,created_at,updated_at,qty,unit_price,shipping,discounts,amount,is_subscription,status,courier,tracking_no,addr_snapshot,refund_reason,refunded_at').eq('customer_id', uid).neq('status', 'pending').order('created_at', { ascending: false }).limit(50),
-        sb.from('inquiries').select('id,category,order_id,body,answer,answered_at,created_at').eq('customer_id', uid).order('created_at', { ascending: false }).limit(30)
+        sb.from('inquiries').select('id,category,order_id,body,answer,answered_at,created_at,photos').eq('customer_id', uid).order('created_at', { ascending: false }).limit(30)
       ]);
       var c = r[0].data;
       if (c) {
@@ -293,11 +293,32 @@
     return r.data;
   }
   // ---------- 1:1 문의 ----------
-  async function ask(category, body, orderId) {
+  // photos: 줄인 사진(dataURL) 최대 3장 → 비공개 저장소 inquiry-photos/{내 id}/ 에 올리고 경로만 문의에 남겨요
+  async function ask(category, body, orderId, photos) {
     await ready();
-    var r = await sb.from('inquiries').insert({ customer_id: uid, category: category, body: body, order_id: orderId || null });
-    if (r.error) throw new Error(r.error.message);
+    var paths = [];
+    try {
+      for (var i = 0; i < (photos || []).length && i < 3; i++) {
+        var path = uid + '/' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 8) + '.jpg';
+        var up = await sb.storage.from('inquiry-photos').upload(path, dataUrlToBlob(photos[i]), { contentType: 'image/jpeg' });
+        if (up.error) throw new Error('사진을 올리지 못했어요. 잠시 뒤 다시 해 주세요');
+        paths.push(path);
+      }
+      var r = await sb.from('inquiries').insert({ customer_id: uid, category: category, body: body, order_id: orderId || null, photos: paths });
+      if (r.error) throw new Error(r.error.message);
+    } catch (e) {
+      if (paths.length) try { await sb.storage.from('inquiry-photos').remove(paths); } catch (x) {}
+      throw e;
+    }
     await refresh();
+  }
+  // 문의 사진 보기용 임시 주소 (1시간)
+  async function inqUrls(paths) {
+    await ready();
+    var r = await sb.storage.from('inquiry-photos').createSignedUrls(paths, 3600);
+    var m = {};
+    (r.data || []).forEach(function (x) { if (x.signedUrl) m[x.path] = x.signedUrl; });
+    return m;
   }
   // ---------- 체중 기록 ----------
   async function weigh(pet, kg, day) {
@@ -467,13 +488,17 @@
       var lb = await sb.storage.from('bowls').list(uid, { limit: 1000 });
       if (lb.data && lb.data.length) await sb.storage.from('bowls').remove(lb.data.map(function (f) { return uid + '/' + f.name; }));
     } catch (e) {}
+    try {
+      var lq = await sb.storage.from('inquiry-photos').list(uid, { limit: 1000 });
+      if (lq.data && lq.data.length) await sb.storage.from('inquiry-photos').remove(lq.data.map(function (f) { return uid + '/' + f.name; }));
+    } catch (e) {}
     var r = await sb.rpc('delete_my_account');
     if (r.error) throw r.error;
     await sb.auth.signOut();
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { bowlUrl: bowlUrl, bowlPost: bowlPost, bowlFeed: bowlFeed, bowlMe: bowlMe, bowlCheer: bowlCheer, bowlReport: bowlReport, bowlBlock: bowlBlock, bowlUnblockAll: bowlUnblockAll, bowlDelete: bowlDelete, idLogin: idLogin, memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { inqUrls: inqUrls, bowlUrl: bowlUrl, bowlPost: bowlPost, bowlFeed: bowlFeed, bowlMe: bowlMe, bowlCheer: bowlCheer, bowlReport: bowlReport, bowlBlock: bowlBlock, bowlUnblockAll: bowlUnblockAll, bowlDelete: bowlDelete, idLogin: idLogin, memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, me: function () { return uid; }, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });

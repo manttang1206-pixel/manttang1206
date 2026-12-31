@@ -151,6 +151,7 @@ td.wrap2{white-space:normal;min-width:160px}
 .qi .h{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
 .qi textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
 .qi .ans{background:var(--raise);border-radius:10px;padding:10px;font-size:14px}
+.qi .ph{display:flex;gap:8px;flex-wrap:wrap}.qi .ph a{display:block;width:96px;height:96px;border-radius:10px;overflow:hidden;background:var(--raise)}.qi .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
 @media (max-width:700px){.mgrid{grid-template-columns:repeat(2,1fr)}}
 .mh{font-size:14px;font-weight:700;margin:18px 0 8px}
@@ -486,12 +487,17 @@ function renderInq(){
   const cn=id=>{const c=C.find(x=>x.id===id);return c?esc(c.name)+' · '+esc(c.phone):'탈퇴 고객'};
   const sorted=[...Q].sort((a,b)=>(!!a.answer-!!b.answer)||new Date(b.created_at)-new Date(a.created_at));
   $('qList').innerHTML=sorted.length?sorted.map(q=>'<div class="qi"><div class="h"><span>'+(QCAT[q.category]||'기타')+' · '+cn(q.customer_id)+' · '+ymd(q.created_at)+'</span><span class="pill '+(q.answer?'ok':'warn')+'">'+(q.answer?'답변 완료':'답변 대기')+'</span></div><div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
+    ((q.photos||[]).length?'<div class="ph">'+q.photos.map((x,i)=>'<a target="_blank" rel="noopener" data-p="'+esc(x)+'" aria-label="첨부 사진 '+(i+1)+' 크게 보기"><img alt="첨부 사진 '+(i+1)+'"></a>').join('')+'</div>':'')+
     (q.answer?'<div class="ans"><b>답변</b> '+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'<textarea data-q="'+q.id+'" placeholder="답변을 적어 주세요. 고객 앱의 [내 문의 내역]에 보여요"></textarea><div><button class="btn sm" data-qs="'+q.id+'">답변 보내기</button></div>')+'</div>').join('')
     :'<p class="empty">아직 문의가 없어요</p>';
   $('qList').querySelectorAll('[data-qs]').forEach(b=>b.onclick=async()=>{const id=b.dataset.qs,t=document.querySelector('textarea[data-q="'+id+'"]').value.trim();if(!t)return toast('답변을 적어 주세요');
     const v={answer:t,answered_at:new Date().toISOString()};
     if(!MOCK){const r=await sb.from('inquiries').update(v).eq('id',id);if(r.error)return toast('저장하지 못했어요: '+r.error.message)}
     Object.assign(Q.find(x=>x.id===id),v);renderInq();toast('답변을 보냈어요')});
+  // 첨부 사진: 비공개 저장소라 1시간짜리 임시 주소로 보여줘요
+  const ph=[...$('qList').querySelectorAll('a[data-p]')];
+  if(ph.length&&!MOCK)sb.storage.from('inquiry-photos').createSignedUrls(ph.map(a=>a.dataset.p),3600).then(r=>{const m={};(r.data||[]).forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl});
+    ph.forEach(a=>{const u=m[a.dataset.p];if(u){a.href=u;a.firstChild.src=u}})}).catch(()=>{});
 }
 // ---------- 성장 지표 (매각·투자 때 보는 숫자) ----------
 // 최근 7일 앱 오류 (고객 폰에서 자동으로 보내요) — 같은 오류는 묶어서

@@ -1,4 +1,43 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>맨슐랭</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F2F3F0;color:#1A1D1A;font:16px/1.6 -apple-system,system-ui,sans-serif;text-align:center;padding:24px}button{margin-top:16px;border:0;border-radius:14px;padding:14px 22px;background:#1F3226;color:#F4EEE2;font-size:16px;font-weight:600}</style></head>
-<body><div><b style="font-size:20px">인터넷 연결을 확인해 주세요</b><p>맨슐랭을 불러오지 못했어요.<br>연결된 뒤 다시 시도해 주세요.</p><button onclick="location.reload()">다시 시도</button></div></body></html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>맨슐랭</title>
+<style>
+:root{--bg:#F2F3F0;--ink:#1A1D1A;--sub:#5E655F;--card1:#2C4233;--card2:#1A271F;--gold:#D4B67C;--btn:#1F3226;--btnink:#F4EEE2}
+@media (prefers-color-scheme:dark){:root{--bg:#121712;--ink:#EEF0EC;--sub:#9AA19B;--btn:#D4B67C;--btnink:#1B1A14}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+.box{width:100%;max-width:360px}
+.card{position:relative;overflow:hidden;border-radius:28px;padding:34px 24px 28px;background:linear-gradient(160deg,var(--card1),var(--card2));color:#F4EEE2;box-shadow:0 20px 40px -22px rgba(20,35,25,.6)}
+.card::before{content:"";position:absolute;inset:-40% -30% auto auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(212,182,124,.22),transparent)}
+.wm{position:relative;font-size:11px;letter-spacing:.32em;color:var(--gold);font-weight:600}
+.ic{position:relative;width:76px;height:76px;margin:22px auto 18px;border-radius:24px;display:grid;place-items:center;background:rgba(212,182,124,.12);box-shadow:inset 0 0 0 1px rgba(212,182,124,.25);color:var(--gold)}
+.ic svg{width:36px;height:36px}
+h1{position:relative;margin:0;font-size:21px;line-height:1.4;letter-spacing:-.02em}
+p{position:relative;margin:8px 0 0;font-size:14.5px;color:rgba(244,238,226,.72)}
+button{width:100%;margin-top:18px;border:0;border-radius:16px;padding:16px 22px;background:var(--btn);color:var(--btnink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+button:active{transform:scale(.98)}
+button[disabled]{opacity:.6}
+.hint{margin-top:12px;font-size:13px;color:var(--sub)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:1px;animation:b 1.4s ease-in-out infinite}
+@keyframes b{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+</style></head>
+<body><div class="box">
+  <div class="card" role="status">
+    <div class="wm">MANCHELIN</div>
+    <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 4.2-2.5M12.9 9.6A10 10 0 0 1 19 12.9"/><path d="M2 9.3a15 15 0 0 1 4.1-2.6M10.3 5.6A15 15 0 0 1 22 9.3"/><path d="M12 20h.01"/></svg></div>
+    <h1>인터넷 연결을 확인해 주세요</h1>
+    <p>맨슐랭을 불러오지 못했어요.<br>와이파이나 데이터가 켜져 있는지 봐 주세요.</p>
+  </div>
+  <button id="go">다시 시도</button>
+  <div class="hint" id="hint"><span class="dot"></span>연결되면 자동으로 다시 열어요</div>
+</div>
+<script>
+// 이 화면은 앱 안에 들어 있는 '연결 실패' 화면이에요. 새로고침하면 이 화면만 다시 열리니, 맨슐랭 주소로 직접 이동해요.
+var APP='https://manttang1206-pixel.github.io/manttang1206/';
+var b=document.getElementById('go');
+function go(){b.disabled=true;b.textContent='여는 중…';location.href=APP;setTimeout(function(){b.disabled=false;b.textContent='다시 시도'},6000)}
+b.onclick=go;
+window.addEventListener('online',function(){setTimeout(go,600)});
+</script>
+</body></html>

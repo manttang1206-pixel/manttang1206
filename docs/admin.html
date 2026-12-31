@@ -58,6 +58,17 @@ main{padding-block:20px 60px;display:flex;flex-direction:column;gap:20px}
 @media(max-width:700px){.rvrow{grid-template-columns:64px 1fr}.rvrow img{width:64px;height:64px}.rvrow .act{grid-column:1/-1;flex-direction:row}}
 .bdbox.fail{border-left-color:var(--warn)}
 @media(max-width:700px){.otbl{background:none;border:0;overflow:visible}.otbl thead{display:none}.otbl table,.otbl tbody{display:block;width:100%;min-width:0}.otbl td{white-space:normal}.otbl tr.ordrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-sizing:border-box}.otbl tr.ordrow td{display:block;padding:0;border:0;min-width:0}.otbl tr.ordrow td:nth-child(n+5){flex:1 1 100%}.otbl tr.ordrow td:nth-child(1){flex:1 1 100%;font-size:12px;color:var(--muted)}.otbl tr.ordrow td:nth-child(4){margin-left:auto;font-weight:700}.otbl tr.ordrow select,.otbl tr.ordrow input{width:100%;max-width:100%;box-sizing:border-box;min-height:40px;margin:2px 0}.otbl tr.ordrow td:last-child{display:flex;gap:8px}}
+/* 폰에서 고객 목록: 11칸 표를 옆으로 밀지 않아도 되게 카드로 (보호자·휴대폰·가입일 / 아이·스탬프 / 주문·결제·정기배송·알림 / 고민) */
+@media(max-width:700px){.ctbl{background:none;border:0;overflow:visible}.ctbl thead{display:none}.ctbl table,.ctbl tbody{display:block;width:100%;min-width:0}
+.ctbl tr[data-id]{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-sizing:border-box}
+.ctbl tr[data-id] td{display:block;padding:0;border:0;white-space:normal;min-width:0}
+.ctbl tr[data-id] td:nth-child(2){order:1;font-size:15px}.ctbl tr[data-id] td:nth-child(3){order:2;color:var(--muted)}.ctbl tr[data-id] td:nth-child(1){order:3;margin-left:auto;font-size:12px;color:var(--muted)}
+.ctbl tr[data-id] td:nth-child(4){order:4;flex:1 1 auto}.ctbl tr[data-id] td:nth-child(7){order:5}
+.ctbl tr[data-id] td:nth-child(6),.ctbl tr[data-id] td:nth-child(8),.ctbl tr[data-id] td:nth-child(9),.ctbl tr[data-id] td:nth-child(10),.ctbl tr[data-id] td:nth-child(11){order:6;font-size:12.5px;color:var(--muted)}
+.ctbl tr[data-id] td:nth-child(6){flex-basis:100%;height:0;overflow:hidden;margin:0}
+.ctbl tr[data-id] td:nth-child(8)::before{content:"주문 "}.ctbl tr[data-id] td:nth-child(9)::before{content:"· "}
+.ctbl tr[data-id] td:nth-child(5){order:7;flex:1 1 100%;font-size:12px;color:var(--muted)}.ctbl tr[data-id] td:nth-child(5)::before{content:"고민 · "}
+.ctbl tr:not([data-id]) td{display:block;border:0}}
 @media(max-width:700px){.bdrow{grid-template-columns:52px 1fr}.bdrow>*:nth-child(n+3){grid-column:2}.bdrow .ad{grid-column:2}}
 .cpmk{display:grid;grid-template-columns:2fr 110px 1fr auto;gap:12px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .cpmk p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
@@ -205,7 +216,7 @@ td.wrap2{white-space:normal;min-width:160px}
       <div class="tools" style="margin-top:6px">
         <span class="flabel">고민</span><div class="chips" data-f="worry"></div>
       </div>
-      <div class="tblwrap" style="margin-top:12px"><table>
+      <div class="tblwrap ctbl" style="margin-top:12px"><table>
         <thead><tr><th>가입일</th><th>보호자</th><th>휴대폰</th><th>아이</th><th>고민</th><th>경로</th><th>스탬프</th><th>주문</th><th>결제 합계</th><th>정기배송</th><th>알림</th></tr></thead>
         <tbody id="cBody"></tbody></table></div>
     </section>

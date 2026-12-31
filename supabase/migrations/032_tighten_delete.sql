@@ -11,3 +11,6 @@ revoke truncate on all tables in schema public from anon, authenticated;
 revoke delete on public.orders, public.inquiries, public.push_log, public.referrals, public.admins,
   public.dormant_reasons, public.client_logs from anon, authenticated;
 revoke delete on public.pets, public.pet_weights, public.subscriptions from anon;
+
+-- 쓰기 정책이 없어 지금도 막혀 있지만, 혹시 정책이 바뀌어도 고객이 관리자·알림 기록·초대 보상을 직접 만들 수 없게 권한 자체를 회수
+revoke insert, update on public.admins, public.push_log, public.referrals from anon, authenticated;

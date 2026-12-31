@@ -2197,7 +2197,7 @@ const trackUrl=o=>'https://m.search.naver.com/search.naver?query='+encodeURIComp
 function openOut(u){try{const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(e){}}else location.href=u}catch(e){location.href=u}}
 function ordersSheet(){
   sheet('<h3>주문·배송 조회</h3><div class="olist">'+(S.orders.length?S.orders.map((o,i)=>{const d=new Date(o.at),t=ost(o);
-    return '<button class="oi" data-o="'+i+'">'+well(o.status==='shipped'?'box':'pouch',(t[1]==='off'?'off':'')+(o.status==='shipped'?' live':''))+'<div class="oi-tx">'+PRODUCT+'<span>'+o.qty+'봉 · '+md(d)+' 주문 · '+won(o.pay||0)+(o.sub?' · 정기배송':'')+'</span></div><span class="oi-r"><span class="st '+t[1]+'">'+t[0]+'</span>'+chev+'</span></button>'}).join(''):'<div class="empty">'+well('pouch','big')+'아직 주문이 없어요<small>1봉 살 때마다 스탬프 1개 · 3개면 회원가 25,000원</small><button class="primary" id="emBuy">첫 주문하기</button></div>')+'</div>'+(S.orders.length?'<button class="primary" id="reBuy" style="margin-top:14px">지난번처럼 '+S.orders[0].qty+'봉 다시 주문</button>':''));
+    return '<button class="oi" data-o="'+i+'">'+well(o.status==='shipped'?'box':'pouch',(t[1]==='off'?'off':'')+(o.status==='shipped'?' live':''))+'<div class="oi-tx">'+PRODUCT+'<span>'+o.qty+'봉 · '+(d.getFullYear()!==new Date().getFullYear()?String(d.getFullYear()).slice(2)+'.':'')+md(d)+' 주문 · '+won(o.pay||0)+(o.sub?' · 정기배송':'')+'</span></div><span class="oi-r"><span class="st '+t[1]+'">'+t[0]+'</span>'+chev+'</span></button>'}).join(''):'<div class="empty">'+well('pouch','big')+'아직 주문이 없어요<small>1봉 살 때마다 스탬프 1개 · 3개면 회원가 25,000원</small><button class="primary" id="emBuy">첫 주문하기</button></div>')+'</div>'+(S.orders.length?'<button class="primary" id="reBuy" style="margin-top:14px">지난번처럼 '+S.orders[0].qty+'봉 다시 주문</button>':''));
   if($('emBuy'))$('emBuy').onclick=cartSheet;
   if($('reBuy'))$('reBuy').onclick=()=>{S.qty=S.orders[0].qty;renderBar();cartSheet()};
   $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>orderSheet(+b.dataset.o));
@@ -2646,6 +2646,8 @@ async function bwCard(photo,P,st,bolt){
 // =====================================================================
 const wrapYear=()=>{const d=new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()};
 const wrapOn=()=>{const m=new Date().getMonth();return m===11||m===0};
+// 1월에 보는 결산은 '지난해' 이야기 (12월엔 '올해')
+const YR=(dec,jan)=>new Date().getMonth()===0?jan:dec;
 function wrapData(){
   const Y=wrapYear(),P=S.pet,inY=t=>new Date(t).getFullYear()===Y,many=fedPets().length>1;
   const ok=(S.orders||[]).filter(o=>!['refunded','canceled'].includes(o.status)),yo=ok.filter(o=>inY(o.at));
@@ -2658,23 +2660,23 @@ function wrapData(){
 }
 function wrapSlides(d){
   const n=esc(d.who),eun=josa(d.who,'은','는'),sl=[];
-  sl.push({c:'w0',h:'<svg class="wring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrF" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B8945A"/><stop offset=".5" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="url(#wrF)" stroke-width=".9" stroke-linecap="round" stroke-dasharray="18.2 5.9"/></svg><div class="wy">'+d.Y+'</div><div class="wt">'+n+'의<br>맨슐랭 결산</div><p class="ws">올 한 해, 어떤 밥을 먹었는지 돌아볼까요?</p><p class="wtap">화면을 누르면 넘어가요<span aria-hidden="true"> ›</span></p>'});
-  sl.push(d.bags?{c:'w1',h:'<p class="wk">올해 '+n+eun+'</p><div class="wn"><span class="cu" data-n="'+d.kg+'">'+d.kg+'</span><small>kg</small></div><p class="wk">맨슐랭을 먹었어요</p><p class="ws">'+d.bags+'봉'+(d.meal?' · 하루 '+d.g+'g씩 약 <b>'+d.meal+'일분</b>':'')+'</p>'}
-    :{c:'w1',h:'<p class="wk">'+n+eun+' 올해</p><div class="wn sm">맨슐랭과<br>처음 만났어요</div><p class="ws">첫 봉을 뜯는 날, 여기에 기록이 쌓여요</p>'});
-  sl.push({c:'w2',h:'<p class="wk">맨슐랭과 함께한 지</p><div class="wn"><span class="cu" data-n="'+d.days+'">'+d.days+'</span><small>일</small></div><p class="ws">'+d.t0.getFullYear()+'.'+pad(d.t0.getMonth()+1)+'.'+pad(d.t0.getDate())+'부터'+(d.orders?' · 올해 주문 '+d.orders+'번':'')+'</p>'});
+  sl.push({c:'w0',h:'<svg class="wring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrF" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B8945A"/><stop offset=".5" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="url(#wrF)" stroke-width=".9" stroke-linecap="round" stroke-dasharray="18.2 5.9"/></svg><div class="wy">'+d.Y+'</div><div class="wt">'+n+'의<br>맨슐랭 결산</div><p class="ws">'+YR('올','지난')+' 한 해, 어떤 밥을 먹었는지 돌아볼까요?</p><p class="wtap">화면을 누르면 넘어가요<span aria-hidden="true"> ›</span></p>'});
+  sl.push(d.bags?{c:'w1',h:'<p class="wk">'+YR('올해','지난해')+' '+n+eun+'</p><div class="wn"><span class="cu" data-n="'+d.kg+'">'+d.kg+'</span><small>kg</small></div><p class="wk">맨슐랭을 먹었어요</p><p class="ws">'+d.bags+'봉'+(d.meal?' · 하루 '+d.g+'g씩 약 <b>'+d.meal+'일분</b>':'')+'</p>'}
+    :{c:'w1',h:'<p class="wk">'+n+eun+' '+YR('올해','지난해')+'</p><div class="wn sm">맨슐랭과<br>처음 만났어요</div><p class="ws">첫 봉을 뜯는 날, 여기에 기록이 쌓여요</p>'});
+  sl.push({c:'w2',h:'<p class="wk">맨슐랭과 함께한 지</p><div class="wn"><span class="cu" data-n="'+d.days+'">'+d.days+'</span><small>일</small></div><p class="ws">'+d.t0.getFullYear()+'.'+pad(d.t0.getMonth()+1)+'.'+pad(d.t0.getDate())+'부터'+(d.orders?' · '+YR('올해','지난해')+' 주문 '+d.orders+'번':'')+'</p>'});
   if(d.W.length>=2){const a=+d.W[0].kg,b=+d.W[d.W.length-1].kg,df=Math.round((b-a)*10)/10;
-    sl.push({c:'w3',h:'<p class="wk">'+esc(d.P.name)+'의 몸무게</p><div class="wn md">'+a+'<i class="war" aria-label="에서">→</i>'+b+'<small>kg</small></div><div class="wch">'+wChart(d.W)+'</div><p class="ws">'+(df>0?df+'kg 늘었어요':df<0?(-df)+'kg 줄었어요':'올해도 그대로예요')+' · 몸무게를 '+d.W.length+'번 기록했어요</p>'})}
-  else if(d.W.length===1)sl.push({c:'w3',h:'<p class="wk">'+esc(d.P.name)+'의 몸무게</p><div class="wn md">'+d.W[0].kg+'<small>kg</small></div><p class="ws">내년엔 한 달에 한 번 재 보면 변화가 보여요</p>'});
+    sl.push({c:'w3',h:'<p class="wk">'+esc(d.P.name)+'의 몸무게</p><div class="wn md">'+a+'<i class="war" aria-label="에서">→</i>'+b+'<small>kg</small></div><div class="wch">'+wChart(d.W)+'</div><p class="ws">'+(df>0?df+'kg 늘었어요':df<0?(-df)+'kg 줄었어요':YR('올해도','지난해에도')+' 그대로예요')+' · 몸무게를 '+d.W.length+'번 기록했어요</p>'})}
+  else if(d.W.length===1)sl.push({c:'w3',h:'<p class="wk">'+esc(d.P.name)+'의 몸무게</p><div class="wn md">'+d.W[0].kg+'<small>kg</small></div><p class="ws">'+YR('내년엔','올해는')+' 한 달에 한 번 재 보면 변화가 보여요</p>'});
   if(d.bowl&&d.bowl.year_total)sl.push({c:'w4',h:'<p class="wk">빈 밥그릇 인증</p><div class="wn"><span class="cu" data-n="'+d.bowl.year_total+'">'+d.bowl.year_total+'</span><small>번</small></div><p class="ws">최고 '+d.bowl.best+'일 연속 완밥 🔥'+(d.bowl.cheers?' · 받은 응원 👏 '+d.bowl.cheers:'')+'</p>'});
-  sl.push(d.mem?{c:'w5',h:'<p class="wk">'+d.Y+'년, 맨슐랭</p><div class="wn md">★★★ 회원</div><p class="ws">스탬프 '+d.stamps+'개 · 내년에도 회원가로 만나요</p>'}
+  sl.push(d.mem?{c:'w5',h:'<p class="wk">'+d.Y+'년, 맨슐랭</p><div class="wn md">★★★ 회원</div><p class="ws">스탬프 '+d.stamps+'개 · '+YR('내년에도','올해도')+' 회원가로 만나요</p>'}
     :{c:'w5',h:'<p class="wk">스탬프</p><div class="wn"><span class="cu" data-n="'+d.stamps+'">'+d.stamps+'</span><small>/'+GOAL+'</small></div><div class="wst" aria-hidden="true">'+Array.from({length:GOAL},(_,j)=>'<i class="'+(j<d.stamps?'on':'')+'" style="--j:'+j+'"></i>').join('')+'</div><p class="ws">'+(GOAL-d.stamps)+'봉만 더 모으면 맨슐랭 회원이에요</p>'});
-  if(d.bday)sl.push({c:'w6',h:'<div class="wemo">🎂</div><p class="wk">'+d.bday.md+'</p><div class="wt">'+esc(d.P.name)+'의<br>'+d.bday.age+'번째 생일</div><p class="ws">올해도 함께 축하했어요</p>'});
+  if(d.bday)sl.push({c:'w6',h:'<div class="wemo">🎂</div><p class="wk">'+d.bday.md+'</p><div class="wt">'+esc(d.P.name)+'의<br>'+d.bday.age+'번째 생일</div><p class="ws">'+YR('올해도','지난해에도')+' 함께 축하했어요</p>'});
   sl.push({c:'w7',end:1,h:'<p class="wk">'+n+'의 '+d.Y+'</p><div class="wsum">'+wrapStats(d).map(s=>'<div><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join('')+'</div>'+
     '<button class="primary" id="wrSh">결산 이미지 저장·공유</button><button class="ghostbtn" id="wrX2">닫기</button>'});
   return sl;
 }
 function wrapStats(d){const r=[['먹은 사료',d.bags?d.kg+'kg':'첫 만남'],['함께한 날',d.days+'일']];
-  if(d.bowl&&d.bowl.year_total)r.push(['완밥 인증',d.bowl.year_total+'번']);else r.push(['올해 주문',d.orders+'번']);
+  if(d.bowl&&d.bowl.year_total)r.push(['완밥 인증',d.bowl.year_total+'번']);else r.push([YR('올해','지난해')+' 주문',d.orders+'번']);
   if(d.W.length>=2){const df=Math.round((d.W[d.W.length-1].kg-d.W[0].kg)*10)/10;r.push(['몸무게 변화',(df>0?'+':df<0?'−':'')+Math.abs(df)+'kg'])}else r.push(['스탬프',d.stamps+'개']);return r}
 // 숫자가 0부터 올라가는 움직임 (동작 줄이기면 생략)
 function countUp(e,delay){const s=e.dataset.n,to=+s,dec=(s.split('.')[1]||'').length;if(!(to>0)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -2719,7 +2721,7 @@ async function wrapCard(d){
   const st=wrapStats(d);st.forEach((s,k)=>{const col=k%2,row=Math.floor(k/2),bx=90+col*460,by=870+row*330;
     x.fillStyle='rgba(243,237,225,.07)';cvRR(x,bx,by,440,300,40);x.fill();x.strokeStyle='rgba(212,182,124,.35)';x.lineWidth=3;cvRR(x,bx,by,440,300,40);x.stroke();
     cvText(x,s[0],by+92,{s:38,w:500,c:'rgba(243,237,225,.7)',x:bx+220});cvText(x,s[1],by+210,{s:cvFit(x,s[1],96,380,800),w:800,c:foil(bx+30,bx+410),x:bx+220})});
-  const line=d.bags?'올해도 싹싹 비웠어요':'내년에도 맛있게 먹자';cvText(x,line,1612,{s:56,w:700});
+  const line=d.bags?YR('올해도','지난해도')+' 싹싹 비웠어요':YR('내년에도','올해도')+' 맛있게 먹자';cvText(x,line,1612,{s:56,w:700});
   x.font='700 56px '+CVF();const lw=x.measureText(line).width/2;x.strokeStyle='rgba(212,182,124,.55)';x.lineWidth=3;
   [[-1,540-lw-40],[1,540+lw+40]].forEach(([sg,e])=>{x.beginPath();x.moveTo(e,1593);x.lineTo(e+sg*90,1593);x.stroke();x.fillStyle='#D4B67C';x.beginPath();x.arc(e+sg*100,1593,5,0,Math.PI*2);x.fill()});
   x.fillStyle='rgba(212,182,124,.18)';cvRR(x,200,1690,680,96,48);x.fill();cvText(x,'맨슐랭 앱에서 우리 아이 결산 보기',1752,{s:38,w:700,c:'#E9D4A4'});

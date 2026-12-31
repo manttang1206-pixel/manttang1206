@@ -231,6 +231,7 @@
       var r = await sb.rpc('my_referrals'); if (r.error) return;
       var st = S(); if (!st) return;
       st.friends = (r.data || []).map(function (f) {
+        if (!f.name_masked) return { n: '탈퇴한 친구', del: true, s: '탈퇴했어요', o: Math.min(3, f.stamps), got: f.reward };
         return { n: f.name_masked, s: f.stamps >= 3 ? '회원 달성' : f.stamps > 0 ? f.stamps + '봉 주문' : '가입함 · 주문 전', o: Math.min(3, f.stamps), got: f.reward };
       });
       window.App.render();

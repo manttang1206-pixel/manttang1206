@@ -1888,7 +1888,7 @@ function render(){render.day=today0();render.at=Date.now();
   // friends
   $('frWrap').hidden=!(S.friends.length||S.credit);
   $('creditTxt').textContent=won(S.credit);
-  $('friends').innerHTML=S.friends.length?S.friends.map(f=>'<div class="fr"><div class="nm"><b>'+f.n+'님</b><span>'+f.s+'</span></div><div class="mini">'+[0,1,2].map(i=>'<i class="'+(i<f.o?'on':'')+'"></i>').join('')+'</div><div class="got">'+(f.got?'+'+won(f.got):'-')+'</div></div>').join(''):'<div class="empty">아직 초대한 친구가 없어요. 위의 버튼으로 첫 친구를 초대해 보세요.</div>';
+  $('friends').innerHTML=S.friends.length?S.friends.map(f=>'<div class="fr"><div class="nm"><b>'+esc(f.n)+(f.del?'':'님')+'</b><span>'+f.s+'</span></div><div class="mini">'+[0,1,2].map(i=>'<i class="'+(i<f.o?'on':'')+'"></i>').join('')+'</div><div class="got">'+(f.got?'+'+won(f.got):'-')+'</div></div>').join(''):'<div class="empty">아직 초대한 친구가 없어요. 위의 버튼으로 첫 친구를 초대해 보세요.</div>';
   save();
 
   renderBar();
@@ -2153,7 +2153,7 @@ function inviteSheet(){
     '<div class="isum"><div><span>친구는</span><b>10,000원</b><em>첫 주문 할인</em></div><div class="me2"><span>나는</span><b>1명당 30,000원</b><em>쿠폰으로 받아요</em></div></div>'+
     // 내 초대 현황: 초대한 친구가 있거나 쓸 수 있는 초대 쿠폰이 있으면 맨 위에서 바로 보이게
     ((S.friends&&S.friends.length)||S.credit?'<div class="invme"><div class="fr-h"><span>내 초대 현황 · '+(S.friends||[]).length+'명</span><span>쓸 수 있는 쿠폰 <b class="num">'+won(S.credit||0)+'</b></span></div><div class="friends">'+
-      (S.friends||[]).map(f=>'<div class="fr"><div class="nm"><b>'+esc(f.n)+'님</b><span>'+esc(f.s)+'</span></div><div class="mini" role="img" aria-label="3봉 중 '+(f.o||0)+'봉">'+[0,1,2].map(i=>'<i class="'+(i<f.o?'on':'')+'"></i>').join('')+'</div><div class="got">'+(f.got?'+'+won(f.got):'-')+'</div></div>').join('')+'</div></div>':'')+
+      (S.friends||[]).map(f=>'<div class="fr"><div class="nm"><b>'+esc(f.n)+(f.del?'':'님')+'</b><span>'+esc(f.s)+'</span></div><div class="mini" role="img" aria-label="3봉 중 '+(f.o||0)+'봉">'+[0,1,2].map(i=>'<i class="'+(i<f.o?'on':'')+'"></i>').join('')+'</div><div class="got">'+(f.got?'+'+won(f.got):'-')+'</div></div>').join('')+'</div></div>':'')+
     '<div class="hstep">'+
       '<div class="hs"><div class="hn">1</div><div><b>친구에게 초대 링크를 보내요</b><span>아래 버튼을 누르면 카카오톡으로 보내져요. 코드는 자동으로 들어가요.</span></div></div>'+
       '<div class="hs"><div class="hn">2</div><div><b>친구가 첫 주문을 하면</b><span>친구는 10,000원 할인받고</span><p class="get">나는 <b>10,000원</b> 받아요</p></div></div>'+

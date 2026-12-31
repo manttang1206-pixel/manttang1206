@@ -948,11 +948,22 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .wbig input{width:130px;text-align:center;border:0;background:none;color:var(--ink);font:700 40px var(--body);letter-spacing:-.03em}
 .wbig input{border-radius:14px;border-bottom:2px solid var(--line)}.wbig input:focus,.wbig input:focus-visible{outline:none;border-bottom-color:var(--gold);background:var(--raise)}
 .wbig small{font-size:18px;color:var(--muted);margin-left:-14px}
-.wchart{width:100%;height:120px;display:block}
-.wchart .ln2{fill:none;stroke:var(--green);stroke-width:2.2}
-.wchart .pt{fill:var(--surface);stroke:var(--green);stroke-width:2}
+.wchart{--wc:var(--green);width:100%;height:auto;aspect-ratio:320/132;display:block;overflow:visible}
+.wchart .gd{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.wchart .g0{stop-color:var(--wc);stop-opacity:.2}.wchart .g1{stop-color:var(--wc);stop-opacity:0}
+.wchart .ar{fill:url(#wGrad);animation:wFade .9s ease both}
+.wchart .ln2{fill:none;stroke:var(--wc);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:wDraw .9s cubic-bezier(.3,.7,.3,1) both}
+.wchart .pt{fill:var(--raise);stroke:var(--wc);stroke-width:2}.wchart .pt.sm{stroke-width:1.6}
+.wchart .end{fill:var(--wc);stroke:var(--raise);stroke-width:2}
+.wchart .halo{fill:var(--wc);opacity:.16;transform-box:fill-box;transform-origin:center;animation:wHalo 2.4s ease-in-out .9s infinite}
+.wchart .tag{fill:var(--wc)}.wchart .lead{stroke:var(--wc);stroke-width:1;stroke-dasharray:2 3;opacity:.5}.wchart .tagt{fill:var(--on-green);font:700 11px var(--body)}
 .wchart text{fill:var(--muted);font:11px var(--body)}
-:root[data-theme="dark"] .wchart .ln2,:root[data-theme="dark"] .wchart .pt{stroke:var(--gold)}
+@keyframes wDraw{from{stroke-dashoffset:1}}
+@keyframes wFade{from{opacity:0}}
+@keyframes wHalo{50%{transform:scale(1.35);opacity:.06}}
+@media (prefers-reduced-motion:reduce){.wchart .ar,.wchart .ln2,.wchart .halo{animation:none}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .wchart{--wc:var(--gold-g)}:root:not([data-theme="light"]) .wchart .tagt{fill:#1b1a14}}
+:root[data-theme="dark"] .wchart{--wc:var(--gold-g)}:root[data-theme="dark"] .wchart .tagt{fill:#1b1a14}
 .feedcmp{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center}
 .feedcmp b{display:block;font-size:26px;letter-spacing:-.03em}
 .feedcmp span{font-size:12px;color:var(--muted)}
@@ -1981,6 +1992,7 @@ const IC={
   bowl:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+  rcpt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   phone:'<path d="M5.2 3.5h3.3l1.7 4.3-2.1 1.3a11 11 0 0 0 6.8 6.8l1.3-2.1 4.3 1.7v3.3a1.6 1.6 0 0 1-1.7 1.6A16.6 16.6 0 0 1 3.6 5.2a1.6 1.6 0 0 1 1.6-1.7z"/>'};
 // 작은 선 아이콘 (버튼·목록 칸용)
 const icS=(k,s)=>'<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
@@ -2102,7 +2114,7 @@ function orderSheet(i){
     (o.status==='delivered'?'<button class="primary" id="oRev">후기 남기기</button>':'')+
     (o.status==='delivered'&&o.qty?'<button class="sbtn" id="oAgain">'+o.qty+'봉 다시 주문하기</button>':'')+
     (o.status==='shipped'||o.status==='delivered'?'<button class="sbtn" id="oReturn">교환 · 반품 신청</button>':'')+
-    '<div class="btn2">'+(live&&o.pay>0?'<button id="oRcpt">영수증 보기</button>':'')+'<button id="oAsk"'+(live&&o.pay>0?'':' style="grid-column:1/-1"')+'>이 주문 문의하기</button></div>'+
+    '<div class="btn2">'+(live&&o.pay>0?'<button id="oRcpt">'+icS('rcpt')+'영수증 보기</button>':'')+'<button id="oAsk"'+(live&&o.pay>0?'':' style="grid-column:1/-1"')+'>'+icS('chat')+'이 주문 문의하기</button></div>'+
     '<div class="notice"><b>취소 · 교환 · 반품 안내</b><br>상품 준비 전에는 여기서 바로 취소할 수 있어요. 상품을 받은 날부터 <b>7일 안에</b> 교환·반품을 신청할 수 있어요. 단순 변심은 왕복 배송비가 들고, 개봉한 사료는 위생상 반품이 어려울 수 있어요. 첫 주문 아이가 먹지 않거나 맞지 않으면 <b>100% 환불 보장</b>이 적용돼요.</div>'+
     '<button class="ghostbtn" id="oBack" style="padding:14px">주문 목록</button>');
   $('oBack').onclick=ordersSheet;
@@ -2222,13 +2234,20 @@ function renderWRow(){const P=S.pet,el=$('wRow');if(!el)return;const L=wList(P),
   el.onclick=weightSheet}
 function wChart(L){
   if(L.length<2)return '<div class="notice" style="text-align:center">몸무게를 두 번 이상 기록하면 변화 그래프가 보여요</div>';
-  const W=320,H=120,px=24,py=18,ks=L.map(x=>x.kg),mn=Math.min(...ks),mx=Math.max(...ks),rg=Math.max(.4,mx-mn);
-  const X=j=>px+(W-2*px)*j/(L.length-1),Y=k=>H-py-(H-2*py)*(k-mn+rg*.1)/(rg*1.2);
-  const pts=L.map((x,j)=>X(j).toFixed(1)+','+Y(x.kg).toFixed(1)).join(' ');
-  return '<svg class="wchart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="몸무게 변화"><polyline class="ln2" points="'+pts+'"/>'+
-    L.map((x,j)=>'<circle class="pt" cx="'+X(j).toFixed(1)+'" cy="'+Y(x.kg).toFixed(1)+'" r="3.5"/>').join('')+
-    '<text x="'+px+'" y="'+(H-2)+'">'+L[0].d.slice(5).replace('-','.')+'</text><text x="'+(W-px)+'" y="'+(H-2)+'" text-anchor="end">'+L[L.length-1].d.slice(5).replace('-','.')+'</text>'+
-    '<text x="'+X(L.length-1).toFixed(1)+'" y="'+(Y(L[L.length-1].kg)-8).toFixed(1)+'" text-anchor="end">'+L[L.length-1].kg+'kg</text></svg>';
+  const W=320,H=132,px=22,pt=30,pb=24,ks=L.map(x=>x.kg),mn=Math.min(...ks),mx=Math.max(...ks),rg=Math.max(.4,mx-mn);
+  const X=j=>px+(W-2*px)*j/(L.length-1),Y=k=>pt+(H-pt-pb)*(1-(k-mn)/rg);
+  const P=L.map((x,j)=>[+X(j).toFixed(1),+Y(x.kg).toFixed(1)]),n=P.length-1,base=H-pb;
+  // 점 사이를 부드러운 곡선으로 (가로 중간에 조절점)
+  let d='M'+P[0][0]+' '+P[0][1];for(let j=1;j<=n;j++){const m=((P[j-1][0]+P[j][0])/2).toFixed(1);d+=' C'+m+' '+P[j-1][1]+' '+m+' '+P[j][1]+' '+P[j][0]+' '+P[j][1]}
+  const grid=[0,.5,1].map(f=>{const y=(pt+(H-pt-pb)*f).toFixed(1);return '<line class="gd" x1="'+px+'" x2="'+(W-px)+'" y1="'+y+'" y2="'+y+'"/>'}).join('');
+  const last=P[n],lk=L[n].kg+'kg',lw=lk.length*7+14,lx=Math.min(W-px-lw/2,Math.max(px+lw/2,last[0]));
+  return '<svg class="wchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="몸무게 변화 '+L[0].kg+'kg에서 '+L[n].kg+'kg"><defs><linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1"><stop class="g0" offset="0"/><stop class="g1" offset="1"/></linearGradient></defs>'+grid+
+    '<path class="ar" d="'+d+' L'+last[0]+' '+base+' L'+P[0][0]+' '+base+'Z"/><path class="ln2" pathLength="1" d="'+d+'"/>'+
+    P.slice(0,n).map((q,j)=>'<circle class="pt'+(j?' sm':'')+'" cx="'+q[0]+'" cy="'+q[1]+'" r="'+(j?2.6:3.4)+'"/>').join('')+
+    '<circle class="halo" cx="'+last[0]+'" cy="'+last[1]+'" r="9"/><circle class="end" cx="'+last[0]+'" cy="'+last[1]+'" r="4.6"/>'+
+    (last[1]-21>8?'<line class="lead" x1="'+last[0]+'" x2="'+last[0]+'" y1="21" y2="'+(last[1]-6).toFixed(1)+'"/>':'')+
+    '<rect class="tag" x="'+(lx-lw/2).toFixed(1)+'" y="2" width="'+lw+'" height="19" rx="9.5"/><text class="tagt" x="'+lx.toFixed(1)+'" y="15.5" text-anchor="middle">'+lk+'</text>'+
+    '<text x="'+px+'" y="'+(H-4)+'">'+L[0].d.slice(5).replace('-','.')+'</text><text x="'+(W-px)+'" y="'+(H-4)+'" text-anchor="end">'+L[n].d.slice(5).replace('-','.')+'</text></svg>';
 }
 function weightSheet(){
   const P=S.pet, L=wList(P);
@@ -2879,7 +2898,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1533"</script>
+<script>window.MANCHELIN_BUILD="1231.1538"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

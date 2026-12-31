@@ -667,10 +667,12 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .order .p{font-family:var(--body);font-weight:700}
 .bar .order{height:62px;border-radius:18px;font-size:17px;background:linear-gradient(150deg,#35523F,var(--green-deep));color:var(--on-green);border:1px solid rgba(212,182,124,.35)}
 .bar .order .p{color:var(--gold-g);font-size:18px}
-.bar .order.pulse{animation:ctaPulse 2.8s ease-in-out infinite}
+.bar .order.pulse{animation:ctaPulse 2.8s ease-in-out 5}
 @keyframes ctaPulse{0%,100%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 0 rgba(212,182,124,0)}50%{box-shadow:0 14px 30px -12px rgba(21,33,25,.7),0 0 0 4px rgba(212,182,124,.14)}}
 @media (max-width:359px){.bar .qty button{width:32px}.bar .qty output{min-width:30px;font-size:14px}.bar .order{padding:0 12px;font-size:15px;gap:4px}.bar .order .p{font-size:15.5px}.bar .meta{font-size:11.5px}.bar .meta .gap{display:none}}
 @media (prefers-reduced-motion: reduce){.bar .order.pulse,.o-feed.hot i{animation:none}}
+/* R90: 창(시트)·메뉴·결산이 열려 있으면 뒤 화면 애니메이션 멈춤 — 흐림 효과를 매번 다시 그리지 않게 (배터리·버벅임) */
+body:has(#scrim:not([hidden])) :is(#home,#bar) *,body:has(#dscrim:not([hidden])) :is(#home,#bar) *,body:has(#wrapX:not([hidden])) :is(#home,#bar) *{animation-play-state:paused!important}
 .qty{border:0;box-shadow:var(--shadow);height:58px}
 .ghostbtn{border-color:var(--line);font-weight:500}
 /* ===== 모션 · 핵심 버튼 강조 ===== */
@@ -679,6 +681,7 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .primary,.order{position:relative;overflow:hidden;background-image:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 14px 30px -12px rgba(21,33,25,.7),0 3px 8px -3px rgba(21,33,25,.35)}
 .primary::after,.order::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);pointer-events:none;opacity:0}
 .primary.shine::after,.order.shine::after{animation:shine 1.1s var(--ease) .15s}
+@media (prefers-reduced-motion:reduce){.primary.shine::after,.order.shine::after{animation:none}}
 @keyframes shine{0%{left:-60%;opacity:1}100%{left:130%;opacity:1}}
 .primary:active,.order:active{transform:scale(.965);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px -10px rgba(21,33,25,.7)}
 .ghostbtn:active,.sbtn:active,.btn2 button:active,.shipcard:active,.subpromo:active,.mlist button:active,.qty button:active{transform:scale(.97)}
@@ -1860,7 +1863,7 @@ function close(){const sc=$('scrim');if(sc.hidden)return;
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
   sc.hidden=true;const r=sheet.ret;sheet.ret=null;if(r&&r.isConnected&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
 // 핵심 버튼에 빛이 한 번 스쳐 지나가요
-function shine(root){const b=(root||document).querySelector('.primary:not([hidden])');if(!b)return;b.classList.remove('shine');void b.offsetWidth;b.classList.add('shine')}
+function shine(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=(root||document).querySelector('.primary:not([hidden])');if(!b)return;b.classList.remove('shine');void b.offsetWidth;b.classList.add('shine')}
 // 결제 서버(토스 자동결제)가 연결돼 있으면 true
 const LIVE=()=>!!(window.MDB&&MDB.live);
 const shieldIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
@@ -3075,7 +3078,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1732"</script>
+<script>window.MANCHELIN_BUILD="1231.1736"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

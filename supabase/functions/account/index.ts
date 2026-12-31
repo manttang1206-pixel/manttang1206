@@ -39,6 +39,31 @@ Deno.serve(async (req) => {
       return json({ code, expiresAt: expires });
     }
 
+    // 관리자: 고객이 앱 없이(전화·카톡·이메일) 탈퇴를 요청했을 때, 앱의 [회원 탈퇴]와 똑같이 지워요
+    if (b.action === "erase") {
+      const uc = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
+      const { data: { user } } = await uc.auth.getUser();
+      if (!user) return json({ error: "로그인이 필요해요" }, 401);
+      const { data: a } = await db.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+      if (!a) return json({ error: "권한이 없어요" }, 403);
+      const cid = String(b.customerId || "");
+      if (!cid || cid === user.id) return json({ error: "지울 고객을 확인해 주세요" }, 400);
+      const { data: isAdmin } = await db.from("admins").select("user_id").eq("user_id", cid).maybeSingle();
+      if (isAdmin) return json({ error: "관리자 계정은 지울 수 없어요" }, 400);
+      const { data: c } = await db.from("customers").select("id").eq("id", cid).is("deleted_at", null).maybeSingle();
+      if (!c) return json({ error: "이미 탈퇴했거나 없는 고객이에요" }, 404);
+      // 사진 파일(아이 사진·완밥 사진)부터 지우고 → 표 정리
+      for (const bucket of ["pet-photos", "bowls"]) {
+        try {
+          const { data: L } = await db.storage.from(bucket).list(cid, { limit: 1000 });
+          if (L && L.length) await db.storage.from(bucket).remove(L.map((f) => cid + "/" + f.name));
+        } catch (_) { /* 사진이 없으면 넘어가요 */ }
+      }
+      const { error } = await db.rpc("erase_customer", { cid });
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
     if (b.action === "redeem") {
       const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
       const since = new Date(Date.now() - 3600e3).toISOString();

@@ -2901,7 +2901,7 @@ function productSheet(){
       '<p class="lead" style="margin:6px 0 0;font-size:12px">포장지 권장량 (7개월 이상)이에요. 4개월 미만은 3kg 135g, 4~6개월은 3kg 115g처럼 더 먹어요. 활동량·체형에 따라 달라지고, 가입하면 우리 아이에게 맞춰 계산해 드려요.</p></div>'+
     (pr.ingredients?'<div><div class="h2s" style="margin-bottom:6px">원재료</div><p class="lead" style="margin:0;color:var(--ink)">'+esc(pr.ingredients)+'</p></div>':'')+
     (an.length?'<div><div class="h2s" style="margin-bottom:6px">등록 성분량</div><table class="ptbl">'+an.map(a=>'<tr><td>'+esc(a[0])+'</td><td class="r">'+esc(a[1])+'</td></tr>').join('')+'</table></div>':'')+
-    '<div class="box2"><span class="k">배송 안내</span><span class="v">결제 후 <b>영업일 기준 1~2일 안에</b> 받아요. 평일에 출고하고, 금·토·일요일 주문은 다음 주 월요일에 출고해요.<br>배송비 3,500원 · 3봉부터 무료</span></div>'+
+    '<div class="box2"><span class="k">배송 안내</span><span class="v">결제 후 <b>영업일 기준 1~2일 안에</b> 받아요. 평일에 출고하고, <span style="white-space:nowrap">금·토·일요일</span> 주문은 다음 주 월요일에 출고해요.<br>배송비 3,500원 · 3봉부터 무료</span></div>'+
     '<div class="box2"><span class="k">보관 방법</span><span class="v">직사광선을 피해 서늘하고 건조한 곳에 두세요. 개봉 후에는 <b>지퍼를 꼭 닫고</b> 한 달 안에 먹이는 게 가장 신선해요.'+(pr.expiry?'<br>소비기한: '+esc(pr.expiry):'')+(pr.origin?'<br>제조: '+esc(pr.origin):'')+'</span></div>'+
     (S.owner&&S.orders.some(o=>o.status!=='refunded')?'<button class="sbtn" id="piRev">우리 아이 후기 남기기</button>':'')+
     '<button class="sbtn" id="piMix">'+icS('repeat')+'사료 바꾸는 법 · 7일 전환표</button>'+

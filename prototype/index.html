@@ -1014,6 +1014,10 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .qadd{width:76px;height:76px;border:1.5px dashed var(--faint);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer}
 .qadd svg{width:20px;height:20px}
 .qcard .qph{margin-top:0}.qcard .qth{width:64px;height:64px}
+.qcard .qth button{all:unset;display:block;width:100%;height:100%;border-radius:12px;cursor:zoom-in}.qcard .qth button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.imgv{position:fixed;inset:0;z-index:210;background:rgba(8,12,9,.94);display:flex;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
+.imgv img{width:100%;height:100%;object-fit:contain}
+.imgv button{position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:400 24px/1 var(--body)}
 .wrow{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--raise);border:0;border-radius:14px;padding:14px 16px;color:var(--ink);font:500 14px var(--body)}
 .wrow b{font-weight:700}
 .wrow .go2{color:var(--muted);display:flex;align-items:center;gap:4px;font-size:13px}
@@ -2431,13 +2435,21 @@ function inquirySheet(cat,oid,back){
   };
   draw();
 }
+// 사진 크게 보기 (누르거나 ×·뒤로·Esc로 닫기)
+function viewImg(src,alt){if(!src)return;const from=document.activeElement;
+  const el=document.createElement('div');el.className='imgv';el.id='imgV';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',alt||'사진 크게 보기');
+  el.innerHTML='<img alt="'+esc(alt||'')+'" src="'+esc(src)+'"><button type="button" aria-label="닫기">×</button>';
+  const key=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();shut()}};
+  const shut=()=>{document.removeEventListener('keydown',key,true);el.remove();if(from&&from.focus)from.focus({preventScroll:true})};
+  el.onclick=shut;document.addEventListener('keydown',key,true);document.body.appendChild(el);el.querySelector('button').focus()}
 function myInquiries(){
   const qs=S.inquiries||[];S.seenQ=qs.filter(q=>q.answer).map(q=>q.id);save();const cl=Object.fromEntries(QCAT);
   sheet('<h3>내 문의 내역</h3><div class="olist">'+(qs.length?qs.map(q=>'<div class="qcard"><div class="qh"><span>'+(cl[q.category]||'기타')+' · '+ymd(new Date(q.created_at))+'</span><span class="st '+(q.answer?'go':'off')+'">'+(q.answer?'답변 완료':'답변 대기')+'</span></div><div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
-    ((q.thumbs||q.photos||[]).length?'<div class="qph">'+(q.thumbs||q.photos).map((x,i)=>'<span class="qth"><img alt="첨부한 사진 '+(i+1)+'"'+(q.thumbs?' src="'+x+'"':' data-p="'+esc(x)+'"')+'></span>').join('')+'</div>':'')+
+    ((q.thumbs||q.photos||[]).length?'<div class="qph">'+(q.thumbs||q.photos).map((x,i)=>'<span class="qth"><button type="button" aria-label="첨부한 사진 '+(i+1)+' 크게 보기"><img alt=""'+(q.thumbs?' src="'+x+'"':' data-p="'+esc(x)+'"')+'></button></span>').join('')+'</div>':'')+
     (q.answer?'<div class="a"><b>맨땅이 답변</b>'+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'')+'</div>').join(''):'<div class="empty">아직 문의가 없어요</div>')+'</div>'+
     '<button class="primary" id="qNew">새로 문의하기</button><button class="ghostbtn" id="qHelp" style="padding:14px">고객센터</button>');
   $('qNew').onclick=()=>inquirySheet('etc',null,myInquiries);$('qHelp').onclick=helpSheet;
+  $('sheet').querySelectorAll('.qcard .qth button').forEach((b,i)=>b.onclick=()=>{const im=b.querySelector('img');if(im&&im.src)viewImg(im.src,'첨부한 사진')});
   const im=[...$('sheet').querySelectorAll('img[data-p]')];
   if(im.length&&window.MDB&&MDB.inqUrls)MDB.inqUrls(im.map(x=>x.dataset.p)).then(m=>im.forEach(x=>{if(m[x.dataset.p])x.src=m[x.dataset.p]})).catch(()=>{});
 }
@@ -2562,6 +2574,7 @@ const hapticPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.
 /* 뒤로가기(안드로이드 뒤로 버튼·제스처, 웹 브라우저 뒤로): 맨 위에 열린 것부터 하나씩 닫기
    결산 → 회원 축하 → 창(시트) → 메뉴 → 가입 이전 단계 · 닫을 게 없으면 false (앱은 홈으로 내려두기) */
 function backStep(){
+  const iv=$('imgV');if(iv){iv.click();return true}
   const wx=$('wrapX');if(wx&&!wx.hidden){const b=$('wrX');if(b)b.click();else wx.hidden=true;return true}
   const ce=$('cele');if(ce&&!ce.hidden){const b=$('celeOk');if(b)b.click();else ce.hidden=true;return true}
   if(!$('scrim').hidden){const sb=$('sheet').querySelector('button[id$="Back"]');if(sb&&!sb.hidden&&!sb.disabled){sb.click();return true}close();return true}

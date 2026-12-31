@@ -563,7 +563,7 @@ button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 .warnbox{border:1.5px solid #C0583A;background:rgba(192,88,58,.08);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--ink)}
 .warnbox b{color:#C0583A}
 .shipcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--ink);font:inherit}
-.shipcard .si{font-size:22px;line-height:1}.shipcard .tx{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.shipcard .tx b{font-size:15px}.shipcard .tx span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shipcard .si{font-size:22px;line-height:1}.shipcard .tx{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.shipcard .tx b{font-size:15px}.shipcard .tx span{font-size:12.5px;color:var(--muted);word-break:keep-all;line-height:1.45}
 .shipcard .go{font-size:13px;font-weight:600;color:var(--gold);white-space:nowrap}
 /* 홈 카드: 같은 결의 옅은 그림자 (어두운 모드는 얇은 선) */
 :root{--lift:0 1px 2px rgba(20,30,22,.04),0 8px 18px -12px rgba(20,30,22,.2);--liftb:transparent}
@@ -973,7 +973,8 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .well.big svg{width:26px;height:26px}
 .oi{justify-content:flex-start!important;gap:12px!important}
 .oi .oi-tx{flex:1;min-width:0}
-.oi .oi-tx,.oi .oi-tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oi .oi-tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oi .oi-tx span{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;line-height:1.45}
 .oi .oi-r,.oi>.st{margin-left:auto}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .well{background:rgba(212,182,124,.1);color:var(--gold-g)!important;box-shadow:inset 0 0 0 1px rgba(212,182,124,.14)}:root:not([data-theme="light"]) .btn2 button>svg,:root:not([data-theme="light"]) .sbtn>svg{color:var(--gold-g)}}
 :root[data-theme="dark"] .well{background:rgba(212,182,124,.1);color:var(--gold-g)!important;box-shadow:inset 0 0 0 1px rgba(212,182,124,.14)}
@@ -3044,7 +3045,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1714"</script>
+<script>window.MANCHELIN_BUILD="1231.1717"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

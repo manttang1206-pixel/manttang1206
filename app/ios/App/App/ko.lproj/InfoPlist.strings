@@ -1,0 +1,5 @@
+/* 한국어 (앱 이름 · 권한 안내 문구). Info.plist 문구를 바꾸면 여기도 같이 바꿔요 */
+"CFBundleDisplayName" = "맨슐랭";
+"NSCameraUsageDescription" = "우리 아이 사진과 빈 밥그릇 인증 사진을 바로 찍어 올리기 위해 카메라를 사용해요.";
+"NSPhotoLibraryUsageDescription" = "우리 아이 사진과 완밥 인증 사진을 올리기 위해 사진을 사용해요.";
+"NSPhotoLibraryAddUsageDescription" = "견생 테스트·연말 결산 카드 이미지를 사진첩에 저장하기 위해 사용해요.";

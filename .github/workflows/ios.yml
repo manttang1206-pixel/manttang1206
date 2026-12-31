@@ -32,9 +32,11 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -40
           exit ${PIPESTATUS[0]}
-      - name: 개인정보 매니페스트가 앱에 들어갔는지 확인
+      - name: 개인정보 매니페스트·한국어 문구가 앱에 들어갔는지 확인
         working-directory: app/ios/App
         run: |
           APP=$(xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -showBuildSettings 2>/dev/null | awk -F' = ' '/ CODESIGNING_FOLDER_PATH /{print $2; exit}')
           echo "앱 위치: $APP"
           test -f "$APP/PrivacyInfo.xcprivacy" && plutil -lint "$APP/PrivacyInfo.xcprivacy"
+          echo "한국어 문구:"; test -f "$APP/ko.lproj/InfoPlist.strings" && plutil -lint "$APP/ko.lproj/InfoPlist.strings"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDevelopmentRegion" "$APP/Info.plist"

@@ -2679,7 +2679,7 @@ function wrapData(){
   const ok=(S.orders||[]).filter(o=>!['refunded','canceled'].includes(o.status)),yo=ok.filter(o=>inY(o.at));
   const bags=yo.reduce((a,o)=>a+(+o.qty||0),0),kg=Math.round(bags*BAG_G/100)/10;
   const t0=ok.length?Math.min(...ok.map(o=>+new Date(o.at))):(S.consent&&S.consent.at?+new Date(S.consent.at):Date.now());
-  const days=Math.max(1,Math.floor((Date.now()-t0)/DAY)+1),g=fedPets().length?household().g:0,meal=g?Math.round(bags*BAG_G/g):0;
+  const T0=new Date(t0),days=Math.max(1,Math.round((new Date(new Date().toDateString())-new Date(T0.getFullYear(),T0.getMonth(),T0.getDate()))/DAY)+1),g=fedPets().length?household().g:0,meal=g?Math.round(bags*BAG_G/g):0;
   const W=wList(P).filter(w=>inY(w.d)).slice().sort((a,b)=>a.d<b.d?-1:1);
   let bday=null;if(P.birth){const b=new Date(P.birth),age=Y-b.getFullYear(),t=new Date(Y,b.getMonth(),b.getDate());if(age>=1&&t<=new Date())bday={md:(b.getMonth()+1)+'월 '+b.getDate()+'일',age}}
   return {Y,P,who:many?'우리 아이들':P.name,bags,kg,orders:yo.length,t0:new Date(t0),days,meal,g,W,bday,bowl:S.bowl||null,stamps:S.bags,mem:member()};
@@ -2870,7 +2870,7 @@ async function settingsSheet(){
     '<div><div class="h2s" style="margin-bottom:8px">화면</div><div class="mlist sgrp" style="border:0">'+(themeOk()?'<div class="mi thm"><span class="lb">화면 테마<small>자동은 휴대폰 설정을 따라가요</small></span><div class="seg seg3" role="group" aria-label="화면 테마">'+[['','자동'],['light','밝게'],['dark','어둡게']].map(x=>'<button type="button" data-thm="'+x[0]+'" aria-pressed="'+((S.theme||'')===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>':'')+sw('big','큰 글씨로 보기','글자와 버튼을 크게 보여드려요',!!S.big)+(hapticPlugin()?sw('hap','버튼 진동','주문·수량 버튼을 누를 때 살짝 진동해요',S.haptic!==false):'')+'</div></div>'+
     '<div><div class="h2s" style="margin-bottom:8px">계정</div><div class="mlist sgrp" style="border:0"><button class="mi" id="stMove" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">다른 폰으로 옮기기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">폰을 바꾸거나 앱을 다시 깔아도 스탬프·쿠폰이 그대로예요</small></span><span class="rt">'+chev+'</span></button>'+
       '<button class="mi" id="stUnbl" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1;text-align:left">완밥 피드에서 가린 보호자 다시 보기<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">[이 보호자 글 안 보기]로 가린 글을 모두 다시 보여드려요</small></span><span class="rt">'+chev+'</span></button></div></div>'+
-    '<div class="box2"><span class="k">앱 정보</span><span class="v">맨슐랭 '+(inApp()?'앱':'웹')+' · 화면 버전 '+(window.MANCHELIN_BUILD||'-')+'<br>앱 버전: '+((navigator.userAgent.match(/ManchelinApp\/?([\d.]*)/)||[])[1]||(inApp()?'1.0':'-'))+'<br>알림 연결: '+(P?(perm==='granted'?(S.pushOn?'연결됨':'등록 중'):'꺼짐'):'지원 안 함')+'</span></div>'+
+    '<div class="box2"><span class="k">앱 정보</span><span class="v">'+(inApp()?'맨슐랭 앱 '+((navigator.userAgent.match(/ManchelinApp\/?([\d.]*)/)||[])[1]||'1.0')+' · 화면 '+(window.MANCHELIN_BUILD||'-')+'<br>알림 '+(P?(perm==='granted'?(S.pushOn?'연결됨':'연결하는 중'):'꺼짐 (휴대폰 설정에서 켤 수 있어요)'):'연결 안 됨'):'맨슐랭 웹 · 화면 '+(window.MANCHELIN_BUILD||'-'))+'</span></div>'+
     '<button class="ghostbtn" id="stClose" style="padding:14px">닫기</button>');
   $('stClose').onclick=close;
   $('stMove').onclick=moveSheet;
@@ -3090,7 +3090,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1802"</script>
+<script>window.MANCHELIN_BUILD="1231.1803"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

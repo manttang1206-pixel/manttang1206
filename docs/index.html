@@ -1550,8 +1550,8 @@ function quote(){
 function josa(name,a,b){const c=name.charCodeAt(name.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0)?a:b}
 
 function renderPets(){
-  $('petSw').innerHTML=S.pets.map((p,i)=>'<button class="pchip'+(i===S.cur?' on':'')+'" data-i="'+i+'"><span class="pa">'+(p.photo?'<img alt="" src="'+p.photo+'">':esc(p.name[0]||'?'))+'</span>'+esc(p.name)+'</button>').join('')+
-    '<button class="pchip add" id="petAdd"><span class="pa">+</span>아이 추가</button>';
+  $('petSw').innerHTML=S.pets.map((p,i)=>'<button class="pchip'+(i===S.cur?' on':'')+'" data-i="'+i+'" aria-pressed="'+(i===S.cur)+'"'+(i===S.cur?' aria-label="'+esc(p.name)+', 선택됨 · 한 번 더 누르면 정보 수정"':'')+'><span class="pa" aria-hidden="true">'+(p.photo?'<img alt="" src="'+p.photo+'">':esc(p.name[0]||'?'))+'</span>'+esc(p.name)+'</button>').join('')+
+    '<button class="pchip add" id="petAdd"><span class="pa" aria-hidden="true">+</span>아이 추가</button>';
   $('petSw').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(+b.dataset.i===S.cur)return editPet();S.cur=+b.dataset.i;S.pet=S.pets[S.cur];save();render()});
   $('petAdd').onclick=addPet;
 }
@@ -1589,10 +1589,10 @@ function renderOrbit(){
   const sw=$('petSw');
   el.innerHTML='<div class="ohero greencard">'+
     '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
-    '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="스탬프 '+k+'/'+n+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100"><defs><linearGradient id="ringFoil" gradientUnits="userSpaceOnUse" x1="8" y1="92" x2="92" y2="8"><stop offset="0" stop-color="#B8945A"/><stop offset=".45" stop-color="#E9D4A4"/><stop offset=".62" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs>'+segs+'</svg>'+
+    '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="'+esc(lbl+' '+big.replace(/<[^>]+>/g,''))+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100"><defs><linearGradient id="ringFoil" gradientUnits="userSpaceOnUse" x1="8" y1="92" x2="92" y2="8"><stop offset="0" stop-color="#B8945A"/><stop offset=".45" stop-color="#E9D4A4"/><stop offset=".62" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs>'+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
     '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">'+icS('tk',15)+'쿠폰 <b>'+won(dc)+'</b> · 다음 주문에 자동 할인</p>':''})()+
-    (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문 ›</b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
+    (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문<span aria-hidden="true"> ›</span></b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
   el.querySelector('.osw').appendChild(sw);
   {const nq=(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id)),mb=$('menuBtn');if(mb){mb.classList.toggle('dot',nq);mb.setAttribute('aria-label',nq?'메뉴 · 새 답변이 있어요':'메뉴')}}
   requestAnimationFrame(()=>{const on=sw.querySelector('.on,[aria-pressed="true"],[aria-selected="true"]');if(on&&sw.scrollWidth>sw.clientWidth)sw.scrollLeft=on.offsetLeft-(sw.clientWidth-on.offsetWidth)/2;petFade()});
@@ -3084,7 +3084,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1749"</script>
+<script>window.MANCHELIN_BUILD="1231.1753"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

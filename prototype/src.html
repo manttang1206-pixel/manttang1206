@@ -2224,8 +2224,8 @@ function openMenu(){
   $('drPriv').onclick=()=>{closeMenu();location.href='privacy.html'};
   $('drTerms').onclick=()=>{closeMenu();location.href='terms.html'};
   $('drDel').onclick=()=>{closeMenu();sheet('<h3>정말 탈퇴할까요?</h3><p class="lead">탈퇴하면 아래 정보가 지워지고 되돌릴 수 없어요.</p>'+
-    '<ul class="rules"><li>보호자 정보와 우리 아이 정보, 사진</li><li>스탬프, 남은 쿠폰, 초대 쿠폰</li><li>등록한 카드와 정기배송</li><li>완밥 인증 사진·응원, 내가 쓴 후기</li></ul>'+
-    '<p class="lead" style="margin:0">'+((S.orders||[]).some(o=>o.status==='paid'||o.status==='shipped')?'<b>아직 받지 않은 주문은 탈퇴해도 그대로 배송돼요.</b> ':'')+'주문·결제 기록은 전자상거래법에 따라 5년 동안 보관한 뒤 지워요.</p>'+
+    '<ul class="rules"><li>보호자 정보와 우리 아이 정보, 사진</li><li>스탬프, 남은 쿠폰, 초대 쿠폰</li><li>등록한 카드와 정기배송</li><li>완밥 인증 사진·응원, 내가 쓴 후기, 문의에 붙인 사진</li></ul>'+
+    '<p class="lead" style="margin:0">'+((S.orders||[]).some(o=>o.status==='paid'||o.status==='shipped')?'<b>아직 받지 않은 주문은 탈퇴해도 그대로 배송돼요.</b> ':'')+'주문·결제 기록(5년)과 1:1 문의 글(3년)은 전자상거래법에 따라 보관한 뒤 지워요.</p>'+
     '<button class="primary" id="delNo">계속 이용할게요</button><button class="danger" id="delYes">탈퇴하기</button>');
     $('delNo').onclick=close;
     $('delYes').onclick=async()=>{const b=$('delYes');b.disabled=true;b.textContent='탈퇴하고 있어요…';

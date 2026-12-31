@@ -781,6 +781,8 @@ header{height:48px;margin-bottom:-4px!important}
 .pk.lock,.pr.lock{opacity:.55}
 /* R78: 잠긴 혜택도 또렷하게 — 흐리게(투명) 대신 '회원 전용' 배지 */
 .pk.lock,.pr.lock{opacity:1}
+.srh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sheet:focus{outline:none}
 .lkp{display:inline-flex;align-items:center;gap:4px;flex:none;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(166,130,74,.12);color:#76592A;font-size:11.5px;font-weight:700;white-space:nowrap}
 .lkp svg{width:12px;height:12px}
 .pk.lock .v{color:var(--ink)}
@@ -1168,7 +1170,7 @@ html.big .milestone{flex-wrap:wrap}
 </div>
 
 <!-- ===== 가입 1: 보호자 정보 ===== -->
-<div class="wrap onb" id="su1" hidden>
+<div class="wrap onb" id="su1" role="main" hidden>
   <button class="backbtn" id="su1Back">← 이전</button>
   <div class="stepdots" data-step="1"><i></i><i></i><i></i></div>
   <h1 id="su1Title">보호자님 정보를 알려주세요</h1>
@@ -1186,7 +1188,7 @@ html.big .milestone{flex-wrap:wrap}
 </div>
 
 <!-- ===== 가입 2: 우리 아이 ===== -->
-<div class="wrap onb" id="su2" hidden>
+<div class="wrap onb" id="su2" role="main" hidden>
   <button class="backbtn" id="su2Back">← 이전</button>
   <div class="stepdots" data-step="2"><i></i><i></i><i></i></div>
   <h1 id="su2Title">우리 아이를 소개해 주세요</h1>
@@ -1219,7 +1221,7 @@ html.big .milestone{flex-wrap:wrap}
 </div>
 
 <!-- ===== 가입 3: 쿠폰 · 동의 ===== -->
-<div class="wrap onb" id="su3" hidden>
+<div class="wrap onb" id="su3" role="main" hidden>
   <button class="backbtn" id="su3Back">← 이전</button>
   <div class="stepdots" data-step="3"><i></i><i></i><i></i></div>
   <h1>거의 다 됐어요</h1>
@@ -1237,8 +1239,8 @@ html.big .milestone{flex-wrap:wrap}
 </div>
 
 <!-- ===== 홈 ===== -->
-<div class="wrap v2" id="home">
-  <header>
+<div class="wrap v2" id="home" role="main"><h1 class="srh">맨슐랭</h1>
+  <header role="none">
     <button class="wrapbtn" id="wrapBtn" hidden></button>
     <button class="menu" id="menuBtn" aria-label="메뉴"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16M4 16h16"/></svg></button>
   </header>
@@ -1302,7 +1304,7 @@ html.big .milestone{flex-wrap:wrap}
   </div>
 </div>
 
-<div class="bar" id="bar"><div class="wrap">
+<div class="bar" id="bar" role="region" aria-label="주문"><div class="wrap">
   <div class="meta"><span id="metaL"></span><span id="metaR"></span></div>
   <div class="orow">
     <div class="qty" aria-label="수량"><button id="minus" aria-label="한 봉 빼기">−</button><output id="qtyOut" class="num">1봉</output><button id="plus" aria-label="한 봉 더하기">+</button></div>
@@ -1809,11 +1811,13 @@ function rollWon(el,to){const from=+el.dataset.v;el.dataset.v=to;cancelAnimation
   if(!(from>=0)||from===to||!el.textContent||matchMedia('(prefers-reduced-motion: reduce)').matches){el.innerHTML=won(to);return}
   const t0=performance.now(),D=420,f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.innerHTML=won(k<1?Math.round((from+(to-from)*e)/100)*100:to);if(k<1)rollWon.r=requestAnimationFrame(f)};rollWon.r=requestAnimationFrame(f)}
 function sheet(html){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden;sh.innerHTML='<div class="grab"></div>'+html;sc.hidden=false;
+  // 화면 읽기(보이스오버·톡백): 창 이름을 제목으로, 열면 창 안으로 초점, 닫으면 원래 버튼으로
+  {const h=sh.querySelector('h3,h2,h1');sh.setAttribute('aria-label',h?h.textContent.trim().slice(0,60):'안내');if(!was){const a=document.activeElement;sheet.ret=a&&a!==document.body?a:null}sh.tabIndex=-1;try{sh.focus({preventScroll:true})}catch(e){}}
   if(was){sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap');sh.scrollTop=0}else sh.classList.remove('swap');shine(sh)}
 // 닫을 때: 상태는 바로 닫고, 보이는 건 복사본이 아래로 내려가며 사라져요
 function close(){const sc=$('scrim');if(sc.hidden)return;
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
-  sc.hidden=true}
+  sc.hidden=true;const r=sheet.ret;sheet.ret=null;if(r&&r.isConnected&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
 // 핵심 버튼에 빛이 한 번 스쳐 지나가요
 function shine(root){const b=(root||document).querySelector('.primary:not([hidden])');if(!b)return;b.classList.remove('shine');void b.offsetWidth;b.classList.add('shine')}
 // 결제 서버(토스 자동결제)가 연결돼 있으면 true
@@ -2400,6 +2404,7 @@ function haptic(k){if(S.haptic===false)return;const H=hapticPlugin();if(!H)retur
   try{const r=k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:k==='m'?'MEDIUM':'LIGHT'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
 // 자주 묻는 질문: 펼치고 접을 때 높이가 부드럽게 (동작 줄이기면 바로)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scrim').hidden)close()});
 document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('.faq summary');if(!sm)return;const d=sm.parentElement;
   if(!d.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;e.preventDefault();if(d.dataset.an)return;
   const h0=d.offsetHeight,ez='cubic-bezier(.3,.7,.3,1)';d.dataset.an=1;
@@ -3008,7 +3013,7 @@ if(inApp())setTimeout(()=>{if(window.MDB&&MDB.log)MDB.log('open','build='+(windo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.owner&&inApp())setupPush(setupPush.done)});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.1659"</script>
+<script>window.MANCHELIN_BUILD="1231.1704"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

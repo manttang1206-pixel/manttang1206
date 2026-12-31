@@ -10,6 +10,11 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- 알림 아이콘(흰 발바닥)·색: 앱이 꺼져 있을 때 오는 알림도 회색 네모 대신 이 아이콘으로 -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_manchelin" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/manchelin_green" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="manchelin" />
+
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"

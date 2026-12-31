@@ -2632,7 +2632,7 @@ async function setupPush(force){
     P.addListener('registrationError',e=>L('registrationError: '+JSON.stringify(e)));
     P.addListener('pushNotificationReceived',n=>{toast(n.title||'새 알림이 왔어요');if(window.MDB)MDB.refresh()});
     P.addListener('pushNotificationActionPerformed',a=>{const u=a.notification&&a.notification.data&&a.notification.data.url;if(u)openDeep(u)});
-    if(OS==='android')try{await P.createChannel({id:'manchelin',name:'맨슐랭 알림',description:'배송 출발, 정기배송 결제 예정, 사료 떨어짐, 문의 답변',importance:4})}catch(e){}
+    if(OS==='android')try{await P.createChannel({id:'manchelin',name:'맨슐랭 알림',description:'배송 출발, 정기배송 결제 예정, 사료 떨어짐, 완밥 인증 시간, 문의 답변',importance:4})}catch(e){}
     let p=await P.checkPermissions();
     if(p.receive!=='granted'&&p.receive!=='denied')p=await P.requestPermissions();
     L('permission: '+p.receive);
@@ -3257,7 +3257,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.2118"</script>
+<script>window.MANCHELIN_BUILD="1231.2125"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

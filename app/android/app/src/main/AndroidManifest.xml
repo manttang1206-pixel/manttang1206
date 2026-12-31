@@ -43,6 +43,8 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
+        <!-- 완밥 인증 [카메라로 찍기]가 갤러리 대신 카메라를 바로 열 수 있게 (Android 11+ 카메라 앱 찾기 허용, 카메라 권한은 필요 없음) -->
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="kakaotalk" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="supertoss" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="naversearchapp" /></intent>

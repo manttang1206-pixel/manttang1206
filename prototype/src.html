@@ -236,7 +236,11 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 #quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #quick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 2px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:500;transition:transform .22s var(--ease)}
 #quick button:active{transform:scale(.94)}
-#quick .qi{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(150deg,var(--green),var(--green-deep));color:var(--gold-g)}
+#quick .qi{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#EEF2ED,#E4EBE3);color:var(--green);box-shadow:inset 0 0 0 1px rgba(44,66,51,.07)}
+#quick .qi svg{stroke-width:1.75}
+#quick button{border-color:transparent;box-shadow:0 1px 2px rgba(20,30,22,.04),0 8px 18px -12px rgba(20,30,22,.2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #quick .qi{background:rgba(212,182,124,.1);color:var(--gold-g);box-shadow:inset 0 0 0 1px rgba(212,182,124,.14)}:root:not([data-theme="light"]) #quick button{border-color:var(--line);box-shadow:none}}
+:root[data-theme="dark"] #quick .qi{background:rgba(212,182,124,.1);color:var(--gold-g);box-shadow:inset 0 0 0 1px rgba(212,182,124,.14)}:root[data-theme="dark"] #quick button{border-color:var(--line);box-shadow:none}
 .stsheet .stack{margin-top:14px}
 .stsheet .scard{margin-bottom:6px}
 .sheet .stsheet .lead{margin:6px 0 16px}
@@ -340,6 +344,7 @@ button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;white-space:nowrap;z-index:30}
 /* ---------- drawer ---------- */
 .dscrim{position:fixed;inset:0;background:var(--scrim);z-index:15;display:flex;justify-content:flex-end}
+.dscrim{-webkit-backdrop-filter:blur(4px) saturate(1.08);backdrop-filter:blur(4px) saturate(1.08)}.dscrim:not([hidden]){animation:scrimIn .28s ease}
 .drawer{width:min(86%,360px);height:100%;background:var(--bg);overflow-y:auto;display:flex;flex-direction:column;gap:22px;animation:slide .28s ease;
   padding:calc(18px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 20px}
 @keyframes slide{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
@@ -355,7 +360,8 @@ button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 .mi{width:100%;display:flex;align-items:center;gap:14px;padding:16px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font-size:15px;text-align:left}
 .mi:first-child{border-top:0}
 .mi .ic{width:22px;color:var(--green);flex:none}
-.mi .lb{flex:1}
+.mi .lb{flex:1;min-width:0;white-space:nowrap}
+.mi .rt{min-width:0}.mi .rt .hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mi .rt{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .mi .rt b{color:var(--gold)}
 .mi.lock .lb{color:var(--muted)}
@@ -643,12 +649,13 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .scr-back{animation:scrBack .46s var(--ease) both}
 @keyframes scrBack{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
 .scrim:not([hidden]){animation:scrimIn .32s ease}
-@keyframes scrimIn{from{background-color:transparent}}
+@keyframes scrimIn{from{background-color:transparent;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+.scrim{-webkit-backdrop-filter:blur(4px) saturate(1.08);backdrop-filter:blur(4px) saturate(1.08)}
 .scrim:not([hidden]) .sheet{animation:sheetUp .48s var(--ease)}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 .sheet.swap>*{animation:rise .38s var(--ease) both}
 .scrim.ghost{pointer-events:none;z-index:21;animation:scrimOut .3s ease forwards}
-@keyframes scrimOut{to{background-color:transparent}}
+@keyframes scrimOut{to{background-color:transparent;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
 .scrim.ghost .sheet{animation:sheetDown .3s cubic-bezier(.4,0,1,1) forwards}
 @keyframes fadeOut{to{opacity:0}}
 @keyframes sheetDown{to{transform:translateY(100%)}}
@@ -1907,6 +1914,7 @@ const IC={
   repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   bag:'<path d="M6 7h12l1 14H5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',
+  pouch:'<path d="M7.5 3h9l-.8 3L18 9v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l2.3-3z"/><path d="M8.3 6h7.4"/><path d="M9.5 17c0-2.8 1.9-4.6 5-4.6 0 2.8-1.9 4.6-5 4.6zM9.5 17l2.6-2.6"/>',
   bowl:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
@@ -1916,7 +1924,7 @@ function openMenu(){
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
   $('drawer').innerHTML='<div class="dr-top"><button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정 ›</span></div></div>'+
-    '<div class="mlist">'+item('product','bag','맨슐랭 사료 정보','<b class="hint">급여량 · 성분</b>')+'</div>'+
+    '<div class="mlist">'+item('product','pouch','맨슐랭 사료 정보','<b class="hint">급여량·성분</b>')+'</div>'+
     '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문·배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
     (BILL()||S.sub?'<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>':'')+
     '<div class="mlist">'+item('bowl','bowl','완밥 인증',S.bowl&&S.bowl.streak?'<b>🔥 '+S.bowl.streak+'일 연속</b>':'<b class="hint">빈 그릇 피드</b>')+item('test','spark','견생 테스트','<b class="hint">미식가 타입</b>')+(wrapOn()?item('wrap','gift',wrapYear()+' 맨슐랭 결산',''):'')+'</div>'+

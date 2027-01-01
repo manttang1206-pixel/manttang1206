@@ -15,13 +15,13 @@ on:
       cmd:
         description: '할 일'
         type: choice
-        options: [status, meta, shots, age, price]
+        options: [status, meta, shots, age, price, submit]
         default: status
 
 jobs:
   asc:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

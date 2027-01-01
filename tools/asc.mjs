@@ -4,6 +4,7 @@
 //   node tools/asc.mjs shots    — 아이폰 6.9인치 스크린샷 올리기 (있던 것은 바꿔요)
 //   node tools/asc.mjs age      — 연령 등급 설문 (회원 게시물=예, 나머지 없음 · store/스토어_등록정보.md 기준)
 //   node tools/asc.mjs price    — 가격 무료 + 판매 국가 대한민국만
+//   node tools/asc.mjs submit   — 처리 끝난 최신 빌드를 버전에 붙이고 심사에 제출 (빌드가 아직 처리 중이면 최대 40분 기다려요)
 // 필요한 환경 변수: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (GitHub Secrets) · 선택: ASC_DEMO_PASSWORD
 // 글 내용은 store/스토어_등록정보.md 에서 읽어요. 토스 자동결제가 꺼져 있으면(docs/config.js billing:false)
 // 설명에서 카드 등록·정기배송 문장을 '곧 열려요'로 바꾸고, 정기배송 스크린샷은 빼요 (애플 2.3.1)
@@ -237,6 +238,39 @@ async function price() {
   });
 }
 
+async function submit() {
+  const app = await findApp();
+  const v = await version(app.id, false);
+  if (!v) throw new Error('버전이 없어요 → 먼저 meta');
+  // 1) 처리 끝난 빌드 기다리기
+  let build = null;
+  for (let i = 0; i < 40; i++) {
+    const b = await api('GET', '/v1/builds?filter[app]=' + app.id + '&filter[preReleaseVersion.version]=' + v.attributes.versionString + '&sort=-uploadedDate&limit=5&fields[builds]=version,processingState,uploadedDate,expired');
+    build = b.data.find(x => x.attributes.processingState === 'VALID' && !x.attributes.expired);
+    const st = b.data.map(x => '#' + x.attributes.version + ' ' + x.attributes.processingState).join(', ') || '빌드 없음';
+    if (build) { console.log('빌드:', st); break; }
+    console.log('빌드 기다리는 중 (' + (i + 1) + '/40): ' + st);
+    await new Promise(r => setTimeout(r, 60000));
+  }
+  if (!build) throw new Error('처리 끝난 빌드가 없어요 (아이폰 앱 올리기가 끝났는지 확인)');
+  // 수출 규정(암호화): Info.plist 에 ITSAppUsesNonExemptEncryption=false 가 있어서 따로 답할 필요 없어요
+  await step('빌드 #' + build.attributes.version + ' 를 버전 ' + v.attributes.versionString + ' 에 붙이기', () =>
+    api('PATCH', '/v1/appStoreVersions/' + v.id + '/relationships/build', { data: { type: 'builds', id: build.id } }).then(() => ''));
+  // 2) 심사 제출
+  const ok = await step('심사에 제출', async () => {
+    const open = await api('GET', '/v1/reviewSubmissions?filter[app]=' + app.id + '&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES&limit=5');
+    let sub = open.data.find(x => x.attributes.state === 'READY_FOR_REVIEW');
+    const busy = open.data.find(x => x.attributes.state !== 'READY_FOR_REVIEW');
+    if (busy) return '이미 심사 중이에요 (' + busy.attributes.state + ')';
+    if (!sub) sub = (await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
+    const items = await api('GET', '/v1/reviewSubmissions/' + sub.id + '/items');
+    if (!items.data.length) await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: v.id } } } } });
+    await api('PATCH', '/v1/reviewSubmissions/' + sub.id, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
+    return '제출 완료 — 보통 1~2일 안에 결과 메일이 와요';
+  });
+  if (!ok) process.exitCode = 1;
+}
+
 async function shots() {
   const L = listing();
   const app = await findApp();
@@ -268,7 +302,7 @@ async function shots() {
 if (process.argv[1] && process.argv[1].endsWith('asc.mjs')) {
   const needKey = cmd !== 'preview';
   if (needKey && (!ASC_KEY_ID || !ASC_ISSUER_ID || !ASC_KEY_P8)) { console.log('❌ ASC_KEY_ID · ASC_ISSUER_ID · ASC_KEY_P8 가 필요해요 (GitHub Secrets)'); process.exit(1); }
-  const run = { status, preview: status, meta, shots, age, price }[cmd];
-  if (!run) { console.log('명령: status | preview | meta | shots | age | price'); process.exit(1); }
+  const run = { status, preview: status, meta, shots, age, price, submit }[cmd];
+  if (!run) { console.log('명령: status | preview | meta | shots | age | price | submit'); process.exit(1); }
   run().catch(e => { console.log('❌ ' + e.message); process.exit(1); });
 }

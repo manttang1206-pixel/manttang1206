@@ -1234,6 +1234,193 @@ html.homelock body{padding-top:env(safe-area-inset-top,0px)}
 /* 스크롤할 때 내용이 시계 글자와 겹치지 않게 상태 표시줄 자리에 배경 띠 (시트·메뉴가 열리면 그 아래로) */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:12;pointer-events:none}
 </style>
+<style id="lx">
+/* ===== LX 리디자인 (2027-01) — 주소 끝에 ?classic 을 붙이면 예전 모습. 이 블록과 LX 표시된 JS만 지우면 완전히 예전으로 ===== */
+/* ===== LX · Maison Manchelin — Journal Edition =====
+   Opt-in: every rule below is under html.lx, which JS adds unless ?classic is in the URL.
+   No color-mix() anywhere (iOS 16.0/16.1 lack it): all translucency uses rgba tokens. */
+.lx-mast{display:none}
+html.lx{
+  /* surfaces */
+  --lx-paper:#F4F0E8; --lx-card:#FFFDF8; --lx-raise:#F1ECE3; --lx-seg-thumb:#FFFFFF;
+  /* text: every text token is at least 4.5:1 on paper, card and raise */
+  --lx-ink:#1B1915;    /* 15.4:1 on paper */
+  --lx-ink-2:#4A443B;  /* 8.5 */
+  --lx-mute:#6B6357;   /* 5.2 paper, 5.0 raise */
+  --lx-gold:#7D5F29;   /* solid AA gold, 5.2 on paper; what foil text collapses to on light */
+  --lx-faint:#8F8472;  /* NON-text only, 3.2:1: unselected stars, switch-off track */
+  --lx-warn:#A8452C;   /* 5.2 */
+  /* lines */
+  --lx-hair:rgba(27,25,21,.10); --lx-hair-2:rgba(27,25,21,.16);
+  --lx-gold-hair:rgba(125,95,41,.34); --lx-gold-wash:rgba(125,95,41,.07); --lx-warn-hair:rgba(168,69,44,.50);
+  /* forest covers */
+  --lx-forest:#1D2C22; --lx-forest-hi:#2A3E30; --lx-forest-lo:#111A14;
+  --lx-on-forest:#EFE8DA;                  /* 12.0 */
+  --lx-on-forest-2:rgba(239,232,218,.72);  /* at least 5.7 on forest-hi */
+  --lx-foil-solid:#D4B67C;                 /* 7.5 on forest */
+  --lx-foil:linear-gradient(115deg,#B8945A 0%,#E9D4A4 38%,#F6E7C3 52%,#D4B67C 68%,#A9874F 100%);  /* foil TEXT on forest/dark only */
+  --lx-foil-soft:linear-gradient(115deg,#D6B97F 0%,#F1E0B8 48%,#E2C891 100%);                    /* foil FILL behind forest text (7:1 or better) */
+  /* semantic */
+  --lx-accent:#1D2C22; --lx-accent-ink:#EFE8DA; --lx-well:#F1ECE3;
+  --lx-chip-on:#1D2C22; --lx-chip-on-line:#1D2C22;
+  --lx-ring-track:rgba(212,182,124,.22); --lx-ring-tick:rgba(212,182,124,.26); --lx-ring-tick-maj:rgba(212,182,124,.55);
+  --lx-toast-bg:rgba(27,25,21,.92); --lx-toast-ink:#F4F0E8;
+  /* depth: must always be a valid shadow, never 'none', because it is used inside comma lists */
+  --lx-shadow-1:0 1px 0 rgba(27,25,21,.03),0 10px 24px -18px rgba(27,25,21,.30);
+  --lx-shadow-hero:0 24px 48px -30px rgba(17,26,20,.85);
+  /* type */
+  --lx-serif:'Iowan Old Style',Baskerville,Georgia,'Noto Serif',serif;
+  --lx-mix:'Iowan Old Style',Baskerville,Georgia,'Noto Serif','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;
+  /* motion */
+  --lx-ease:cubic-bezier(.22,1,.36,1); --lx-ease-press:cubic-bezier(.2,.9,.25,1); --lx-ease-in:cubic-bezier(.4,0,1,1);
+}
+@media (prefers-color-scheme: dark){html.lx:not([data-theme=light]){
+  --lx-paper:#0C100D; --lx-card:#151B17; --lx-raise:#1B221D; --lx-seg-thumb:#2E3731;
+  --lx-ink:#EEE8DC; --lx-ink-2:#BEB6A7; --lx-mute:#9A9285; --lx-gold:#D2B47A; --lx-faint:#737B72; --lx-warn:#E58468;
+  --lx-hair:rgba(238,232,220,.09); --lx-hair-2:rgba(238,232,220,.16);
+  --lx-gold-hair:rgba(210,180,122,.30); --lx-gold-wash:rgba(210,180,122,.08); --lx-warn-hair:rgba(229,132,104,.55);
+  --lx-forest:#18271D; --lx-forest-hi:#22362A; --lx-forest-lo:#0E1711;
+  --lx-accent:#D2B47A; --lx-accent-ink:#111A14; --lx-well:rgba(210,180,122,.07);
+  --lx-chip-on:#22362A; --lx-chip-on-line:rgba(210,180,122,.45);
+  --lx-toast-bg:rgba(238,232,220,.94); --lx-toast-ink:#151B17;
+  --lx-shadow-1:0 0 #0000; --lx-shadow-hero:0 0 #0000;
+}}
+html.lx[data-theme=dark]{
+  --lx-paper:#0C100D; --lx-card:#151B17; --lx-raise:#1B221D; --lx-seg-thumb:#2E3731;
+  --lx-ink:#EEE8DC; --lx-ink-2:#BEB6A7; --lx-mute:#9A9285; --lx-gold:#D2B47A; --lx-faint:#737B72; --lx-warn:#E58468;
+  --lx-hair:rgba(238,232,220,.09); --lx-hair-2:rgba(238,232,220,.16);
+  --lx-gold-hair:rgba(210,180,122,.30); --lx-gold-wash:rgba(210,180,122,.08); --lx-warn-hair:rgba(229,132,104,.55);
+  --lx-forest:#18271D; --lx-forest-hi:#22362A; --lx-forest-lo:#0E1711;
+  --lx-accent:#D2B47A; --lx-accent-ink:#111A14; --lx-well:rgba(210,180,122,.07);
+  --lx-chip-on:#22362A; --lx-chip-on-line:rgba(210,180,122,.45);
+  --lx-toast-bg:rgba(238,232,220,.94); --lx-toast-ink:#151B17;
+  --lx-shadow-1:0 0 #0000; --lx-shadow-hero:0 0 #0000;
+}
+
+/* Page ground, only while #home is visible (su0–su3 and #billDone keep the classic ground). :has works on iOS 15.4+. */
+html.lx:has(#home:not([hidden])),html.lx:has(#home:not([hidden])) body{background:var(--lx-paper)}
+html.lx:has(#home:not([hidden])) body::before{background:var(--lx-paper)}
+
+/* Scoped token remaps: legacy components inside these scopes pick up the journal palette automatically */
+html.lx #home,html.lx #drawer{
+  --bg:var(--lx-paper); --surface:var(--lx-card); --raise:var(--lx-raise);
+  --ink:var(--lx-ink); --sub:var(--lx-ink-2); --muted:var(--lx-mute);
+  --line:var(--lx-hair); --gold:var(--lx-gold);
+  --lift:var(--lx-shadow-1); --liftb:var(--lx-hair);
+}
+/* Opted-in sheets only. --surface is deliberately NOT remapped, so the sheet stays near-white and cart hops don't jump. */
+html.lx .sheet.lx{--ink:var(--lx-ink); --sub:var(--lx-ink-2); --muted:var(--lx-mute); --line:var(--lx-hair); --raise:var(--lx-raise); --gold:var(--lx-gold)}
+
+/* Protected: re-assert the classic (toss-layer) tokens so payment and shipping surfaces stay identical */
+html.lx #home :is(#payWarn,#shipSec,#runout){
+  --bg:#F2F3F0; --surface:#FFFFFF; --raise:#F4F5F2; --ink:#1A1D1A; --sub:#4B524B; --muted:#646A63; --line:#ECEEEA; --gold:#86672F;
+  --lift:0 1px 2px rgba(20,30,22,.04),0 8px 18px -12px rgba(20,30,22,.2); --liftb:transparent;
+}
+html.lx #drawer :is(.bizinfo,.dr-foot){--ink:#1A1D1A; --muted:#646A63; --line:#ECEEEA}
+@media (prefers-color-scheme: dark){
+  html.lx:not([data-theme=light]) #home :is(#payWarn,#shipSec,#runout){--bg:#0B0F0C; --surface:#161C18; --raise:#1E2520; --ink:#F1F3EF; --sub:#C6CCC5; --muted:#9AA29A; --line:#232B25; --gold:#D4B67C; --lift:none; --liftb:#232B25}
+  html.lx:not([data-theme=light]) #drawer :is(.bizinfo,.dr-foot){--ink:#F1F3EF; --muted:#9AA29A; --line:#232B25}
+}
+html.lx[data-theme=dark] #home :is(#payWarn,#shipSec,#runout){--bg:#0B0F0C; --surface:#161C18; --raise:#1E2520; --ink:#F1F3EF; --sub:#C6CCC5; --muted:#9AA29A; --line:#232B25; --gold:#D4B67C; --lift:none; --liftb:#232B25}
+html.lx[data-theme=dark] #drawer :is(.bizinfo,.dr-foot){--ink:#F1F3EF; --muted:#9AA29A; --line:#232B25}
+
+/* iOS 16.0 Safari notes, applied in every round:
+   - color-mix: never used; use the rgba tokens above.
+   - mask: always write -webkit-mask before mask.
+   - foil text: only inside @supports (-webkit-background-clip:text), with color:var(--lx-foil-solid) set first as the fallback, then -webkit-text-fill-color:transparent.
+   - :has() (15.4+), :is() (14+) and container queries (16.0) are fine. The sliding segmented thumb is wrapped in @supports selector(:has(*)).
+   - outline does not follow border-radius before 16.4: round targets (the ring) use box-shadow or accept square corners.
+   - No new backdrop-filter. Where an existing one stays, the -webkit- prefix is already present. */
+
+/* ---- shared keyframes ---- */
+@keyframes lxIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes lxFade{from{opacity:0}}
+@keyframes lxBreath{50%{opacity:.35;transform:scale(.72)}}
+@keyframes lxSweep{to{transform:translateX(200%)}}
+@keyframes lxPress{0%{opacity:0;transform:translateY(-10px) scale(1.32) rotate(-16deg)}55%{opacity:1;transform:scale(.93) rotate(-6deg)}100%{opacity:1;transform:rotate(-8deg)}}
+@keyframes lxHalo{0%{opacity:0;transform:scale(.9)}35%{opacity:.85}100%{opacity:0;transform:scale(1.14)}}
+@keyframes lxBar{to{transform:none}}
+@keyframes lxSegNew{50%{opacity:.5}}
+/* ---- focus rings on forest surfaces ---- */
+html.lx :is(#orbit .ohero,#home #back,#home .care.bday,#drawer .me) :focus-visible,html.lx #drawer .me:focus-visible{outline-color:var(--lx-foil-solid)}
+/* ---- R1 · bottom order bar (subtle) ---- */
+html.lx .bar{background:var(--lx-paper);border-top-color:var(--lx-hair)}
+html.lx .bar .meta b{color:var(--lx-gold)}
+html.lx .bar .qty{background:transparent;box-shadow:inset 0 0 0 1px var(--lx-hair-2)}
+html.lx .bar .qty.short{box-shadow:inset 0 0 0 1px var(--lx-warn-hair)}
+html.lx .bar .qty output{font-weight:600;font-variant-numeric:tabular-nums}
+html.lx .bar .order .p{color:#DDC28C}
+/* ---- R2 · 홈 대표 카드 · 시계 문자판 링 ---- */
+html.lx #orbit .ohero{border-radius:26px;background:radial-gradient(120% 80% at 50% -12%,rgba(212,182,124,.15),transparent 56%),linear-gradient(165deg,var(--lx-forest-hi) 0%,var(--lx-forest) 52%,var(--lx-forest-lo) 100%);box-shadow:0 0 0 1px rgba(212,182,124,.28),var(--lx-shadow-hero)}
+html.lx #orbit .ohero::before{inset:6px;border-radius:20px;border:1px solid rgba(212,182,124,.2);background:none}
+html.lx #orbit .o-top{justify-content:center}
+html.lx #orbit .o-top>span:first-child{padding-right:0}
+html.lx #orbit .o-top .o-brand{display:none}
+html.lx #orbit .o-top b{font-family:var(--lx-mix);font-weight:600;letter-spacing:.01em;font-variant-numeric:lining-nums tabular-nums}
+html.lx #orbit .ring .lx-trk{stroke:var(--lx-ring-track)}
+html.lx #orbit .ring .lx-tick{stroke:var(--lx-ring-tick)}
+html.lx #orbit .ring .lx-tick.maj{stroke:var(--lx-ring-tick-maj)}
+html.lx #orbit .ring .rs{stroke:rgba(239,232,218,.08)}
+html.lx #orbit .ring .rs.on{stroke:url(#ringFoil);filter:none}
+html.lx #orbit .ring .rs.nx{stroke:rgba(212,182,124,.5)}
+html.lx #orbit .ring .rs.on.new{animation:lxSegNew 1.1s ease-in-out .3s 3 both}
+html.lx #orbit .ring.intro :is(.lx-trk,.lx-tick){animation:lxFade .6s var(--lx-ease) both}
+html.lx #orbit .ring .oav{background:rgba(239,232,218,.07);box-shadow:inset 0 0 0 1px rgba(212,182,124,.4)}
+html.lx #orbit .ring .lbl{letter-spacing:.01em;color:var(--lx-on-forest-2)}
+html.lx #orbit .ring .big{font-family:var(--lx-mix);font-weight:400;letter-spacing:-.02em;color:var(--lx-on-forest);font-variant-numeric:lining-nums tabular-nums}
+html.lx #orbit .ring .big small{font-family:var(--lx-mix);font-weight:500;letter-spacing:0;color:var(--lx-on-forest-2)}
+html.lx #orbit .ring .big.word{font-family:var(--body);font-weight:700;letter-spacing:-.03em}
+html.lx #orbit .ring:focus-visible{outline-color:var(--lx-foil-solid)}
+html.lx #orbit .o-goal{font-weight:500;color:var(--lx-on-forest)}
+html.lx #orbit .o-goal b{color:var(--lx-foil-solid);font-weight:700}
+html.lx #orbit .o-cpn{border-radius:7px;padding:6px 14px 6px 12px;background:var(--lx-foil-soft);color:var(--lx-forest);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(17,26,20,.14);-webkit-mask:radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,transparent 4.5px,#000 5px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 4.5px,#000 5px) 100% 0/51% 100% no-repeat}
+html.lx #orbit .o-cpn svg{margin-left:0;margin-right:2px;padding-right:7px;border-right:1px dashed rgba(29,44,34,.4);box-sizing:content-box}
+html.lx #orbit .o-cpn b{font-family:var(--lx-mix);font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+html.lx #orbit p.o-feed i{width:5px;height:5px;box-shadow:0 0 0 3px rgba(212,182,124,.14)}
+html.lx #orbit button.o-feed{background:transparent;box-shadow:inset 0 0 0 1px rgba(212,182,124,.42)}
+html.lx #orbit button.o-feed.hot i{animation:lxBreath 1.8s ease-in-out infinite}
+html.lx #orbit button.o-feed .ob{text-decoration:underline;text-decoration-color:rgba(212,182,124,.55);text-underline-offset:3px}
+html.lx #orbit .o-pet{color:var(--lx-mute)}
+html.lx #orbit .o-pet b{font-family:var(--lx-mix);font-weight:600;color:var(--lx-ink);font-variant-numeric:lining-nums tabular-nums}
+/* ---- R3 · 머리글 MANCHELIN · 결산 금박 캡슐 ---- */
+html.lx .lx-mast{display:block}
+html.lx #home>header{position:relative}
+html.lx #home .lx-mast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 12.5px/1 var(--lx-serif);letter-spacing:.36em;padding-left:.36em;color:var(--lx-ink);white-space:nowrap;pointer-events:none}
+html.lx #home .lx-mast::before,html.lx #home .lx-mast::after{content:'';display:inline-block;vertical-align:middle;width:14px;height:1px;background:var(--lx-gold-hair)}
+html.lx #home .lx-mast::before{margin-right:.7em}
+html.lx #home .lx-mast::after{margin-left:.35em}
+@media (max-width:374px){html.lx #home .wrapbtn:not([hidden])+.lx-mast::before,html.lx #home .wrapbtn:not([hidden])+.lx-mast::after{display:none}}
+@media (max-width:339px){html.lx #home .wrapbtn:not([hidden])+.lx-mast{display:none}}
+html.lx.big #home .wrapbtn:not([hidden])+.lx-mast{display:none}
+html.lx #home.stagger .lx-mast{animation:lxFade .6s var(--lx-ease) .12s both}
+@supports (-webkit-background-clip:text){@media (prefers-color-scheme: dark){html.lx:not([data-theme=light]) .lx-mast{background:var(--lx-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}html.lx[data-theme=dark] .lx-mast{background:var(--lx-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+html.lx #menuBtn{color:var(--lx-ink)}
+html.lx .wrapbtn{font-family:var(--lx-mix);background:var(--lx-foil-soft);color:var(--lx-forest);letter-spacing:-.01em;box-shadow:0 6px 14px -8px rgba(125,95,41,.6),inset 0 0 0 1px rgba(255,255,255,.35)}
+html.lx .wrapbtn .lx-sw{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+html.lx .wrapbtn .lx-sw::before{content:'';position:absolute;top:0;bottom:0;left:0;width:55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:translateX(-110%);animation:lxSweep 1.3s var(--lx-ease) 1.1s 1 both}
+html.lx .wrapbtn.seen{background:transparent;color:var(--lx-gold);box-shadow:inset 0 0 0 1px var(--lx-gold-hair)}
+html.lx .wrapbtn.seen .lx-sw{display:none}
+/* ---- R4 · 아이 칩 · 바로가기 목차 띠 ---- */
+html.lx #orbit .petsw{margin-top:14px;padding-top:2px;padding-bottom:4px;margin-bottom:-2px}
+html.lx #orbit .pchip{position:relative;background:transparent;color:var(--lx-ink);border:1px solid var(--lx-hair-2);box-shadow:none;transition:transform .16s var(--lx-ease)}
+html.lx #orbit .pchip::after{content:'';position:absolute;inset:-2px 0}
+html.lx #orbit .pchip:active{transform:scale(.96)}
+html.lx #orbit .pchip .pa{background:var(--lx-raise);color:var(--lx-mute)}
+html.lx #orbit .pchip.on{background:var(--lx-chip-on);border-color:var(--lx-chip-on-line);color:var(--lx-on-forest)}
+html.lx #orbit .pchip.on .pa{box-shadow:0 0 0 1.5px var(--lx-chip-on),0 0 0 3px var(--lx-foil-solid)}
+html.lx #orbit .pchip.add{background:transparent;border:1px dashed var(--lx-gold-hair);color:var(--lx-gold);font-weight:500}
+html.lx #orbit .pchip.add .pa{background:transparent;color:var(--lx-gold)}
+html.lx #home #quick.q5{gap:0;background:var(--lx-card);border-radius:20px;box-shadow:var(--lx-shadow-1),inset 0 0 0 1px var(--lx-hair)}
+html.lx #home #quick.q5 button{background:transparent;border:0!important;box-shadow:none!important;border-radius:0;color:var(--lx-ink-2);font-weight:500;transition:background-color .16s ease}
+html.lx #home #quick.q5 button+button{background:linear-gradient(var(--lx-hair),var(--lx-hair)) 0 50%/1px 46% no-repeat}
+html.lx #home #quick.q5 button:first-child{border-radius:20px 0 0 20px}
+html.lx #home #quick.q5 button:last-child{border-radius:0 20px 20px 0}
+html.lx #home #quick.q5 button:active{transform:none;background-color:var(--lx-gold-wash)}
+html.lx #home #quick.q5 .qi{border-radius:50%;background:var(--lx-well);color:var(--lx-accent);box-shadow:inset 0 0 0 1px var(--lx-gold-hair)}
+html.lx #home #quick.q5 .qi svg{stroke-width:1.5}
+html.lx #home #quick.q5 .qdot{right:2px;background:var(--lx-foil-solid);color:var(--lx-forest);box-shadow:0 2px 6px -2px rgba(27,25,21,.28)}
+html.lx #home #quick.q5 .qdot.done{background:var(--lx-accent);color:var(--lx-accent-ink)}
+</style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
 
@@ -1333,6 +1520,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 <div class="wrap v2" id="home" role="main"><h1 class="srh">맨슐랭</h1>
   <header role="none">
     <button class="wrapbtn" id="wrapBtn" hidden></button>
+    <span class="lx-mast" aria-hidden="true">MANCHELIN</span>
     <button class="menu" id="menuBtn" aria-label="메뉴"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h16M4 16h16"/></svg></button>
   </header>
 
@@ -1415,6 +1603,8 @@ const PRODUCT='맨슐랭 전연령 1.2kg';
 const STORE='manchelin.v1';
 const DEMO=/[?&]demo/.test(location.search);
 const QS=new URLSearchParams(location.search);
+// LX 리디자인 스위치: 주소에 ?classic 을 붙이면 예전 모습
+const LX=!/[?&]classic(=|&|$)/.test(location.search);document.documentElement.classList.toggle('lx',LX);
 try{if(QS.get('from'))sessionStorage.setItem('mc_from',(QS.get('from')+':'+(QS.get('t')||'')).slice(0,40))}catch(e){}
 const newPet=()=>({name:'',breed:'',photo:null,birth:'',kg:'',sex:'',neut:'',body:'ok',act:'mid',worry:[],allergy:[]});
 const init=()=>({pets:[],cur:0,owner:null,consent:null,source:{},first:null,orders:[],friends:[],myCode:null,
@@ -1616,18 +1806,20 @@ function runoutInfo(){const o=S.orders[0];if(!o||!fedPets().length)return null;c
   return {end,left:Math.ceil((new Date(end.getFullYear(),end.getMonth(),end.getDate())-t)/DAY)}}
 // ---------- 홈 v2: 남은 사료 링 + 스탬프 한 줄 + 바로가기 ----------
 let ORB={gain:0,until:0};
+// LX: 시계 문자판 눈금(60칸·12칸)과 얇은 금색 레일
+const LXDIAL='<circle class="lx-trk" cx="50" cy="50" r="45" fill="none" stroke-width=".7"/>'+'<circle class="lx-tick" cx="50" cy="50" r="48.8" fill="none" stroke-width="1.1" stroke-dasharray=".3 4.8103" stroke-dashoffset=".15"/>'+'<circle class="lx-tick maj" cx="50" cy="50" r="48.8" fill="none" stroke-width="2" stroke-dasharray=".5 25.0516" stroke-dashoffset=".25"/>';
 function renderOrbit(){
   const el=$('orbit'); if(!el)return;
   const P=S.pet, r=runoutInfo(), today=new Date();today.setHours(0,0,0,0);const FD=firstDate();
   const dplus=FD?Math.round((today-new Date(FD.getFullYear(),FD.getMonth(),FD.getDate()))/DAY)+1:0;
   const mem=member(), n=mem?BAGS:GOAL, k=mem?(S.freeBags?BAGS:S.bags%BAGS):Math.min(S.bags,GOAL), lf=n-k;
   // 링: 칸마다 한 조각 (회원 전 3칸, 회원 10칸)
-  const R=45, C=2*Math.PI*R, gap=n>3?6.6:9.5, L=C/n-gap; // 둥근 끝(굵기만큼)을 빼고도 칸 사이가 또렷하게 보이게
+  const R=45, C=2*Math.PI*R, gap=LX?(n>3?5.2:7.5):(n>3?6.6:9.5), L=C/n-gap; // 둥근 끝(굵기만큼)을 빼고도 칸 사이가 또렷하게 보이게
   const sk=(mem?'m':'g')+S.bags, prev=localStorage.getItem('mc.seen'), pb=prev&&prev[0]===sk[0]?+prev.slice(1):S.bags, g0=Math.max(0,S.bags-pb);
   try{localStorage.setItem('mc.seen',sk)}catch(e){}
   if(g0)ORB={gain:g0,until:Date.now()+7000};
   const gain=Date.now()<ORB.until?ORB.gain:0, from=Math.max(0,k-gain), intro=!ORB.shown;ORB.shown=1;
-  let segs='';for(let i=0;i<n;i++){const cls=i<k?(i>=from&&gain?'rs on new':'rs on'):(i===k?'rs nx':'rs');segs+='<circle style="--i:'+i+'" class="'+cls+'" cx="50" cy="50" r="'+R+'" fill="none" stroke-width="'+(n>3?5:6)+'" stroke-dasharray="'+L.toFixed(2)+' '+(C-L).toFixed(2)+'" stroke-dashoffset="'+(-(i*C/n+gap/2)).toFixed(2)+'"/>';}
+  let segs='';for(let i=0;i<n;i++){const cls=i<k?(i>=from&&gain?'rs on new':'rs on'):(i===k?'rs nx':'rs');segs+='<circle style="--i:'+i+'" class="'+cls+'" cx="50" cy="50" r="'+R+'" fill="none" stroke-width="'+(LX?(n>3?3.6:4.4):(n>3?5:6))+'" stroke-dasharray="'+L.toFixed(2)+' '+(C-L).toFixed(2)+'" stroke-dashoffset="'+(-(i*C/n+gap/2)).toFixed(2)+'"/>';}
   let lbl,big,goal,cta;
   if(!mem){lbl='회원가까지';big=lf+'<small>봉</small>';
     goal=lf===GOAL?'<b>'+GOAL+'봉</b>만 사면 다음부터 쭉 <b>'+won(MEMBER)+'</b>':'<b>'+lf+'봉</b>만 더 사면 회원가 <b>'+won(MEMBER)+'</b>';
@@ -1646,7 +1838,7 @@ function renderOrbit(){
   const sw=$('petSw');
   el.innerHTML='<div class="ohero greencard">'+
     '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
-    '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="'+esc(lbl+' '+big.replace(/<[^>]+>/g,''))+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100"><defs><linearGradient id="ringFoil" gradientUnits="userSpaceOnUse" x1="8" y1="92" x2="92" y2="8"><stop offset="0" stop-color="#B8945A"/><stop offset=".45" stop-color="#E9D4A4"/><stop offset=".62" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs>'+segs+'</svg>'+
+    '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="'+esc(lbl+' '+big.replace(/<[^>]+>/g,''))+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100"><defs><linearGradient id="ringFoil" gradientUnits="userSpaceOnUse" x1="8" y1="92" x2="92" y2="8"><stop offset="0" stop-color="#B8945A"/><stop offset=".45" stop-color="#E9D4A4"/><stop offset=".62" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs>'+(LX?LXDIAL:'')+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
     '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">'+icS('tk',15)+'쿠폰 <b>'+won(dc)+'</b> · 다음 주문에 자동 할인</p>':''})()+
     (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문<span aria-hidden="true"> ›</span></b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>2?fedPets().length+'마리 합쳐서 하루 <b>'+household().g+'g</b>':fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
@@ -1666,7 +1858,7 @@ function renderOrbit(){
     '<button id="qB">'+qi('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>')+'회원 혜택</button>'+
     '<button id="qI">'+qi(IC.gift)+'친구 초대</button>';
   $('qB').onclick=stampSheet;$('qI').onclick=inviteSheet;$('qBw').onclick=bowlSheet;
-  {const wb=$('wrapBtn');if(wb){const on=wrapOn();wb.hidden=!on;if(on){wb.innerHTML=icS('yr',14)+wrapYear()+' 결산';wb.classList.toggle('seen',S.wrapSeen===wrapYear());wb.onclick=wrapOpen}}}
+  {const wb=$('wrapBtn');if(wb){const on=wrapOn();wb.hidden=!on;if(on){const h=icS('yr',14)+wrapYear()+' 결산'+(LX?'<i class="lx-sw" aria-hidden="true"></i>':'');if(wb.dataset.h!==h){wb.innerHTML=h;wb.dataset.h=h}wb.classList.toggle('seen',S.wrapSeen===wrapYear());wb.onclick=wrapOpen}}}
   $('qO').onclick=()=>menuGo('orders');$('qW').onclick=()=>$('wRow').click();
   const ob=$('orderBtn');if(ob)ob.classList.add('pulse');
 }
@@ -3291,7 +3483,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0101.1558"</script>
+<script>window.MANCHELIN_BUILD="0102.0208"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

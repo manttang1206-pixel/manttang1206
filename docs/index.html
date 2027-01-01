@@ -2105,7 +2105,7 @@ function stampSheet(){
   const pk=$('perks').cloneNode(true);pk.removeAttribute('id');pk.hidden=false;
   const lf=member()?0:GOAL-Math.min(S.bags,GOAL);
   sheet('<div class="stsheet"><h3>'+$('perkTitle').textContent+'</h3><p class="lead">'+$('perkLead').textContent+'</p>'+card.outerHTML+'<div class="stack">'+pk.innerHTML+'</div>'+
-    (lf?'<div class="invfoot"><button class="primary" id="stBuy">'+lf+'봉 주문하고 회원 되기</button></div>':'')+'</div>','stamp');
+    (lf?'<div class="invfoot"><button class="primary" id="stBuy">'+lf+'봉 주문하고 회원 되기</button></div>':'')+'</div>','stamp');lxThump();
   if($('stBuy'))$('stBuy').onclick=()=>{S.qty=Math.max(S.qty,lf);renderBar();cartSheet()};
 }
 function renderRunout(){
@@ -2377,6 +2377,7 @@ function syncInert(){const on=['scrim','dscrim','cele','wrapX'].some(id=>{const 
 // LX: 고급 시트(2번째 인자) — 작은 금색 영문 머리표 + 차분한 등장. 결제·장바구니 등은 인자 없이 예전 그대로
 const LXEB={stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE',fit:'FEEDING CHECK',account:'ACCOUNT',room:'MEMBERS ONLY',cart:'YOUR BAG',checkout:'CHECKOUT',card:'PAYMENT',pay:'PAYMENT & ADDRESS',sub:'SUBSCRIPTION',order:'ORDER DETAIL'},LXLITE={product:1};
 function lxToast(){if(LX)$('toast').classList.toggle('lx',!$('home').hidden&&($('scrim').hidden||$('sheet').classList.contains('lx')))}
+function lxThump(){if(LX&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelector('#sheet[data-lx=stamp] .slot.on .ink'))setTimeout(()=>{if(!$('scrim').hidden&&$('sheet').dataset.lx==='stamp')haptic('m')},840)}
 function sheet(html,lx){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden,on=!!(LX&&lx&&!$('home').hidden);sh.classList.toggle('lx',on&&!LXLITE[lx]);if(on)sh.dataset.lx=lx;else delete sh.dataset.lx;sh.innerHTML='<div class="grab"></div>'+(on&&LXEB[lx]?'<p class="lx-eb" aria-hidden="true">'+LXEB[lx]+'</p>':'')+html;sc.hidden=false;syncInert();lxToast();
   {const l=sh.querySelector('label.bwcam');if(l){l.tabIndex=0;l.setAttribute('role','button');l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.click()}}}}
   // 화면 읽기(보이스오버·톡백): 창 이름을 제목으로, 열면 창 안으로 초점, 닫으면 원래 버튼으로
@@ -3052,7 +3053,7 @@ const appPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isN
 })();
 function haptic(k){if(S.haptic===false)return;const H=hapticPlugin();if(!H)return;
   try{const r=k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:k==='m'?'MEDIUM':'LIGHT'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring,.pchip,.rvstars button,.wbig button');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
 // 자주 묻는 질문: 펼치고 접을 때 높이가 부드럽게 (동작 줄이기면 바로)
 try{new MutationObserver(syncInert).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true})}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('scrim').hidden)close();else if(!$('dscrim').hidden)closeMenu()}});
@@ -3716,7 +3717,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.0430"</script>
+<script>window.MANCHELIN_BUILD="0102.0433"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

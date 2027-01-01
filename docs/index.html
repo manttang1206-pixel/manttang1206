@@ -1584,6 +1584,7 @@ html.lx .sheet.lx[data-lx=invite] .hs .get{background:var(--lx-gold-wash)}
 html.lx .sheet.lx[data-lx=invite] .isum2 b{font-family:var(--lx-mix)!important;font-weight:600;color:var(--lx-gold)}
 html.lx .sheet.lx[data-lx=invite] .codebox output{background:var(--lx-card);box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font-family:var(--lx-serif);font-weight:400;letter-spacing:.2em}
 html.lx .sheet.lx[data-lx=invite] .codebox button{border-color:var(--lx-gold-hair)}
+html.lx .sheet.lx[data-lx=room] .bigcode{background:var(--lx-card);border:0!important;box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font-family:var(--lx-serif);font-weight:400;letter-spacing:.3em;padding-left:.3em;color:var(--lx-ink)}
 html.lx .sheet.lx[data-lx=invite] .codebox output{white-space:nowrap;overflow:hidden}
 @media (max-width:374px){html.lx .sheet.lx[data-lx=invite] .codebox output{letter-spacing:.08em}}
 html.lx .sheet.lx[data-lx=mix] .mixt>div.on{background:var(--lx-gold-wash);box-shadow:inset 2px 0 0 var(--lx-gold)}
@@ -2181,19 +2182,19 @@ function fitAnswer(v){
     sheet('<h3>다행이에요! 😋</h3><p class="lead">'+nm+josa(P.name,'이','가')+' 잘 먹는다니 맨땅이도 기뻐요.</p>'+
       (S.sub?'':'<div class="box2"><span class="k">사료 걱정 없이 받으려면</span><span class="v">정기배송은 정해진 날 자동으로 도착해요. 언제든 건너뛰거나 쉴 수 있어요.</span></div><button class="primary" id="ftSub">정기배송 알아보기</button>')+
       '<button class="'+(S.sub?'primary':'ghostbtn')+'" id="ftInv"'+(S.sub?'':' style="padding:14px"')+'>친구에게 추천하고 3만원 받기</button>'+
-      '<button class="ghostbtn" id="ftRev" style="padding:14px">잘 먹는 모습 후기로 남기기</button>');
+      '<button class="ghostbtn" id="ftRev" style="padding:14px">잘 먹는 모습 후기로 남기기</button>','fit');
     $('ftRev').onclick=()=>reviewSheet();
     if($('ftSub'))$('ftSub').onclick=()=>{close();S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();LIVE()?confirmSheet():needCard(confirmSheet)};
     $('ftInv').onclick=()=>{close();setTimeout(inviteSheet,250)};
   }else if(v==='meh'){
     sheet('<h3>이렇게 해보세요</h3><p class="lead">처음엔 낯설어서 그럴 수 있어요. 대부분 일주일 안에 익숙해져요.</p>'+
       '<ul class="tips"><li><b>제한급식</b>: 하루 2번 정해진 시간에 주고, <b>15분 뒤 남은 건 치워</b> 주세요. 다음 밥때까지 간식은 주지 않아요. 2~3일이면 밥때를 기다리게 돼요</li><li><b>전자레인지 10초</b>: 사료를 그릇째 10초만 데우면 향이 살아나서 더 잘 먹어요. 뜨겁지 않은지 손으로 꼭 확인해 주세요</li><li><b>미지근한 물</b>을 한 스푼 뿌려 향을 살려 주세요</li><li>기존 사료 비율을 조금 올렸다가 <b>천천히 다시</b> 바꿔 보세요</li></ul>'+
-      '<button class="primary" id="ftAsk">맨땅이에게 물어보기</button><button class="ghostbtn" id="ftOk" style="padding:14px">해볼게요</button>');
+      '<button class="primary" id="ftAsk">맨땅이에게 물어보기</button><button class="ghostbtn" id="ftOk" style="padding:14px">해볼게요</button>','fit');
     $('ftOk').onclick=close;$('ftAsk').onclick=()=>inquirySheet('product',null,close);
   }else{
     sheet('<h3>알려주셔서 고마워요</h3><p class="lead">첫 주문은 <b>안 먹거나 몸에 안 맞으면 100% 환불</b>해 드려요. 받은 날부터 14일 안에 1:1 문의로 알려주세요.</p>'+
       '<div class="box2"><span class="k">환불 보장 안내</span><span class="v">개봉한 1봉은 결제 금액 그대로, 뜯지 않은 봉은 반품하면 환불돼요. 자세한 기준은 이용약관에 있어요.</span></div>'+
-      '<button class="primary" id="ftAsk">환불 보장 문의하기</button><button class="ghostbtn" id="ftTry" style="padding:14px">조금 더 먹여볼게요</button>');
+      '<button class="primary" id="ftAsk">환불 보장 문의하기</button><button class="ghostbtn" id="ftTry" style="padding:14px">조금 더 먹여볼게요</button>','fit');
     $('ftTry').onclick=()=>fitAnswer('meh');
     $('ftAsk').onclick=()=>{inquirySheet('product',o&&o.id||null,close);const q=$('qBody');if(q)q.value=P.name+josa(P.name,'이','가')+' 맨슐랭을 잘 안 먹어요. 첫 주문 환불 보장 문의드려요.\n(언제부터, 어떻게 안 먹는지 적어 주세요)'};
   }
@@ -2366,7 +2367,7 @@ function rollWon(el,to){const from=+el.dataset.v;el.dataset.v=to;cancelAnimation
 function syncInert(){const on=['scrim','dscrim','cele','wrapX'].some(id=>{const e=$(id);return e&&!e.hidden});if(syncInert.on===on)return;syncInert.on=on;
   ['su0','su1','su2','su3','home','bar'].forEach(id=>{const e=$(id);if(e)e.inert=on})}
 // LX: 고급 시트(2번째 인자) — 작은 금색 영문 머리표 + 차분한 등장. 결제·장바구니 등은 인자 없이 예전 그대로
-const LXEB={stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE'},LXLITE={product:1};
+const LXEB={stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE',fit:'FEEDING CHECK',account:'ACCOUNT',room:'MEMBERS ONLY'},LXLITE={product:1};
 function lxToast(){if(LX)$('toast').classList.toggle('lx',!$('home').hidden&&($('scrim').hidden||$('sheet').classList.contains('lx')))}
 function sheet(html,lx){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden,on=!!(LX&&lx&&!$('home').hidden);sh.classList.toggle('lx',on&&!LXLITE[lx]);if(on)sh.dataset.lx=lx;else delete sh.dataset.lx;sh.innerHTML='<div class="grab"></div>'+(on&&LXEB[lx]?'<p class="lx-eb" aria-hidden="true">'+LXEB[lx]+'</p>':'')+html;sc.hidden=false;syncInert();lxToast();
   {const l=sh.querySelector('label.bwcam');if(l){l.tabIndex=0;l.setAttribute('role','button');l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.click()}}}}
@@ -2674,24 +2675,24 @@ function openMenu(){
   $('drDel').onclick=()=>{closeMenu();sheet('<h3>정말 탈퇴할까요?</h3><p class="lead">탈퇴하면 아래 정보가 지워지고 되돌릴 수 없어요.</p>'+
     '<ul class="rules"><li>보호자 정보와 우리 아이 정보, 사진</li><li>스탬프, 남은 쿠폰, 초대 쿠폰</li><li>등록한 카드와 정기배송</li><li>완밥 인증 사진·응원, 내가 쓴 후기, 문의에 붙인 사진</li></ul>'+
     '<p class="lead" style="margin:0">'+((S.orders||[]).some(o=>o.status==='paid'||o.status==='shipped')?'<b>아직 받지 않은 주문은 탈퇴해도 그대로 배송돼요.</b> ':'')+'주문·결제 기록(5년)과 1:1 문의 글(3년)은 전자상거래법에 따라 보관한 뒤 지워요.</p>'+
-    '<button class="primary" id="delNo">계속 이용할게요</button><button class="danger" id="delYes">탈퇴하기</button>');
+    '<button class="primary" id="delNo">계속 이용할게요</button><button class="danger" id="delYes">탈퇴하기</button>','account');
     $('delNo').onclick=close;
     $('delYes').onclick=async()=>{const b=$('delYes');b.disabled=true;b.textContent='탈퇴하고 있어요…';
       try{if(window.MDB)await MDB.deleteAccount();try{localStorage.removeItem(STORE)}catch(e){};location.href=location.pathname}
       catch(e){b.disabled=false;b.textContent='탈퇴하기';toast('탈퇴하지 못했어요. 고객센터로 문의해 주세요')}}};
-  $('drOut').onclick=()=>{closeMenu();sheet('<h3>로그아웃할까요?</h3><p class="lead">이 폰에 저장된 정보가 지워지고 처음 화면으로 돌아가요.</p><button class="primary" id="outNo">취소</button><button class="danger" id="outYes">로그아웃</button>');$('outNo').onclick=close;$('outYes').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){};location.href=location.pathname}};
+  $('drOut').onclick=()=>{closeMenu();sheet('<h3>로그아웃할까요?</h3><p class="lead">이 폰에 저장된 정보가 지워지고 처음 화면으로 돌아가요.</p><button class="primary" id="outNo">취소</button><button class="danger" id="outYes">로그아웃</button>','account');$('outNo').onclick=close;$('outYes').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){};location.href=location.pathname}};
   $('drawer').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>menuGo(b.dataset.m));
 }
 // 회원 전용 단톡방: 서버에서 주소·참여코드를 받아 보여줘요
 async function roomSheet(){
   if(!cfg().memberRoom)return toast('회원 단톡방을 준비하고 있어요. 열리면 알림으로 알려드릴게요');
   let r={url:'https://open.kakao.com/',code:'0000'};
-  if(LIVE()){sheet('<div class="loading"><span></span>단톡방 정보를 불러오고 있어요</div>');
+  if(LIVE()){sheet('<div class="loading"><span></span>단톡방 정보를 불러오고 있어요</div>','room');
     try{r=await MDB.memberRoom()}catch(e){r=null}
     if(!r){close();return toast('단톡방 정보를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요')}}
   sheet('<h3>맨슐랭 회원 전용 단톡방</h3><p class="lead">입장할 때 아래 <b>참여코드</b>를 넣어 주세요. 회원끼리만 쓰는 코드라 다른 분께는 알려주지 마세요.</p>'+
     '<div class="bigcode" aria-label="참여코드">'+esc(r.code)+'</div>'+
-    '<button class="primary" id="rmGo">코드 복사하고 입장하기</button><button class="ghostbtn" id="rmX" style="padding:14px">닫기</button>');
+    '<button class="primary" id="rmGo">코드 복사하고 입장하기</button><button class="ghostbtn" id="rmX" style="padding:14px">닫기</button>','room');
   $('rmX').onclick=close;
   $('rmGo').onclick=()=>{copyTxt(r.code,'참여코드 '+r.code+'를 복사했어요');setTimeout(()=>openOut(r.url),400)};
 }
@@ -3119,7 +3120,7 @@ async function shareImg(cv,name,text){
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text});return true}}
   catch(e){if(e&&e.name==='AbortError')return true}
   if(!inApp()){const a=document.createElement('a');a.href=data;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('이미지를 저장했어요');return true}
-  sheet('<h3>이미지를 길게 눌러 저장해 주세요</h3><img src="'+data+'" alt="'+esc(text)+'" style="width:100%;border-radius:16px;display:block"><button class="ghostbtn" id="imX" style="padding:14px">닫기</button>');$('imX').onclick=close;return false
+  sheet('<h3>이미지를 길게 눌러 저장해 주세요</h3><img src="'+data+'" alt="'+esc(text)+'" style="width:100%;border-radius:16px;display:block"><button class="ghostbtn" id="imX" style="padding:14px">닫기</button>','share');$('imX').onclick=close;return false
 }
 const CVF=()=>getComputedStyle(document.body).fontFamily||'sans-serif';
 const CV_GLYPHS='MANCHELIN 맨슐랭 결산 완밥 인증 먹은 사료 함께한 날 올해 지난해 주문 몸무게 변화 싹싹 비웠어요 내년에도 올해도 맛있게 먹자 앱에서 우리 아이 결산 보기 첫 만남 연속 빈 밥그릇 0123456789kg일번년의−+.·';
@@ -3429,14 +3430,14 @@ async function loadReviews(el){
 // ---- 계정 옮기기: 기존 폰에서 코드 만들기 → 새 폰 첫 화면에서 입력
 async function moveSheet(){
   if(!LIVE())return toast('서버에 연결되면 쓸 수 있어요');
-  sheet('<h3>다른 폰으로 옮기기</h3><p class="lead">코드를 만드는 중이에요…</p>');
-  let r;try{r=await MDB.transferCreate()}catch(e){return sheet('<h3>다른 폰으로 옮기기</h3><p class="lead">'+esc(e.message||'코드를 만들지 못했어요')+'</p><button class="primary" id="mvOk">닫기</button>'),$('mvOk').onclick=close}
+  sheet('<h3>다른 폰으로 옮기기</h3><p class="lead">코드를 만드는 중이에요…</p>','account');
+  let r;try{r=await MDB.transferCreate()}catch(e){return sheet('<h3>다른 폰으로 옮기기</h3><p class="lead">'+esc(e.message||'코드를 만들지 못했어요')+'</p><button class="primary" id="mvOk">닫기</button>','account'),$('mvOk').onclick=close}
   const t=new Date(r.expiresAt), c=r.code.slice(0,4)+'-'+r.code.slice(4);
   sheet('<h3>다른 폰으로 옮기기</h3><p class="lead">새 폰에서 맨슐랭을 설치하고 첫 화면의 <b>[다른 폰에서 쓰던 계정이 있어요]</b>를 누른 뒤 이 코드를 넣어 주세요.</p>'+
     '<div class="bigcode" aria-label="옮기기 코드">'+c+'</div>'+
     '<p class="lead" style="margin:0;text-align:center">'+pad(t.getHours())+':'+pad(t.getMinutes())+'까지 · 한 번만 쓸 수 있어요</p>'+
     '<div class="box2"><span class="k">알아두세요</span><span class="v">옮긴 뒤에도 이 폰에서 계속 쓸 수 있어요. 코드는 다른 사람에게 알려주지 마세요.</span></div>'+
-    '<button class="primary" id="mvCopy">코드 복사하기</button><button class="ghostbtn" id="mvOk" style="padding:14px">닫기</button>');
+    '<button class="primary" id="mvCopy">코드 복사하기</button><button class="ghostbtn" id="mvOk" style="padding:14px">닫기</button>','account');
   $('mvOk').onclick=close;$('mvCopy').onclick=()=>copyTxt(c,'코드를 복사했어요');
 }
 function haveSheet(){
@@ -3444,7 +3445,7 @@ function haveSheet(){
     '<div class="field"><label for="mvIn">옮기기 코드</label><input id="mvIn" autocomplete="one-time-code" autocapitalize="characters" maxlength="9" placeholder="ABCD-2345" style="text-transform:uppercase;letter-spacing:.1em;font-size:18px"></div>'+
     '<button class="primary" id="mvGo">불러오기</button>'+
     '<div class="box2"><span class="k">폰을 잃어버렸나요?</span><span class="v">고객센터로 연락주시면 본인 확인 후 코드를 보내드려요.</span>'+(cfg().kakaoChannel?'<button class="lnk" id="mvKakao" style="background:none;border:0;padding:6px 0 0;color:var(--gold);font-weight:600;text-align:left">카카오톡으로 문의하기<span aria-hidden="true"> ›</span></button>':'')+'</div>'+
-    '<button class="ghostbtn" id="mvBack" style="padding:14px">돌아가기</button>');
+    '<button class="ghostbtn" id="mvBack" style="padding:14px">돌아가기</button>','account');
   $('mvBack').onclick=close;if($('mvKakao'))$('mvKakao').onclick=()=>openOut(cfg().kakaoChannel);
   $('mvIn').oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);e.target.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v};
   $('mvGo').onclick=async()=>{const v=$('mvIn').value.replace(/-/g,'');if(v.length!==8){toast('8자리 코드를 넣어 주세요');return $('mvIn').focus()}
@@ -3707,7 +3708,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.0356"</script>
+<script>window.MANCHELIN_BUILD="0102.0423"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

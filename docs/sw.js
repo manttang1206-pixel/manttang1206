@@ -1,7 +1,7 @@
 /* 맨슐랭 서비스 워커
    - 우리 사이트 파일만 다뤄요 (서버·결제·글꼴 요청은 건드리지 않아요)
    - 항상 서버에 최신본이 있는지 먼저 확인하고, 인터넷이 안 되거나 2.5초 넘게 느리면 저장본을 보여줘요 */
-const C='manchelin-v247';
+const C='manchelin-v248';
 // 큰 아이콘(512px 두 개, 약 410KB)은 미리 받지 않아요: 홈 화면에 추가할 때 브라우저가 알아서 받고, 앱을 고칠 때마다 다시 받느라 데이터를 쓰지 않게
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-180.png','install.js','config.js','db.js','pretendard.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});

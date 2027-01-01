@@ -1240,8 +1240,8 @@ html.lx{
   --lx-shadow-1:0 1px 0 rgba(27,25,21,.03),0 10px 24px -18px rgba(27,25,21,.30);
   --lx-shadow-hero:0 24px 48px -30px rgba(17,26,20,.85);
   /* type */
-  --lx-serif:'Iowan Old Style',Baskerville,Georgia,'Noto Serif',serif;
-  --lx-mix:'Iowan Old Style',Baskerville,Georgia,'Noto Serif','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;
+  --lx-serif:'LX Serif','Iowan Old Style',Baskerville,Georgia,'Noto Serif',serif;
+  --lx-mix:'LX Serif','Iowan Old Style',Baskerville,Georgia,'Noto Serif','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;
   /* motion */
   --lx-ease:cubic-bezier(.22,1,.36,1); --lx-ease-press:cubic-bezier(.2,.9,.25,1); --lx-ease-in:cubic-bezier(.4,0,1,1);
 }
@@ -1313,7 +1313,8 @@ html.lx[data-theme=dark] #drawer :is(.bizinfo,.dr-foot){--ink:#F1F3EF; --muted:#
 @keyframes lxBar{to{transform:none}}
 @keyframes lxSegNew{50%{opacity:.5}}
 /* ---- focus rings on forest surfaces ---- */
-html.lx :is(#orbit .ohero,#home #back,#home .care.bday,#drawer .me) :focus-visible,html.lx #drawer .me:focus-visible{outline-color:var(--lx-foil-solid)}
+html.lx :is(#orbit .ohero,#home #back,#home .care.bday,#drawer .me) :focus-visible{outline-color:var(--lx-foil-solid)}
+html.lx #drawer .me:focus-visible{outline-color:var(--lx-gold)}
 /* ---- R1 · bottom order bar (subtle) ---- */
 html.lx .bar{background:var(--lx-paper);border-top-color:var(--lx-hair)}
 html.lx .bar .meta b{color:var(--lx-gold)}
@@ -1335,11 +1336,11 @@ html.lx #orbit .ring .rs{stroke:rgba(239,232,218,.08)}
 html.lx #orbit .ring .rs.on{stroke:url(#ringFoil);filter:none}
 html.lx #orbit .ring .rs.nx{stroke:rgba(212,182,124,.5)}
 html.lx #orbit .ring .rs.on.new{animation:lxSegNew 1.1s ease-in-out .3s 3 both}
-html.lx #orbit .ring.intro :is(.lx-trk,.lx-tick){animation:lxFade .6s var(--lx-ease) both}
+html.lx #orbit .ring.intro :is(.lx-trk,.lx-tick){animation:lxFade .6s var(--lx-ease) backwards}
 html.lx #orbit .ring .oav{background:rgba(239,232,218,.07);box-shadow:inset 0 0 0 1px rgba(212,182,124,.4)}
 html.lx #orbit .ring .lbl{letter-spacing:.01em;color:var(--lx-on-forest-2)}
-html.lx #orbit .ring .big{font-family:var(--lx-mix);font-weight:400;letter-spacing:-.02em;color:var(--lx-on-forest);font-variant-numeric:lining-nums tabular-nums}
-html.lx #orbit .ring .big small{font-family:var(--lx-mix);font-weight:500;letter-spacing:0;color:var(--lx-on-forest-2)}
+html.lx #orbit .ring .big{font-family:var(--lx-mix);font-weight:400;letter-spacing:-.02em;color:var(--lx-on-forest);font-variant-numeric:lining-nums proportional-nums}
+html.lx #orbit .ring .big small{font-family:var(--lx-mix);font-weight:500;letter-spacing:0;color:var(--lx-on-forest-2);margin-left:.1em;position:relative;top:-.06em}
 html.lx #orbit .ring .big.word{font-family:var(--body);font-weight:700;letter-spacing:-.03em}
 html.lx #orbit .ring:focus-visible{outline-color:var(--lx-foil-solid)}
 html.lx #orbit .o-goal{font-weight:500;color:var(--lx-on-forest)}
@@ -1360,10 +1361,10 @@ html.lx #home .lx-mast{position:absolute;left:50%;top:50%;transform:translate(-5
 html.lx #home .lx-mast::before,html.lx #home .lx-mast::after{content:'';display:inline-block;vertical-align:middle;width:14px;height:1px;background:var(--lx-gold-hair)}
 html.lx #home .lx-mast::before{margin-right:.7em}
 html.lx #home .lx-mast::after{margin-left:.35em}
-@media (max-width:374px){html.lx #home .wrapbtn:not([hidden])+.lx-mast::before,html.lx #home .wrapbtn:not([hidden])+.lx-mast::after{display:none}}
-@media (max-width:339px){html.lx #home .wrapbtn:not([hidden])+.lx-mast{display:none}}
+@media (max-width:413px){html.lx #home .wrapbtn:not([hidden])+.lx-mast::before,html.lx #home .wrapbtn:not([hidden])+.lx-mast::after{display:none}}
+@media (max-width:359px){html.lx #home .wrapbtn:not([hidden])+.lx-mast{display:none}}
 html.lx.big #home .wrapbtn:not([hidden])+.lx-mast{display:none}
-html.lx #home.stagger .lx-mast{animation:lxFade .6s var(--lx-ease) .12s both}
+html.lx #home.stagger .lx-mast{animation:lxFade .6s var(--lx-ease) .12s backwards}
 @supports (-webkit-background-clip:text){@media (prefers-color-scheme: dark){html.lx:not([data-theme=light]) .lx-mast{background:var(--lx-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}html.lx[data-theme=dark] .lx-mast{background:var(--lx-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
 html.lx #menuBtn{color:var(--lx-ink)}
 html.lx .wrapbtn{font-family:var(--lx-mix);background:var(--lx-foil-soft);color:var(--lx-forest);letter-spacing:-.01em;box-shadow:0 6px 14px -8px rgba(125,95,41,.6),inset 0 0 0 1px rgba(255,255,255,.35)}
@@ -1431,13 +1432,13 @@ html.lx .sheet.lx :is(.btn2 button,.sbtn){background:transparent;border-color:va
 html.lx .sheet.lx :is(.btn2 button,.sbtn)>svg{color:var(--lx-accent)}
 html.lx .sheet.lx .well{border-radius:50%;background:var(--lx-well);color:var(--lx-accent)!important;box-shadow:inset 0 0 0 1px var(--lx-gold-hair)}
 html.lx .sheet.lx .ghostbtn{color:var(--lx-mute)}
-html.lx #scrim:not([hidden]) .sheet.lx:not(.swap)>*{animation:lxIn .5s var(--lx-ease) both}
+html.lx #scrim:not([hidden]) .sheet.lx:not(.swap)>*{animation:lxIn .5s var(--lx-ease) backwards}
 html.lx #scrim:not([hidden]) .sheet.lx:not(.swap)>:nth-child(3){animation-delay:.05s}
 html.lx #scrim:not([hidden]) .sheet.lx:not(.swap)>:nth-child(4){animation-delay:.09s}
 html.lx #scrim:not([hidden]) .sheet.lx:not(.swap)>:nth-child(5){animation-delay:.13s}
 html.lx #scrim:not([hidden]) .sheet.lx:not(.swap)>:nth-child(n+6){animation-delay:.17s}
 html.lx #scrim:not([hidden]) .sheet.lx[data-lx=stamp]:not(.swap)>.stsheet{animation:none}
-html.lx #scrim:not([hidden]) .sheet.lx[data-lx=stamp]:not(.swap) .stsheet>*{animation:lxIn .5s var(--lx-ease) both}
+html.lx #scrim:not([hidden]) .sheet.lx[data-lx=stamp]:not(.swap) .stsheet>*{animation:lxIn .5s var(--lx-ease) backwards}
 html.lx #scrim:not([hidden]) .sheet.lx[data-lx=stamp]:not(.swap) .stsheet>:nth-child(2){animation-delay:.05s}
 html.lx #scrim:not([hidden]) .sheet.lx[data-lx=stamp]:not(.swap) .stsheet>:nth-child(3){animation-delay:.09s}
 html.lx #scrim:not([hidden]) .sheet.lx[data-lx=stamp]:not(.swap) .stsheet>:nth-child(n+4){animation-delay:.13s}
@@ -1451,11 +1452,12 @@ html.lx .sheet[data-lx=stamp] .scard::before{inset:6px;border-radius:15px;border
 html.lx .sheet[data-lx=stamp] .sc-top .stars{color:var(--lx-foil-solid);letter-spacing:.2em}
 @supports (-webkit-background-clip:text){html.lx .sheet[data-lx=stamp] .sc-top .stars{background:var(--lx-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
 html.lx .sheet[data-lx=stamp] .slot:not(.on) .hole{font-family:var(--lx-serif);font-weight:400;font-variant-numeric:lining-nums}
-html.lx .sheet[data-lx=stamp] .slot:not(.on):not(.next):not(.goal) .hole{border:1px solid rgba(212,182,124,.22)!important;color:rgba(239,232,218,.45)}
+html.lx .sheet[data-lx=stamp] .slot:not(.on):not(.next):not(.goal) .hole{border:1px solid rgba(212,182,124,.22)!important;color:rgba(239,232,218,.62)}
+html.lx .sheet[data-lx=stamp] .slot.goal:not(.on) .hole span{color:rgba(239,232,218,.62)}
 html.lx .sheet[data-lx=stamp] .slot.goal .hole span{font-family:var(--body)}
 html.lx .sheet[data-lx=stamp] .slot.next .hole{animation:none}
 html.lx .sheet[data-lx=stamp] .slot.next .hole::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(212,182,124,.55);pointer-events:none;animation:lxHalo 2.4s var(--lx-ease) infinite}
-html.lx #scrim:not([hidden]) .sheet[data-lx=stamp] .slot.on:is(:last-child,:has(+ .slot:not(.on))) .ink{animation:lxPress .9s var(--lx-ease-press) .42s both}
+html.lx #scrim:not([hidden]) .sheet[data-lx=stamp] .slot.on:is(:last-child,:has(+ .slot:not(.on))) .ink{animation:lxPress .9s var(--lx-ease-press) .42s backwards}
 html.lx .sheet[data-lx=stamp] .sc-foot{border-top-color:rgba(212,182,124,.18)}
 html.lx .sheet[data-lx=stamp] .sc-foot b{font-family:var(--lx-mix);color:var(--lx-foil-solid);font-variant-numeric:lining-nums tabular-nums}
 html.lx .sheet[data-lx=stamp] .stack .pk{background:var(--lx-card);border:0!important;box-shadow:inset 0 0 0 1px var(--lx-hair)!important;border-radius:18px}
@@ -1573,10 +1575,51 @@ html.lx .wrapx .wbars b{width:100%;transform:scaleX(0);transform-origin:0 50%;wi
 html.lx .wrapx .wbars i.on b{transform:none}
 html.lx .wrapx .wbars i.cur b{animation:lxBar 4.8s linear forwards}
 @media (prefers-reduced-motion: reduce){html.lx .wrapx .wbars i.cur b{animation:none;transform:none}}
-html.lx .wrapx .lx-folio{position:relative;margin:12px 0 0;font:400 11px/1 var(--lx-serif);letter-spacing:.28em;color:rgba(243,237,225,.62);font-variant-numeric:lining-nums tabular-nums}
+html.lx .wrapx .lx-folio{position:relative;margin:12px 0 0;font:400 11px/1 var(--lx-serif);letter-spacing:.28em;color:rgba(243,237,225,.82);font-variant-numeric:lining-nums tabular-nums}
 html.lx .wrapx .wy{font-family:var(--lx-mix);font-weight:400;letter-spacing:-.01em}
 html.lx .wrapx .wn{font-family:var(--lx-mix);font-weight:400;letter-spacing:-.02em}
 html.lx .wrapx .wn small{font-family:var(--body);font-weight:600}
+
+/* ── QA 라운드 1 ── */
+@font-face{font-family:'LX Serif';font-weight:400;src:local('Iowan Old Style'),local('IowanOldStyle-Roman'),local('Baskerville'),local('Georgia'),local('Noto Serif'),local('NotoSerif-Regular');unicode-range:U+0020-007E,U+00A0-00BF,U+00D7,U+2010-2027,U+2030-203A}
+@font-face{font-family:'LX Serif';font-weight:500 900;src:local('Iowan Old Style Bold'),local('IowanOldStyle-Bold'),local('Baskerville-Bold'),local('Georgia-Bold'),local('Noto Serif Bold'),local('NotoSerif-Bold');unicode-range:U+0020-007E,U+00A0-00BF,U+00D7,U+2010-2027,U+2030-203A}
+html.lx .sheet.lx[data-lx=settings] .sgrp{box-shadow:inset 0 0 0 1px var(--lx-hair)!important}
+html.lx .sheet[data-lx=stamp] .plist .pr{padding:14px 16px}
+html.lx .sheet[data-lx=stamp] .plist .pr+.pr{background:linear-gradient(var(--lx-hair),var(--lx-hair)) 76px 0/calc(100% - 76px) 1px no-repeat}
+html.lx .sheet.lx[data-lx=coupons] .oi{gap:24px!important;background:radial-gradient(circle at 64px 0,transparent 7px,var(--lx-gold-hair) 7px,var(--lx-gold-hair) 8px,transparent 8.5px),radial-gradient(circle at 64px 100%,transparent 7px,var(--lx-gold-hair) 7px,var(--lx-gold-hair) 8px,transparent 8.5px),linear-gradient(var(--lx-gold-hair) 50%,transparent 0) 64px 9px/1px 6px repeat-y,var(--lx-card);-webkit-mask:radial-gradient(circle at 64px 0,transparent 7px,#000 7.5px) 0 0/100% 51% no-repeat,radial-gradient(circle at 64px 100%,transparent 7px,#000 7.5px) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle at 64px 0,transparent 7px,#000 7.5px) 0 0/100% 51% no-repeat,radial-gradient(circle at 64px 100%,transparent 7px,#000 7.5px) 0 100%/100% 51% no-repeat}
+html.lx .sheet.lx[data-lx=coupons] .oi .well{width:36px;height:36px}
+html.lx .sheet.lx[data-lx=coupons] .oi .oi-tx{white-space:normal;word-break:keep-all;line-height:1.35}
+html.lx .sheet.lx[data-lx=weight] .wbig :is(input,small){align-self:baseline}
+html.lx .sheet.lx[data-lx=weight] .wbig input{border-radius:0;border-bottom:1px solid var(--lx-hair-2)}
+html.lx .sheet.lx[data-lx=weight] .wbig input:is(:focus,:focus-visible){background:none;border-bottom-color:var(--lx-gold)}
+html.lx :is(#drawer .mlist,#home #subSec .subcard){background-clip:padding-box}
+html.lx .sheet.lx:is([data-lx=orders],[data-lx=coupons]) .oi-tx span{font-weight:400;margin-top:2px}
+html.lx .sheet.lx[data-lx=help] .h2s:has(+ .faq)::after{display:none}
+html.lx .sheet.lx[data-lx=help] .qcard .st{background:none;box-shadow:none;padding:0;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--lx-mute)}
+html.lx .sheet.lx[data-lx=help] .qcard .st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+html.lx .sheet.lx[data-lx=help] .qcard .st.go{color:var(--lx-accent)}
+html.lx .sheet.lx[data-lx=help] .qcard .st.off::before{background:none;box-shadow:inset 0 0 0 1px currentColor}
+html.lx .sheet.lx[data-lx=help] .qcard .a{background:var(--lx-gold-wash);border-radius:0 12px 12px 0;box-shadow:inset 2px 0 0 var(--lx-gold)}
+html.lx #home #quick.q5 .qdot{top:3px}
+html.lx #orbit .pchip.add .pa{box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font-size:14px}
+html.lx #orbit .o-cpn{display:inline-block;max-width:100%;text-align:center;line-height:1.4;padding:6px 12px 6px 11px}
+html.lx #orbit .o-cpn svg{display:inline-block;vertical-align:-3px;margin-right:5px;padding-right:6px}
+html.lx :is(#drawer,.sheet.lx) .mlist>.mi:focus-visible{outline-offset:-3px}
+html.lx .wrapx :focus-visible{outline-color:var(--lx-foil-solid)}
+html.lx .sheet.lx[data-lx=review] .rvstars button:not([aria-pressed=true]){color:transparent;-webkit-text-stroke:1.5px var(--lx-faint)}
+@media (prefers-color-scheme: dark){html.lx:not([data-theme=light]) .sheet.lx[data-lx=settings] .seg.seg3::before{box-shadow:inset 0 0 0 1px rgba(210,180,122,.6)}html.lx:not([data-theme=light]) .sheet.lx[data-lx=settings] .seg.seg3>button[aria-pressed=true]{color:var(--lx-gold)}}
+html.lx[data-theme=dark] .sheet.lx[data-lx=settings] .seg.seg3::before{box-shadow:inset 0 0 0 1px rgba(210,180,122,.6)}
+html.lx[data-theme=dark] .sheet.lx[data-lx=settings] .seg.seg3>button[aria-pressed=true]{color:var(--lx-gold)}
+@media (prefers-reduced-motion: reduce){
+html.lx .wrapbtn .lx-sw::before,html.lx #home #subSec .subcard .tag::before,html.lx .sheet.lx[data-lx=orders] .st.go::before,html.lx .sheet[data-lx=stamp] .slot.next .hole::after{animation:none!important}
+html.lx .sheet.lx[data-lx=help] .faq summary::before,html.lx .sheet.lx[data-lx=settings] .swi input::after,html.lx .sheet.lx[data-lx=settings] .seg.seg3::before{transition:none!important}
+}
+@media (prefers-contrast: more){
+html.lx{--lx-mute:#4A443B;--lx-on-forest-2:#EFE8DA;--lx-hair:rgba(27,25,21,.24);--lx-hair-2:rgba(27,25,21,.36);--lx-gold-hair:rgba(125,95,41,.6)}
+html.lx[data-theme=dark]{--lx-mute:#BEB6A7;--lx-hair:rgba(238,232,220,.24);--lx-hair-2:rgba(238,232,220,.36)}
+html.lx .lx-mast,html.lx .sheet[data-lx=stamp] .sc-top .stars{-webkit-text-fill-color:currentColor;background:none}
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark){html.lx:not([data-theme=light]){--lx-mute:#BEB6A7;--lx-hair:rgba(238,232,220,.24);--lx-hair-2:rgba(238,232,220,.36)}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
@@ -1709,7 +1752,7 @@ html.lx .wrapx .wn small{font-family:var(--body);font-weight:600}
 
   <section class="hero blk" id="stampSec" aria-label="스탬프">
     <div class="scard greencard">
-      <div class="sc-top"><span class="nm" id="cardTitle"></span><span class="stars">★★★</span></div>
+      <div class="sc-top"><span class="nm" id="cardTitle"></span><span class="stars" aria-hidden="true">★★★</span></div>
       <div class="slots" id="slots"></div>
       <div class="sc-foot" id="scFoot"></div>
     </div>
@@ -1791,7 +1834,7 @@ function customerRecord(){const P=S.pet,F=P.kg>0?feed(P):null;return {
   owner:S.owner, pet:{name:P.name,breed:P.breed,birth:P.birth,kg:P.kg,sex:P.sex,neutered:P.neut==='1',body:P.body,activity:P.act,worries:P.worry,allergies:P.allergy,dailyGrams:F&&F.g,hasPhoto:!!P.photo},
   consent:S.consent, source:S.source, inviteCode:S.myCode, stamps:S.bags, member:S.bags>=GOAL, createdAt:S.consent&&S.consent.at}}
 // 이 폰에 저장하고, 서버(docs/db.js)가 연결돼 있으면 서버에도 저장해요
-function sync(){save();if(window.MDB)MDB.push()}
+function sync(){save();if(window.MDB&&!DEMO)MDB.push()}
 const $=id=>document.getElementById(id);
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const member=()=>S.bags>=GOAL;
@@ -2169,6 +2212,7 @@ function homeLock(){fitOrder();
   // 그래도 넘치면 간격을 줄인(tight) 뒤 동그라미를 다시 원래 크기에서부터 필요한 만큼만 줄이기 (너무 작아지지 않게)
   if(over>0){h.classList.add('tight');if(ring)ring.style.width='';over=ov();if(over>0){shrink(over);over=ov()}}
   if(over<=1){R.classList.add('homelock');scrollTo(0,0)}
+  else if(LX){if(ring)ring.style.width='';h.classList.remove('tight')}
 }
 // 창(시트)을 맨 위에서 아래로 끌어내리면 닫기 — 손잡이 모양 그대로, 덜 끌면 제자리로
 (function(){
@@ -2305,14 +2349,16 @@ function syncInert(){const on=['scrim','dscrim','cele','wrapX'].some(id=>{const 
   ['su0','su1','su2','su3','home','bar'].forEach(id=>{const e=$(id);if(e)e.inert=on})}
 // LX: 고급 시트(2번째 인자) — 작은 금색 영문 머리표 + 차분한 등장. 결제·장바구니 등은 인자 없이 예전 그대로
 const LXEB={stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE'},LXLITE={product:1};
-function sheet(html,lx){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden,on=!!(LX&&lx);sh.classList.toggle('lx',on&&!LXLITE[lx]);if(on)sh.dataset.lx=lx;else delete sh.dataset.lx;sh.innerHTML='<div class="grab"></div>'+(on&&LXEB[lx]?'<p class="lx-eb" aria-hidden="true">'+LXEB[lx]+'</p>':'')+html;sc.hidden=false;syncInert();
+function lxToast(){if(LX)$('toast').classList.toggle('lx',!$('home').hidden&&($('scrim').hidden||$('sheet').classList.contains('lx')))}
+function sheet(html,lx){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden,on=!!(LX&&lx&&!$('home').hidden);sh.classList.toggle('lx',on&&!LXLITE[lx]);if(on)sh.dataset.lx=lx;else delete sh.dataset.lx;sh.innerHTML='<div class="grab"></div>'+(on&&LXEB[lx]?'<p class="lx-eb" aria-hidden="true">'+LXEB[lx]+'</p>':'')+html;sc.hidden=false;syncInert();lxToast();
+  {const l=sh.querySelector('label.bwcam');if(l){l.tabIndex=0;l.setAttribute('role','button');l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.click()}}}}
   // 화면 읽기(보이스오버·톡백): 창 이름을 제목으로, 열면 창 안으로 초점, 닫으면 원래 버튼으로
   {const h=sh.querySelector('h3,h2,h1');if(h&&h.tagName==='H3')h.setAttribute('aria-level','2');sh.setAttribute('aria-label',h?h.textContent.trim().slice(0,60):'안내');if(!was){const a=document.activeElement;sheet.ret=a&&a!==document.body?a:null}sh.tabIndex=sh.querySelector('button,a[href],input,select,textarea,label[for]')?-1:0;try{sh.focus({preventScroll:true})}catch(e){}}
   if(was){sh.classList.remove('swap');void sh.offsetWidth;sh.classList.add('swap');sh.scrollTop=0}else sh.classList.remove('swap');shine(sh)}
 // 닫을 때: 상태는 바로 닫고, 보이는 건 복사본이 아래로 내려가며 사라져요
 function close(noGhost){const sc=$('scrim');if(sc.hidden)return;
   if(noGhost!==true&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=sc.cloneNode(true);g.removeAttribute('id');reId(g,'_g');g.classList.add('ghost');g.setAttribute('aria-hidden','true');document.body.appendChild(g);setTimeout(()=>g.remove(),340)}
-  sc.hidden=true;syncInert();const r=sheet.ret;sheet.ret=null;if(r&&r.isConnected&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
+  sc.hidden=true;syncInert();lxToast();const r=sheet.ret;sheet.ret=null;if(r&&r.isConnected&&!r.closest('[hidden]'))try{r.focus({preventScroll:true})}catch(e){}}
 // 핵심 버튼에 빛이 한 번 스쳐 지나가요
 /* 이름 없는 장식 아이콘(svg)은 화면 낭독기가 '이미지'라고 읽지 않게 숨김 */
 function hideDeco(root){(root||document).querySelectorAll('svg:not([aria-hidden]):not([aria-label]):not([aria-labelledby]):not([role])').forEach(v=>{if(!v.querySelector('title'))v.setAttribute('aria-hidden','true')})}
@@ -3428,7 +3474,7 @@ function toast(t){const el=$('toast');t=String(t);
   const bad=/못했|못 했|확인해 주세요|입력해 주세요|골라주세요|동의해 주세요|넣어 주세요|다시 해|다시 눌러|없는 번호|거절|쓸 수 없|아직 준비되지/.test(t),
     ok=!bad&&/했어요|켰어요|바꿨어요|지웠어요|가렸어요|드려요|저장|복사/.test(t);
   el.innerHTML=(ok?'<i class="tk ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>':bad?'<i class="tk bad"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 6v8M12 18.5v.01"/></svg></i>':'')+'<span>'+esc(t)+'</span>';
-  if(LX)el.classList.toggle('lx',!$('home').hidden&&($('scrim').hidden||$('sheet').classList.contains('lx')));
+  lxToast();
   // 화면 읽기(보이스오버·톡백)에도 알려 주기: 늘 있는 숨은 알림 칸에 글을 넣어요 (같은 문구가 연달아 와도 읽히게 비웠다 채우기)
   {const sr=$('srLive');if(sr){sr.textContent='';setTimeout(()=>{sr.textContent=t},60)}}
   el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,t.length>26?3200:2200)}

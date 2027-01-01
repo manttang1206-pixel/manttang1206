@@ -36,6 +36,7 @@
 
   async function pushProfile() {
     var st = S(); if (!st || !st.owner) return;
+    if (/[?&]demo/.test(location.search)) return; // 시안 확인용(?demo) 상태는 서버에 저장하지 않음
     await ready();
     var o = st.owner, P = st.pet;
     var c = {

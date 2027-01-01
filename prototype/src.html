@@ -1556,6 +1556,12 @@ html.lx .sheet.lx[data-lx=invite] .isum2 b{font-family:var(--lx-mix)!important;f
 html.lx .sheet.lx[data-lx=invite] .codebox output{background:var(--lx-card);box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font-family:var(--lx-serif);font-weight:400;letter-spacing:.2em}
 html.lx .sheet.lx[data-lx=invite] .codebox button{border-color:var(--lx-gold-hair)}
 html.lx .sheet.lx[data-lx=room] .bigcode{background:var(--lx-card);border:0!important;box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font-family:var(--lx-serif);font-weight:400;letter-spacing:.3em;padding-left:.3em;color:var(--lx-ink)}
+/* 결제 쪽 창 (LXPAY 켜졌을 때만: 지금은 ?lxpay 미리 보기) */
+html.lx .sheet.lx[data-lx=cart] .cartitem{background:var(--lx-card);border-color:var(--lx-hair)}
+html.lx .sheet.lx[data-lx=checkout] .seg{background:var(--lx-raise)}
+html.lx .sheet.lx[data-lx=checkout] .pm{background:var(--lx-card);border-color:var(--lx-hair)}
+html.lx .sheet.lx[data-lx=checkout] .pm.on{background:var(--lx-gold-wash);border-color:var(--lx-accent)}
+html.lx .sheet.lx:is([data-lx=order],[data-lx=pay],[data-lx=sub],[data-lx=card]) .box2{background:var(--lx-raise)}
 html.lx .sheet.lx[data-lx=invite] .codebox output{white-space:nowrap;overflow:hidden}
 @media (max-width:374px){html.lx .sheet.lx[data-lx=invite] .codebox output{letter-spacing:.08em}}
 html.lx .sheet.lx[data-lx=mix] .mixt>div.on{background:var(--lx-gold-wash);box-shadow:inset 2px 0 0 var(--lx-gold)}
@@ -1795,6 +1801,8 @@ const DEMO=/[?&]demo/.test(location.search);
 const QS=new URLSearchParams(location.search);
 // LX 리디자인 스위치: 주소에 ?classic 을 붙이면 예전 모습
 const LX=!/[?&]classic(=|&|$)/.test(location.search);document.documentElement.classList.toggle('lx',LX);
+// 결제·장바구니·정기배송 창의 새 디자인: 토스 카드 심사(1월 7~13일) 끝나면 아래를 const LXPAY=LX; 로 바꾸면 켜져요. 지금은 주소에 ?lxpay 붙였을 때만 미리 보기
+const LXPAY=LX&&/[?&]lxpay(=|&|$)/.test(location.search);
 try{if(QS.get('from'))sessionStorage.setItem('mc_from',(QS.get('from')+':'+(QS.get('t')||'')).slice(0,40))}catch(e){}
 const newPet=()=>({name:'',breed:'',photo:null,birth:'',kg:'',sex:'',neut:'',body:'ok',act:'mid',worry:[],allergy:[]});
 const init=()=>({pets:[],cur:0,owner:null,consent:null,source:{},first:null,orders:[],friends:[],myCode:null,
@@ -1930,7 +1938,7 @@ function renderSub(){
       '<div class="big">다음 배송 <b>'+md(S.sub.next)+' ('+dow(S.sub.next)+')</b></div>'+
       '<div class="meta2">D-'+dd+' · 결제 3일 전에 알려드려요 · '+(S.card?S.card.name:'')+'</div>'+
       '<div class="acts" style="grid-template-columns:1fr 1fr 1fr"><button id="skip">건너뛰기</button><button id="subDate">날짜 변경</button><button id="subEdit">주기·수량</button></div></div>';
-    $('skip').onclick=()=>{const n=addDays(S.sub.next,S.sub.weeks*7);sheet('<h3>이번 배송을 건너뛸까요?</h3><p class="lead">'+md(S.sub.next)+' 배송을 건너뛰고 다음 배송은 <b>'+md(n)+' ('+dow(n)+')</b>에 보내드려요.</p><button class="primary" id="skY">건너뛰기</button><button class="ghostbtn" id="skN" style="padding:14px">그대로 받을게요</button>');
+    $('skip').onclick=()=>{const n=addDays(S.sub.next,S.sub.weeks*7);sheet('<h3>이번 배송을 건너뛸까요?</h3><p class="lead">'+md(S.sub.next)+' 배송을 건너뛰고 다음 배송은 <b>'+md(n)+' ('+dow(n)+')</b>에 보내드려요.</p><button class="primary" id="skY">건너뛰기</button><button class="ghostbtn" id="skN" style="padding:14px">그대로 받을게요</button>',LXPAY&&'sub');
       $('skN').onclick=close;$('skY').onclick=()=>{S.sub.next=n;sync();close();render();toast('다음 배송을 '+md(n)+'로 미뤘어요')}};
     $('subDate').onclick=subDateSheet;
     $('subEdit').onclick=subSheet;
@@ -1949,7 +1957,7 @@ function subDateSheet(){
     '<div class="chips2">'+[[-7,'1주 당기기'],[7,'1주 미루기'],[14,'2주 미루기']].map(x=>'<button data-dd="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
     '<div class="field"><label for="sdIn">날짜 직접 고르기</label><input id="sdIn" type="date" min="'+iso(t1)+'" max="'+iso(max)+'" value="'+iso(s.next)+'"></div>'+
     '<button class="primary" id="sdSave">이 날짜로 바꾸기</button>'+
-    '<div class="box2"><span class="k">사료가 아직 많이 남았나요?</span><div class="chips2">'+[1,2,3].map(m=>'<button data-pm="'+m+'">'+m+'개월 쉬기</button>').join('')+'</div><span class="k">쉬는 동안은 결제도 배송도 없어요. 끝나면 자동으로 다시 시작해요.</span></div>');
+    '<div class="box2"><span class="k">사료가 아직 많이 남았나요?</span><div class="chips2">'+[1,2,3].map(m=>'<button data-pm="'+m+'">'+m+'개월 쉬기</button>').join('')+'</div><span class="k">쉬는 동안은 결제도 배송도 없어요. 끝나면 자동으로 다시 시작해요.</span></div>',LXPAY&&'sub');
   $('sheet').querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{const d=addDays(s.next,+b.dataset.dd);if(d<t1)return toast('내일보다 앞으로는 당길 수 없어요');setNext(d)});
   $('sheet').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{const d=new Date();d.setMonth(d.getMonth()+ +b.dataset.pm);setNext(d,b.dataset.pm+'개월 쉬어요. '+md(d)+'에 다시 보내드려요')});
   $('sdSave').onclick=()=>{const v=$('sdIn').value;if(!v)return toast('날짜를 골라 주세요');const d=new Date(v+'T00:00:00');if(d<t1||d>max)return toast('내일부터 4개월 안에서 골라 주세요');setNext(d)};
@@ -1959,12 +1967,12 @@ function subSheet(){
   sheet('<h3>정기배송 변경</h3>'+
     '<div class="subbox"><div class="subnote">'+feedLine()+'</div><div class="h">얼마나 자주 받을까요?</div>'+plansHtml(s.qty,s.weeks)+'</div>'+
     '<div class="lines"><div class="ln"><span>다음 배송</span><span>'+md(s.next)+' ('+dow(s.next)+')</span></div><div class="ln"><span>결제 카드</span><span>'+(S.card?S.card.name:'-')+'</span></div></div>'+
-    '<button class="primary" id="subSave">저장하기</button><button class="danger" id="subStop">정기배송 해지</button>');
+    '<button class="primary" id="subSave">저장하기</button><button class="danger" id="subStop">정기배송 해지</button>',LXPAY&&'sub');
   bindPlans((q,w)=>{s.qty=q;s.weeks=w;subSheet()},()=>({q:s.qty,w:s.weeks}));
   $('subSave').onclick=()=>{close();sync();render();toast('정기배송을 '+s.weeks+'주마다 '+s.qty+'봉으로 바꿨어요')};
   $('subStop').onclick=()=>{
     sheet('<h3>정기배송을 해지할까요?</h3><p class="lead">해지해도 스탬프와 쿠폰은 그대로 남아요. 언제든 다시 켤 수 있어요.</p>'+
-      '<button class="primary" id="keep">계속 받을게요</button><button class="danger" id="stopYes">해지하기</button>');
+      '<button class="primary" id="keep">계속 받을게요</button><button class="danger" id="stopYes">해지하기</button>',LXPAY&&'sub');
     $('keep').onclick=subSheet; $('stopYes').onclick=()=>{S.sub=null;close();sync();render();toast('정기배송을 해지했어요')};
   };
 }
@@ -2338,7 +2346,7 @@ function rollWon(el,to){const from=+el.dataset.v;el.dataset.v=to;cancelAnimation
 function syncInert(){const on=['scrim','dscrim','cele','wrapX'].some(id=>{const e=$(id);return e&&!e.hidden});if(syncInert.on===on)return;syncInert.on=on;
   ['su0','su1','su2','su3','home','bar'].forEach(id=>{const e=$(id);if(e)e.inert=on})}
 // LX: 고급 시트(2번째 인자) — 작은 금색 영문 머리표 + 차분한 등장. 결제·장바구니 등은 인자 없이 예전 그대로
-const LXEB={stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE',fit:'FEEDING CHECK',account:'ACCOUNT',room:'MEMBERS ONLY'},LXLITE={product:1};
+const LXEB={stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE',fit:'FEEDING CHECK',account:'ACCOUNT',room:'MEMBERS ONLY',cart:'YOUR BAG',checkout:'CHECKOUT',card:'PAYMENT',pay:'PAYMENT & ADDRESS',sub:'SUBSCRIPTION',order:'ORDER DETAIL'},LXLITE={product:1};
 function lxToast(){if(LX)$('toast').classList.toggle('lx',!$('home').hidden&&($('scrim').hidden||$('sheet').classList.contains('lx')))}
 function sheet(html,lx){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden,on=!!(LX&&lx&&!$('home').hidden);sh.classList.toggle('lx',on&&!LXLITE[lx]);if(on)sh.dataset.lx=lx;else delete sh.dataset.lx;sh.innerHTML='<div class="grab"></div>'+(on&&LXEB[lx]?'<p class="lx-eb" aria-hidden="true">'+LXEB[lx]+'</p>':'')+html;sc.hidden=false;syncInert();lxToast();
   {const l=sh.querySelector('label.bwcam');if(l){l.tabIndex=0;l.setAttribute('role','button');l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.click()}}}}
@@ -2359,12 +2367,12 @@ const LIVE=()=>!!(window.MDB&&MDB.live);
 const shieldIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
 function cardSheet(change){
   try{change?sessionStorage.setItem('mCardFrom','pay'):sessionStorage.removeItem('mCardFrom')}catch(e){}
-  if(!BILL()){sheet('<h3>카드 등록은 준비 중이에요</h3><p class="lead">카드 등록과 정기배송은 곧 열려요. 지금은 주문할 때 결제수단을 골라 바로 결제할 수 있어요.</p><button class="primary" id="cbOk">확인</button>');$('cbOk').onclick=close;return}
+  if(!BILL()){sheet('<h3>카드 등록은 준비 중이에요</h3><p class="lead">카드 등록과 정기배송은 곧 열려요. 지금은 주문할 때 결제수단을 골라 바로 결제할 수 있어요.</p><button class="primary" id="cbOk">확인</button>',LXPAY&&'card');$('cbOk').onclick=close;return}
   if(LIVE()){
     sheet('<h3>'+(change?'결제 카드를 바꿀까요?':'카드를 한 번만 등록해 주세요')+'</h3><p class="lead">등록해 두면 다음부터는 버튼 한 번으로 결제돼요</p>'+
       '<div class="steps3"><div><b>1</b><span>토스 화면에서<br>카드 정보 입력</span></div><div><b>2</b><span>맨슐랭으로<br>자동으로 돌아와요</span></div><div><b>3</b><span>다음부턴<br>버튼 한 번 결제</span></div></div>'+
       '<button class="primary" id="tossCard">카드 등록하기</button>'+
-      '<div class="secure">'+shieldIco+'카드 번호는 토스페이먼츠에만 안전하게 보관되고, 맨슐랭에는 남지 않아요</div>');
+      '<div class="secure">'+shieldIco+'카드 번호는 토스페이먼츠에만 안전하게 보관되고, 맨슐랭에는 남지 않아요</div>',LXPAY&&'card');
     $('tossCard').onclick=async()=>{const b=$('tossCard');b.disabled=true;b.textContent='토스로 이동하고 있어요…';
       try{await MDB.registerCard()}catch(e){b.disabled=false;b.textContent='카드 등록하기';if(!/취소|cancel/i.test(e.message||''))toast(e.message||'카드 등록 화면을 열지 못했어요')}};
     return;
@@ -2375,7 +2383,7 @@ function cardSheet(change){
   '<div class="field"><label for="pw">비밀번호 앞 2자리</label><input id="pw" type="password" value="12"></div></div>'+
   '<div class="field"><label for="bd">생년월일 6자리</label><input id="bd" inputmode="numeric" value="900101"></div>'+
   '<button class="primary" id="saveCard">등록하고 계속하기</button>'+
-  '<div class="secure">'+shieldIco+'연습 모드예요. 실제로 결제되지 않아요</div>');
+  '<div class="secure">'+shieldIco+'연습 모드예요. 실제로 결제되지 않아요</div>',LXPAY&&'card');
   $('saveCard').onclick=()=>{const n=$('cn').value.replace(/\D/g,'');S.card={name:'현대카드 ••'+n.slice(-2)};if(change){const f=S.subFail;S.subFail=null;save();render();toast('카드를 바꿨어요');menuGo(f&&f.stopped?'sub':'pay')}else confirmSheet()};
 }
 // 서버 견적을 화면용 모양으로
@@ -2394,7 +2402,7 @@ function cartSheet(){
       '<div class="ln"><span>배송비</span><span class="num">'+(q.ship?won(q.ship):'무료')+'</span></div>'+
       '<div class="ln tot"><span>총 주문 금액</span><span class="num">'+won(q.sub+q.ship)+'</span></div></div>'+
     ((q.free||0)+(q.cpn||0)+(q.cb||0)+(q.credit||0)?'<p class="cartnote">'+(q.free?'🎁 무료 1봉':'🎟 쿠폰')+' <b>-'+won((q.free||0)+(q.cpn||0)+(q.cb||0)+(q.credit||0))+'</b>은 다음 화면에서 자동 적용 · 예상 결제 <b>'+won(q.pay)+'</b></p>':'<p class="cartnote">쿠폰과 할인은 다음 화면에서 자동으로 적용돼요</p>')+'<p class="cartnote">배송: 결제 후 영업일 기준 1~2일 안에 받아요 (금~일 주문은 월요일 출고)</p>'+
-    stampPreview()+'<button class="primary" id="cGo">주문하기</button><button class="ghostbtn" id="cBack" style="padding:14px">계속 둘러보기</button>');
+    stampPreview()+'<button class="primary" id="cGo">주문하기</button><button class="ghostbtn" id="cBack" style="padding:14px">계속 둘러보기</button>',LXPAY&&'cart');
   $('cMinus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();cartSheet()}};
   $('cPlus').onclick=()=>{if(S.qty<10){S.qty++;renderBar();cartSheet()}};
   $('cBack').onclick=close;
@@ -2404,7 +2412,7 @@ function cartSheet(){
 function confirmSheet(sq){
   if(!BILL()&&S.mode==='sub'&&!S.sub){S.mode='once';toast('정기배송은 곧 열려요. 지금은 한 번만 받기로 주문할 수 있어요')}
   if(LIVE()&&!sq){
-    sheet('<h3>이대로 주문할까요?</h3><div class="loading"><span></span>금액을 계산하고 있어요</div>');
+    sheet('<h3>이대로 주문할까요?</h3><div class="loading"><span></span>금액을 계산하고 있어요</div>',LXPAY&&'checkout');
     Promise.all([MDB.quote(S.qty,S.useCredit),S.card?null:MDB.refresh().catch(()=>{})]).then(([q])=>{if(!$('scrim').hidden){LASTQ=mapQ(q);confirmSheet(LASTQ)}}).catch(e=>{close();toast('금액을 불러오지 못했어요. 다시 눌러주세요')});
     return;
   }
@@ -2426,7 +2434,7 @@ function confirmSheet(sq){
     '<div class="ln"><span>배송비'+(S.qty<FREE_SHIP?' (3봉부터 무료)':'')+'</span><span class="num">'+(q.ship?won(q.ship):'무료')+'</span></div>'+
     '<div class="ln tot"><span>결제 금액</span><span class="num">'+won(q.pay)+'</span></div></div>'+
     (credBal?'<label class="toggle"><input type="checkbox" id="useCredit"'+(S.useCredit?' checked':'')+'><div class="tx">초대 쿠폰 '+won(credBal)+' 쓰기<span>나눠 쓸 필요 없이 한 번에 모두 쓸 수 있어요</span></div></label>':'')+
-    payBlock(q,sub&&!S.sub));
+    payBlock(q,sub&&!S.sub),LXPAY&&'checkout');
   bindPay(q,sub&&!S.sub);
   if($('mOnce')){$('mOnce').onclick=()=>{S.mode='once';confirmSheet()};$('mSub').onclick=()=>{S.mode='sub';S.qty=bestQty();S.weeks=recWeeks(S.qty);renderBar();confirmSheet()};}
   if(sub&&!S.sub)bindPlans((q,w)=>{S.qty=q;S.weeks=w;renderBar();confirmSheet()},()=>({q:S.qty,w:S.weeks}));
@@ -2479,7 +2487,7 @@ function altSheet(){
   const opt=[['KAKAOPAY','카카오페이','kakao','카카오톡에서 바로 결제'],['NAVERPAY','네이버페이','naver','네이버 앱이나 비밀번호로 결제'],['TOSSPAY','토스페이','toss','토스 앱에서 바로 결제'],['CARD','카드 직접 입력','card','카드 번호를 이번만 입력해서 결제']];
   sheet('<h3>다른 방법으로 결제</h3><p class="lead">이번 주문만 이 방법으로 결제해요. 스탬프와 쿠폰은 똑같이 적용돼요</p><div class="altlist">'+
     opt.map(o=>'<button class="altopt" data-m="'+o[0]+'"><i class="ep big '+o[2]+'">'+(o[2]==='kakao'?'kakao':o[2]==='naver'?'N':o[2]==='toss'?'toss':'CARD')+'</i><span><b>'+o[1]+'</b><small>'+o[3]+'</small></span></button>').join('')+
-    '</div><button class="ghostbtn" id="altBack" style="padding:14px">돌아가기</button>');
+    '</div><button class="ghostbtn" id="altBack" style="padding:14px">돌아가기</button>',LXPAY&&'checkout');
   $('altBack').onclick=()=>confirmSheet();
   $('sheet').querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{
     $('sheet').querySelectorAll('[data-m]').forEach(x=>x.disabled=true);b.querySelector('small').textContent='결제창을 여는 중…';
@@ -2497,7 +2505,7 @@ async function payReturn(){
     if(inApp){show('home');render();if(!/취소/.test(m))toast(m)}else billScreen('!','결제를 마치지 못했어요',m+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');return}
   if(!window.MDB){inApp?(show('home'),render()):su0();return}
   const was=member(),before=S.bags;
-  if(inApp){show('home');render();sheet('<h3>결제를 확인하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>')}
+  if(inApp){show('home');render();sheet('<h3>결제를 확인하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>',LXPAY&&'checkout')}
   try{
     const d=await MDB.confirmPay(QS.get('paymentKey'),oid,QS.get('amount'));
     if(inApp){const qty=d.order.qty;S.orders.unshift({at:new Date().toISOString(),qty,pay:d.order.amount,status:'paid'});for(let i=before;i<Math.min(S.bags,GOAL);i++)S.stamped[i]=md(new Date());paidUI(was,before,qty,'')}
@@ -2541,7 +2549,7 @@ function paidUI(was,before,qty,subMsg){
   if(became){S.qty=FREE_SHIP;sync();close();celebrate();return}
   const seal=member()?(became?'MEMBER':(S.bags%BAGS||BAGS)+' / 10<br>봉'):'STAMP<br>'+S.bags+' / '+GOAL;
   const msg=became?'잠겨 있던 혜택이 모두 열렸어요. 이제 10봉 카드가 시작돼요.':gotFree?'10봉을 채웠어요. 다음 주문에 1봉이 무료예요':member()?(BAGS-(S.bags%BAGS))+'봉만 더 사면 다음 1봉은 무료예요':'회원까지 '+(GOAL-S.bags)+'봉 남았어요';
-  sheet('<div class="done"><div class="seal">'+seal+'</div><h3>'+(became?'맨슐랭 회원이 되었어요':'주문이 완료됐어요')+'</h3><p>스탬프 '+qty+'개가 찍혔어요. '+msg+subMsg+'</p><p class="donedl">🚚 '+shipEta()+' · 송장은 주문 내역에서 볼 수 있어요</p></div><button class="primary" id="ok">확인</button>');
+  sheet('<div class="done"><div class="seal">'+seal+'</div><h3>'+(became?'맨슐랭 회원이 되었어요':'주문이 완료됐어요')+'</h3><p>스탬프 '+qty+'개가 찍혔어요. '+msg+subMsg+'</p><p class="donedl">🚚 '+shipEta()+' · 송장은 주문 내역에서 볼 수 있어요</p></div><button class="primary" id="ok">확인</button>',LXPAY&&'paid');
   S.qty=FREE_SHIP; sync();
   $('ok').onclick=()=>{close();render();window.scrollTo({top:0,behavior:'smooth'});
     if(!became){const idx=member()?((S.bags%BAGS)||BAGS)-1:S.bags-1;const el=$('slots').querySelectorAll('.slot')[idx];if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),600)}}};
@@ -2561,7 +2569,7 @@ async function billingReturn(){
     else billScreen('!','카드 등록을 마치지 못했어요',m+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');
     return}
   if(!window.MDB){if(inApp){show('home');render()}else su0();return}
-  if(inApp){show('home');render();sheet('<h3>카드를 등록하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>')}
+  if(inApp){show('home');render();sheet('<h3>카드를 등록하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>',LXPAY&&'card')}
   else billScreen('<span class="spin" style="border-color:var(--line);border-top-color:var(--gold);width:28px;height:28px;margin:0"></span>','카드를 등록하고 있어요','잠시만 기다려 주세요');
   try{
     const c=await MDB.finishCard(QS.get('authKey'),QS.get('customerKey'));
@@ -2691,7 +2699,7 @@ function menuGo(m){
     if(S.comeback)r.push(['다시 만나서 반가워요 쿠폰','10,000원','다음 주문']);
     sheet('<h3>쿠폰함</h3><div class="olist">'+(r.length?r.map(x=>'<div class="oi">'+well(/10봉/.test(x[0])?'gift':'tk')+'<div class="oi-tx">'+x[0]+'<span>'+x[1]+'</span></div><span class="st">'+x[2]+'</span></div>').join(''):'<div class="empty">'+well('tk','big')+'지금 쓸 수 있는 쿠폰이 없어요<small>친구를 초대하면 1명당 30,000원 쿠폰을 드려요</small><button class="primary" id="emInv">친구 초대하기</button></div>')+'</div>','coupons');if($('emInv'))$('emInv').onclick=inviteSheet;return}
   if(m==='pay'){const showCard=BILL()||S.card;sheet('<h3>'+(showCard?'결제 카드 · 배송지':'배송지')+'</h3>'+(showCard?'<div class="cardrow"><div class="chipcard"></div><div class="tx">'+(S.card?S.card.name:'등록된 카드 없음')+'<span>'+(S.card?'간편결제'+(S.sub?' · 정기배송':'')+'에 쓰는 카드':'첫 주문 때 한 번만 등록해요')+'</span></div><button id="cardEdit">'+(S.card?'변경':'등록')+'</button></div>':'')+
-    '<div class="cardrow"><div class="tx">'+(S.owner?S.owner.addr+' '+(S.owner.addr2||''):'-')+'<span>기본 배송지 · '+(S.owner?S.owner.name+' · '+S.owner.phone:'')+'</span></div><button id="addrEdit">변경</button></div>');
+    '<div class="cardrow"><div class="tx">'+(S.owner?S.owner.addr+' '+(S.owner.addr2||''):'-')+'<span>기본 배송지 · '+(S.owner?S.owner.name+' · '+S.owner.phone:'')+'</span></div><button id="addrEdit">변경</button></div>',LXPAY&&'pay');
   if($('addrEdit'))$('addrEdit').onclick=()=>{close();editProfile()};
   if($('cardEdit'))$('cardEdit').onclick=()=>cardSheet(true);
   return}
@@ -2744,7 +2752,7 @@ function orderSheet(i){
     (o.status==='shipped'||o.status==='delivered'?'<button class="sbtn" id="oReturn">교환 · 반품 신청</button>':'')+
     '<div class="btn2">'+(live&&o.pay>0?'<button id="oRcpt">'+icS('rcpt')+'영수증 보기</button>':'')+'<button id="oAsk"'+(live&&o.pay>0?'':' style="grid-column:1/-1"')+'>'+icS('chat')+'이 주문 문의하기</button></div>'+
     '<div class="notice"><b>취소 · 교환 · 반품 안내</b><br>상품 준비 전에는 여기서 바로 취소할 수 있어요. 상품을 받은 날부터 <b>7일 안에</b> 교환·반품을 신청할 수 있어요. 단순 변심은 왕복 배송비가 들고, 개봉한 사료는 위생상 반품이 어려울 수 있어요. 첫 주문 아이가 먹지 않거나 맞지 않으면 <b>100% 환불 보장</b>이 적용돼요.</div>'+
-    '<button class="ghostbtn" id="oBack" style="padding:14px">주문 목록</button>');
+    '<button class="ghostbtn" id="oBack" style="padding:14px">주문 목록</button>',LXPAY&&'order');
   $('oBack').onclick=ordersSheet;
   if($('oTrack'))$('oTrack').onclick=()=>openOut(trackUrl(o));
   if($('oTrCp'))$('oTrCp').onclick=()=>copyTxt(String(o.tracking),'송장 번호를 복사했어요');
@@ -2757,7 +2765,7 @@ function orderSheet(i){
   if($('odAddr'))$('odAddr').onclick=()=>addrSheet(o,i);
   if($('oCancel'))$('oCancel').onclick=()=>{
     sheet('<h3>주문을 취소할까요?</h3><p class="lead">'+won(o.pay||0)+' 결제가 취소되고, 이 주문에 쓴 쿠폰과 받은 스탬프는 되돌려져요.</p>'+
-      '<button class="primary" id="cNo">취소하지 않을게요</button><button class="danger" id="cYes">주문 취소하기</button>');
+      '<button class="primary" id="cNo">취소하지 않을게요</button><button class="danger" id="cYes">주문 취소하기</button>',LXPAY&&'order');
     $('cNo').onclick=()=>orderSheet(i);
     $('cYes').onclick=async()=>{const b=$('cYes');b.disabled=true;b.textContent='취소하고 있어요…';
       if(!live){S.orders.splice(i,1);sync();render();close();return toast('연습 모드예요. 주문을 목록에서 지웠어요')}
@@ -2780,7 +2788,7 @@ function addrSheet(o,i){
     '<div class="field"><label for="aA">주소</label><input id="aA" value="'+esc(a.addr||'')+'" readonly><input id="aZ" type="hidden" value="'+esc(a.zip||'')+'"></div>'+
     '<button class="sbtn" id="aFind">주소 검색</button><div id="aWrap" hidden style="height:420px;border-radius:12px;overflow:hidden;border:1px solid var(--line)"></div>'+
     '<div class="field"><label for="aD">상세 주소</label><input id="aD" value="'+esc(a.addr2||'')+'"></div>'+
-    '<button class="primary" id="aSave">저장하기</button><button class="ghostbtn" id="aBack" style="padding:14px">돌아가기</button>');
+    '<button class="primary" id="aSave">저장하기</button><button class="ghostbtn" id="aBack" style="padding:14px">돌아가기</button>',LXPAY&&'order');
   $('aP').oninput=e=>{e.target.value=phoneFmt(e.target.value)};
   $('aFind').onclick=()=>postcode($('aWrap'),(z,ad)=>{$('aZ').value=z;$('aA').value=ad;$('aD').value='';$('aD').focus()});
   $('aBack').onclick=()=>orderSheet(i);
@@ -3645,7 +3653,7 @@ $('petDel').onclick=()=>{const P=S.pet;
   $('pdYes').onclick=()=>{const i=S.pets.indexOf(P);if(i<0)return close();if(P.dbId)S.removedPets=(S.removedPets||[]).concat(P.dbId);S.pets.splice(i,1);S.cur=0;S.pet=S.pets[0];EDIT=false;PETONLY=false;petFill.prev=null;$('petDel').hidden=true;$('su2Back').hidden=false;document.querySelector('#su2 .stepdots').hidden=false;delete S.ownerDraft;close();sync();show('home');render();toast(P.name+' 정보를 지웠어요')}};
 $('minus').onclick=()=>{if(S.qty>1){S.qty--;renderBar();if(S.qty===FREE_SHIP-1)toast('3봉 미만은 배송비 3,500원이 붙어요')}};
 $('plus').onclick=()=>{if(S.qty<10){S.qty++;renderBar()}};
-async function needCard(next){if(S.card)return next();if(LIVE()){sheet('<div class="loading"><span></span>등록된 카드를 확인하고 있어요</div>');await MDB.refresh();if(S.card)return next()}cardSheet()}
+async function needCard(next){if(S.card)return next();if(LIVE()){sheet('<div class="loading"><span></span>등록된 카드를 확인하고 있어요</div>',LXPAY&&'card');await MDB.refresh();if(S.card)return next()}cardSheet()}
 $('orderBtn').onclick=cartSheet;
 // 인터넷이 끊기면 위쪽에 알려주고, 다시 연결되면 최신 정보를 불러와요
 const netUI=()=>{$('offline').hidden=navigator.onLine};

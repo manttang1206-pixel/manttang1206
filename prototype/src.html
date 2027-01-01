@@ -1445,6 +1445,138 @@ html.lx .scrim.ghost .sheet.lx{animation:sheetDown .3s var(--lx-ease-in) forward
 html.lx .scrim.ghost .sheet.lx *{animation:none!important}
 html.lx .toast.lx{background:var(--lx-toast-bg);color:var(--lx-toast-ink);border-radius:16px;box-shadow:0 12px 30px -14px rgba(0,0,0,.5),inset 0 0 0 1px rgba(212,182,124,.24)}
 html.lx .toast.lx .tk.ok{background:var(--lx-foil-solid);color:#1D2C22}
+/* ---- R7 · 회원 혜택 · 도장 ---- */
+html.lx .sheet[data-lx=stamp] .stsheet .scard{background:radial-gradient(120% 80% at 50% -12%,rgba(212,182,124,.15),transparent 56%),linear-gradient(165deg,var(--lx-forest-hi),var(--lx-forest) 52%,var(--lx-forest-lo));box-shadow:0 0 0 1px rgba(212,182,124,.28),0 22px 40px -28px rgba(17,26,20,.8)}
+html.lx .sheet[data-lx=stamp] .scard::before{inset:6px;border-radius:15px;border-color:rgba(212,182,124,.2)}
+html.lx .sheet[data-lx=stamp] .sc-top .stars{color:var(--lx-foil-solid);letter-spacing:.2em}
+@supports (-webkit-background-clip:text){html.lx .sheet[data-lx=stamp] .sc-top .stars{background:var(--lx-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+html.lx .sheet[data-lx=stamp] .slot:not(.on) .hole{font-family:var(--lx-serif);font-weight:400;font-variant-numeric:lining-nums}
+html.lx .sheet[data-lx=stamp] .slot:not(.on):not(.next):not(.goal) .hole{border:1px solid rgba(212,182,124,.22)!important;color:rgba(239,232,218,.45)}
+html.lx .sheet[data-lx=stamp] .slot.goal .hole span{font-family:var(--body)}
+html.lx .sheet[data-lx=stamp] .slot.next .hole{animation:none}
+html.lx .sheet[data-lx=stamp] .slot.next .hole::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(212,182,124,.55);pointer-events:none;animation:lxHalo 2.4s var(--lx-ease) infinite}
+html.lx #scrim:not([hidden]) .sheet[data-lx=stamp] .slot.on:is(:last-child,:has(+ .slot:not(.on))) .ink{animation:lxPress .9s var(--lx-ease-press) .42s both}
+html.lx .sheet[data-lx=stamp] .sc-foot{border-top-color:rgba(212,182,124,.18)}
+html.lx .sheet[data-lx=stamp] .sc-foot b{font-family:var(--lx-mix);color:var(--lx-foil-solid);font-variant-numeric:lining-nums tabular-nums}
+html.lx .sheet[data-lx=stamp] .stack .pk{background:var(--lx-card);border:0!important;box-shadow:inset 0 0 0 1px var(--lx-hair)!important;border-radius:18px}
+html.lx .sheet[data-lx=stamp] .pk .n{font-weight:600;color:var(--lx-mute)}
+html.lx .sheet[data-lx=stamp] .pk .v{font-family:var(--lx-mix)!important;font-weight:600;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
+html.lx .sheet[data-lx=stamp] .pk .v s{color:var(--lx-mute);font-weight:400}
+html.lx .sheet[data-lx=stamp] .pk .save{color:var(--lx-gold)}
+html.lx .sheet[data-lx=stamp] .bags i{background:transparent;border-color:transparent;box-shadow:inset 0 0 0 1px var(--lx-hair-2)}
+html.lx .sheet[data-lx=stamp] .bags i.on{background:var(--lx-accent);box-shadow:none}
+html.lx .sheet[data-lx=stamp] .bags i.free{color:var(--lx-gold);box-shadow:inset 0 0 0 1px var(--lx-gold-hair)}
+html.lx .sheet[data-lx=stamp] .bags i.free.ready{background:var(--lx-foil-soft);color:var(--lx-forest);box-shadow:none}
+html.lx .sheet[data-lx=stamp] .plist{background:var(--lx-card);box-shadow:inset 0 0 0 1px var(--lx-hair)!important;border-radius:18px}
+html.lx .sheet[data-lx=stamp] .pr .ic{border-radius:50%;background:var(--lx-well);color:var(--lx-accent);box-shadow:inset 0 0 0 1px var(--lx-gold-hair)}
+html.lx .sheet[data-lx=stamp] .pr .tx b{color:var(--lx-ink)}
+/* ---- R8 · 메뉴 = 저널 목차 ---- */
+html.lx #drawer{gap:18px}
+html.lx #drawer .dr-top{justify-content:space-between;align-items:center}
+html.lx #drawer .lx-mast{font:400 12px/1 var(--lx-serif);letter-spacing:.36em;color:var(--lx-ink);padding-left:2px}
+html.lx #drawer .me{background:radial-gradient(120% 90% at 0 0,rgba(212,182,124,.16),transparent 55%),linear-gradient(165deg,var(--lx-forest-hi),var(--lx-forest-lo));box-shadow:0 0 0 1px rgba(212,182,124,.28)}
+html.lx #drawer .me .av{box-shadow:0 0 0 1.5px var(--lx-forest),0 0 0 3px var(--lx-foil-solid)}
+html.lx #drawer .me .badge{background:var(--lx-foil-soft);border-color:transparent;color:var(--lx-forest);font-weight:700}
+html.lx #drawer .me .tx span.badge{color:var(--lx-forest)}
+html.lx #drawer .me .tx span{color:var(--lx-on-forest-2)}
+html.lx #drawer .mlist{background:var(--lx-card);box-shadow:inset 0 0 0 1px var(--lx-hair)!important;border-radius:18px}
+html.lx #drawer .mlist>.mi{border-top:0}
+html.lx #drawer .mlist>.mi+.mi{background:linear-gradient(var(--lx-hair),var(--lx-hair)) 54px 0/calc(100% - 54px) 1px no-repeat}
+html.lx #drawer .mi .ic{color:var(--lx-accent)}
+html.lx #drawer .mi .rt b{color:var(--lx-gold);font-weight:600}
+html.lx #drawer .mi:active{background-color:var(--lx-gold-wash)}
+/* ---- R9 · 주문 장부 · 쿠폰 티켓 · 사료 정보(가볍게) ---- */
+html.lx .sheet.lx[data-lx=orders] .olist{gap:0;border-top:1px solid var(--lx-ink)}
+html.lx .sheet.lx[data-lx=orders] .olist>.oi{background:transparent;border-radius:0;padding:16px 2px;box-shadow:inset 0 -1px 0 var(--lx-hair)}
+html.lx .sheet.lx[data-lx=orders] .oi .well{width:36px;height:36px}
+html.lx .sheet.lx[data-lx=orders] .oi-tx{font-weight:600}
+html.lx .sheet.lx[data-lx=orders] .oi-tx span{font-family:var(--lx-mix);font-size:12.5px;color:var(--lx-mute);font-variant-numeric:lining-nums tabular-nums}
+html.lx .sheet.lx[data-lx=orders] .st{background:none!important;box-shadow:none!important;padding:0;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+html.lx .sheet.lx[data-lx=orders] .st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+html.lx .sheet.lx[data-lx=orders] .st.go{color:var(--lx-accent)}
+html.lx .sheet.lx[data-lx=orders] .st.go::before{animation:lxBreath 2.6s ease-in-out infinite}
+html.lx .sheet.lx[data-lx=orders] .st.done2{color:var(--lx-ink)}
+html.lx .sheet.lx[data-lx=orders] .st.off{color:var(--lx-mute)}
+html.lx .sheet.lx[data-lx=orders] .st.off::before{background:none;box-shadow:inset 0 0 0 1px currentColor}
+html.lx .sheet.lx[data-lx=coupons] .olist{gap:12px}
+html.lx .sheet.lx[data-lx=coupons] .oi{background:linear-gradient(var(--lx-gold-hair) 50%,transparent 0) 62px 0/1px 6px repeat-y,var(--lx-card);border-radius:14px;padding:16px;box-shadow:inset 0 0 0 1px var(--lx-gold-hair);-webkit-mask:radial-gradient(circle at 62px 0,transparent 6.5px,#000 7px) 0 0/100% 51% no-repeat,radial-gradient(circle at 62px 100%,transparent 6.5px,#000 7px) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle at 62px 0,transparent 6.5px,#000 7px) 0 0/100% 51% no-repeat,radial-gradient(circle at 62px 100%,transparent 6.5px,#000 7px) 0 100%/100% 51% no-repeat}
+html.lx .sheet.lx[data-lx=coupons] .oi-tx{font-weight:600}
+html.lx .sheet.lx[data-lx=coupons] .oi-tx span{font-family:var(--lx-mix);font-variant-numeric:lining-nums tabular-nums}
+html.lx .sheet.lx[data-lx=coupons] .st{background:none;padding:0;color:var(--lx-mute);font-family:var(--lx-mix);font-weight:500}
+html.lx .sheet[data-lx=product] .box2:has(+ #revBox){background:var(--lx-card);border-radius:18px;padding:16px 18px;box-shadow:inset 0 0 0 1px var(--lx-gold-hair),0 10px 24px -20px rgba(125,95,41,.5)}
+html.lx .sheet[data-lx=product] .box2:has(+ #revBox) .k{font-size:12px;font-weight:700;color:var(--lx-gold)}
+html.lx .sheet[data-lx=product] .box2:has(+ #revBox) .v{font-size:14.5px;line-height:1.7;color:var(--lx-ink)}
+html.lx .sheet[data-lx=product] .box2:has(+ #revBox) .v b{font-family:var(--lx-mix);font-size:22px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
+html.lx .sheet[data-lx=product] .ptbl{border-top:1px solid var(--lx-ink)}
+html.lx .sheet[data-lx=product] .ptbl :is(th,td){border-top:0;border-bottom:1px solid var(--lx-hair)}
+html.lx .sheet[data-lx=product] .ptbl td{font-family:var(--lx-mix);font-variant-numeric:lining-nums tabular-nums}
+html.lx .sheet[data-lx=product] .ptbl tr.on td{background:var(--lx-gold-wash);color:var(--lx-ink);font-weight:600}
+html.lx .sheet[data-lx=product] .ptbl tr.on td:first-child{box-shadow:inset 2px 0 0 var(--lx-gold)}
+/* ---- R10 · 설정 스위치 · 몸무게 ---- */
+html.lx .sheet.lx[data-lx=settings] .sgrp{background:var(--lx-card)!important;border-radius:18px!important;box-shadow:inset 0 0 0 1px var(--lx-hair)}
+html.lx .sheet.lx[data-lx=settings] .sgrp>.mi{border-top:0!important;background:linear-gradient(var(--lx-hair),var(--lx-hair)) 18px 0/calc(100% - 18px) 1px no-repeat}
+html.lx .sheet.lx[data-lx=settings] .sgrp>.mi:first-child{background:none}
+html.lx .sheet.lx[data-lx=settings] .swi input{width:51px;height:31px;background:var(--lx-faint);transition:background-color .2s ease}
+html.lx .sheet.lx[data-lx=settings] .swi input::after{top:2px;left:2px;width:27px;height:27px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .28s var(--lx-ease)}
+html.lx .sheet.lx[data-lx=settings] .swi input:checked{background:var(--lx-accent)}
+html.lx .sheet.lx[data-lx=settings] .swi input:checked::after{transform:translateX(20px)}
+@supports selector(:has(*)){
+html.lx .sheet.lx[data-lx=settings] .seg.seg3{position:relative;background:var(--lx-raise)}
+html.lx .sheet.lx[data-lx=settings] .seg.seg3::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px)/3);border-radius:10px;background:var(--lx-seg-thumb);box-shadow:0 1px 2px rgba(27,25,21,.10),0 3px 8px -2px rgba(27,25,21,.14),inset 0 0 0 .5px var(--lx-hair);transition:transform .34s var(--lx-ease)}
+html.lx .sheet.lx[data-lx=settings] .seg.seg3:has(>button:nth-child(2)[aria-pressed=true])::before{transform:translateX(calc(100% + 4px))}
+html.lx .sheet.lx[data-lx=settings] .seg.seg3:has(>button:nth-child(3)[aria-pressed=true])::before{transform:translateX(calc(200% + 8px))}
+html.lx .sheet.lx[data-lx=settings] .seg.seg3>button{position:relative;z-index:1;background:none!important;box-shadow:none!important;transition:color .2s ease}
+html.lx .sheet.lx[data-lx=settings] .seg.seg3>button[aria-pressed=true]{color:var(--lx-ink)}
+}
+html.lx .sheet.lx[data-lx=weight] .wbig input{font:400 46px/1.1 var(--lx-serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+html.lx .sheet.lx[data-lx=weight] .wbig small{font-family:var(--lx-serif);font-style:italic;color:var(--lx-mute)}
+html.lx .sheet.lx[data-lx=weight] .wbig button{background:transparent;border-color:var(--lx-hair-2);font-weight:300;transition:transform .16s var(--lx-ease)}
+html.lx .sheet.lx[data-lx=weight] .wbig button:active{transform:scale(.94)}
+html.lx .sheet.lx[data-lx=weight] .wchart{--wc:var(--lx-accent)}
+html.lx .sheet.lx[data-lx=weight] :is(.wdelta,.feedcmp,.wsaved) b{font-family:var(--lx-mix);font-variant-numeric:lining-nums tabular-nums}
+/* ---- R11 · 완밥 · 약속 · 후기 · 고객센터 · 초대 · 사료 바꾸기 ---- */
+html.lx .sheet.lx[data-lx=rules] .rules.rl2{gap:0}
+html.lx .sheet.lx[data-lx=rules] .rules.rl2 li{padding:14px 0!important}
+html.lx .sheet.lx[data-lx=rules] .rules.rl2 li+li{border-top:1px solid var(--lx-hair)}
+html.lx .sheet.lx[data-lx=bowl] .bwme{background:radial-gradient(120% 90% at 0 0,rgba(212,182,124,.16),transparent 55%),linear-gradient(165deg,var(--lx-forest-hi),var(--lx-forest-lo));box-shadow:0 0 0 1px rgba(212,182,124,.28)}
+html.lx .sheet.lx[data-lx=bowl] .bwst b:not(.bwic){font-family:var(--lx-mix);font-weight:700;color:var(--lx-foil-solid);font-variant-numeric:lining-nums tabular-nums}
+html.lx .sheet.lx[data-lx=bowl] :is(.bwfire,.bwbolt){-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(17,26,20,.84)}
+html.lx .sheet.lx[data-lx=bowl] .bwcheer{position:relative;background:transparent;border-color:var(--lx-hair-2)}
+html.lx .sheet.lx[data-lx=bowl] .bwcheer::after{content:'';position:absolute;inset:-5px -2px}
+html.lx .sheet.lx[data-lx=bowl] .bwcheer[aria-pressed=true]{background:var(--lx-chip-on);border-color:var(--lx-chip-on-line);color:var(--lx-on-forest)}
+html.lx .sheet.lx[data-lx=review] .rvstars button{color:var(--lx-faint);transition:transform .16s var(--lx-ease)}
+html.lx .sheet.lx[data-lx=review] .rvstars button[aria-pressed=true]{color:var(--lx-gold)}
+html.lx .sheet.lx[data-lx=review] .rvstars button:active{transform:scale(.88)}
+html.lx .sheet.lx[data-lx=review] .rvlbl{color:var(--lx-gold)}
+html.lx .sheet.lx[data-lx=help] .faq{border-top:1px solid var(--lx-ink)}
+html.lx .sheet.lx[data-lx=help] .faq details{border-bottom-color:var(--lx-hair)}
+html.lx .sheet.lx[data-lx=help] .faq summary::before,html.lx .sheet.lx[data-lx=help] .faq summary::after{content:'';position:absolute;right:4px;top:50%;width:12px;height:12px;margin-top:-6px;border:0;color:var(--lx-gold);transform:none;transition:transform .28s var(--lx-ease)}
+html.lx .sheet.lx[data-lx=help] .faq summary::after{background:linear-gradient(currentColor,currentColor) 50% 50%/12px 1.5px no-repeat}
+html.lx .sheet.lx[data-lx=help] .faq summary::before{background:linear-gradient(currentColor,currentColor) 50% 50%/1.5px 12px no-repeat}
+html.lx .sheet.lx[data-lx=help] .faq details[open]:not(.shut) summary::before{transform:rotate(90deg)}
+html.lx .sheet.lx[data-lx=help] .faq details.shut summary::before{transform:none}
+html.lx .sheet.lx[data-lx=help] .qcard{background:var(--lx-card);box-shadow:inset 0 0 0 1px var(--lx-hair)}
+html.lx .sheet.lx[data-lx=invite] h3 .gold{font-family:var(--lx-mix);font-weight:600;color:var(--lx-gold)}
+html.lx .sheet.lx[data-lx=invite] .isum>div:not(.me2){background:var(--lx-card);box-shadow:inset 0 0 0 1px var(--lx-hair)}
+html.lx .sheet.lx[data-lx=invite] .isum .me2{background:linear-gradient(165deg,var(--lx-forest-hi),var(--lx-forest-lo));box-shadow:0 0 0 1px rgba(212,182,124,.28)}
+html.lx .sheet.lx[data-lx=invite] .isum b{font-family:var(--lx-mix);font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+html.lx .sheet.lx[data-lx=invite] .isum .me2 b{color:var(--lx-foil-solid)}
+html.lx .sheet.lx[data-lx=invite] .hn{background:transparent;color:var(--lx-gold);box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font:400 15px/1 var(--lx-serif);font-variant-numeric:lining-nums}
+html.lx .sheet.lx[data-lx=invite] .hs .get{background:var(--lx-gold-wash)}
+html.lx .sheet.lx[data-lx=invite] .isum2 b{font-family:var(--lx-mix)!important;font-weight:600;color:var(--lx-gold)}
+html.lx .sheet.lx[data-lx=invite] .codebox output{background:var(--lx-card);box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font-family:var(--lx-serif);font-weight:400;letter-spacing:.2em}
+html.lx .sheet.lx[data-lx=invite] .codebox button{border-color:var(--lx-gold-hair)}
+html.lx .sheet.lx[data-lx=mix] .mixt>div.on{background:var(--lx-gold-wash);box-shadow:inset 2px 0 0 var(--lx-gold)}
+html.lx .sheet.lx[data-lx=mix] .mixt .g{font-family:var(--lx-mix);font-variant-numeric:lining-nums tabular-nums}
+/* ---- R12 · 연말 결산 진행 막대 · 쪽 번호 ---- */
+html.lx .wrapx .wbars b{width:100%;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+html.lx .wrapx .wbars i.on b{transform:none}
+html.lx .wrapx .wbars i.cur b{animation:lxBar 4.8s linear forwards}
+@media (prefers-reduced-motion: reduce){html.lx .wrapx .wbars i.cur b{animation:none;transform:none}}
+html.lx .wrapx .lx-folio{position:relative;margin:12px 0 0;font:400 11px/1 var(--lx-serif);letter-spacing:.28em;color:rgba(243,237,225,.62);font-variant-numeric:lining-nums tabular-nums}
+html.lx .wrapx .wy{font-family:var(--lx-mix);font-weight:400;letter-spacing:-.01em}
+html.lx .wrapx .wn{font-family:var(--lx-mix);font-weight:400;letter-spacing:-.02em}
+html.lx .wrapx .wn small{font-family:var(--body);font-weight:600}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
@@ -2459,7 +2591,7 @@ const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="
 function openMenu(){
   const P=S.pet, cpns=(S.tickets?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0)+(S.freeBags?1:0);
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
-  $('drawer').innerHTML='<div class="dr-top"><button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+  $('drawer').innerHTML='<div class="dr-top">'+(LX?'<span class="lx-mast" aria-hidden="true">MANCHELIN</span>':'')+'<button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정<span aria-hidden="true"> ›</span></span></div></div>'+
     '<div class="mlist">'+item('product','pouch','맨슐랭 사료 정보','<b class="hint">급여량·성분</b>')+'</div>'+
     '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문·배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
@@ -3111,7 +3243,7 @@ function wrapOpen(){
     // 닫으면 연 버튼(결산 버튼·메뉴)으로 초점 돌려놓기
     syncInert();const r=wrapOpen.ret&&wrapOpen.ret.isConnected&&wrapOpen.ret.offsetParent!==null?wrapOpen.ret:$('wrapBtn');wrapOpen.ret=null;if(r&&r.offsetParent!==null)try{r.focus({preventScroll:true})}catch(e){}};
   const go=k=>{stop();i=Math.max(0,Math.min(sl.length-1,k));const s=sl[i];
-    el.innerHTML='<div class="wbars">'+sl.map((_,j)=>'<i class="'+(j<i?'on':j===i?'cur':'')+'"><b></b></i>').join('')+'</div>'+
+    el.innerHTML='<div class="wbars">'+sl.map((_,j)=>'<i class="'+(j<i?'on':j===i?'cur':'')+'"><b></b></i>').join('')+'</div>'+(LX?'<p class="lx-folio" aria-hidden="true">'+String(i+1).padStart(2,'0')+' / '+String(sl.length).padStart(2,'0')+'</p>':'')+
       '<button class="wclose" id="wrX" aria-label="닫기">✕</button><div class="wslide '+s.c+'" aria-live="polite">'+s.h+'</div>';
     $('wrX').onclick=shut;el.querySelectorAll('.cu').forEach(c=>countUp(c,180));
     // 장면이 바뀌며 초점이 있던 버튼이 사라지면 결산 창 자체로 (키보드·화면 읽기에서 길 잃지 않게)

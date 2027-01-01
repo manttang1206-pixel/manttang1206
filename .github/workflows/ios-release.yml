@@ -71,23 +71,70 @@ jobs:
           npm ci
           npx cap sync ios
 
-      - name: 앱 묶기 (archive · 자동 서명)
-        working-directory: app/ios/App
+      - name: 배포용 서명 준비 (인증서 · App Store 프로필)
+        working-directory: .
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        # 자동 서명은 등록된 아이폰이 없으면 개발용 프로필을 못 만들어 실패해요 → 배포 전용으로 직접 만들어요
         run: |
-          xcodebuild -version
+          S="$RUNNER_TEMP/sign"; mkdir -p "$S"
+          openssl req -new -newkey rsa:2048 -nodes -keyout "$S/key.pem" -out "$S/csr.pem" -subj "/CN=Manchelin CI/C=KR" 2>/dev/null
+          node tools/asc-sign.mjs create "$S/csr.pem" "$S"
+          . "$S/info.env"
+          echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
+          # 열쇠고리(keychain)에 인증서 + 개인 키 넣기
+          KP=$(openssl rand -hex 12); KC="$RUNNER_TEMP/sign.keychain-db"
+          openssl x509 -inform DER -in "$S/cert.cer" -out "$S/cert.pem"
+          L=""; openssl version | grep -q "^OpenSSL 3" && L="-legacy"
+          openssl pkcs12 -export $L -inkey "$S/key.pem" -in "$S/cert.pem" -name "Manchelin CI" -out "$S/sign.p12" -passout pass:"$KP"
+          security create-keychain -p "$KP" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KP" "$KC"
+          curl -fsSL -o "$S/wwdr.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer && security import "$S/wwdr.cer" -k "$KC" -T /usr/bin/codesign || true
+          security import "$S/sign.p12" -k "$KC" -P "$KP" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KP" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$KC"
+          rm -f "$S/key.pem" "$S/sign.p12"
+          # 프로필 설치
+          for D in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$D"; cp "$S/profile.mobileprovision" "$D/$PROFILE_UUID.mobileprovision"
+          done
+          # 앱 타깃만 수동 서명으로 (CI 안에서만 바꿔요 · 저장소 파일은 그대로)
+          python3 - "$PROFILE_NAME" <<'PY'
+          import re, sys
+          name = sys.argv[1]
+          p = 'app/ios/App/App.xcodeproj/project.pbxproj'
+          s = open(p).read()
+          def fix(m):
+              b = m.group(0)
+              if 'PRODUCT_BUNDLE_IDENTIFIER = kr.co.manchelin.app;' not in b: return b
+              b = re.sub(r'\n\s*(DEVELOPMENT_TEAM|PROVISIONING_PROFILE_SPECIFIER|"?CODE_SIGN_IDENTITY(\[sdk=iphoneos\*\])?"?) = [^;]*;', '', b)
+              return b.replace('CODE_SIGN_STYLE = Automatic;', 'CODE_SIGN_STYLE = Manual;\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";\n\t\t\t\tDEVELOPMENT_TEAM = 849YKPHX7R;\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "' + name + '";')
+          s2 = re.sub(r'buildSettings = \{.*?\n\t\t\t\};', fix, s, flags=re.S)
+          assert s2.count('CODE_SIGN_STYLE = Manual;') == 2, '앱 타깃 설정을 못 찾았어요'
+          open(p, 'w').write(s2)
+          e = 'app/ios/App/App/App.entitlements'
+          t = open(e).read().replace('<string>development</string>', '<string>production</string>')
+          assert '<string>production</string>' in t, '푸시 알림 설정을 못 찾았어요'
+          open(e, 'w').write(t)
+          print('앱 타깃 수동 서명 · 푸시 알림 production 으로 설정')
+          PY
+
+      - name: 앱 묶기 (archive · 배포 서명)
+        working-directory: app/ios/App
+        run: |
           echo "빌드 번호: $BUILD_NO"
           rc=0
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NO" \
+            CURRENT_PROJECT_VERSION="$BUILD_NO" \
             archive > "$RUNNER_TEMP/archive.log" 2>&1 || rc=$?
           grep -E "error:|Signing Identity|Provisioning Profile|ARCHIVE (SUCCEEDED|FAILED)" "$RUNNER_TEMP/archive.log" | sort -u | tail -40
           [ $rc -eq 0 ] || { tail -80 "$RUNNER_TEMP/archive.log"; exit $rc; }
+          codesign -d --entitlements :- "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" 2>/dev/null | grep -A1 aps-environment || true
 
       - name: 내보내기 + 애플에 올리기
         working-directory: app/ios/App
@@ -103,7 +150,9 @@ jobs:
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>$DEST</string>
             <key>teamID</key><string>$TEAM_ID</string>
-            <key>signingStyle</key><string>automatic</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>kr.co.manchelin.app</key><string>$PROFILE_NAME</string></dict>
             <key>uploadSymbols</key><true/>
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
@@ -130,4 +179,6 @@ jobs:
 
       - name: 열쇠 지우기
         if: always()
-        run: rm -rf "$RUNNER_TEMP/asc"
+        run: |
+          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/sign"
+          security delete-keychain "$RUNNER_TEMP/sign.keychain-db" 2>/dev/null || true

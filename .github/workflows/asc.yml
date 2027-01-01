@@ -15,7 +15,7 @@ on:
       cmd:
         description: '할 일'
         type: choice
-        options: [status, meta, shots]
+        options: [status, meta, shots, age, price]
         default: status
 
 jobs:

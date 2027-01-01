@@ -2,6 +2,8 @@
 //   node tools/asc.mjs status   — 지금 상태만 읽기 (앱·버전·빌드·글·스크린샷)
 //   node tools/asc.mjs meta     — 이름·부제·설명·키워드·홍보 문구·URL·카테고리·심사 메모 넣기
 //   node tools/asc.mjs shots    — 아이폰 6.9인치 스크린샷 올리기 (있던 것은 바꿔요)
+//   node tools/asc.mjs age      — 연령 등급 설문 (회원 게시물=예, 나머지 없음 · store/스토어_등록정보.md 기준)
+//   node tools/asc.mjs price    — 가격 무료 + 판매 국가 대한민국만
 // 필요한 환경 변수: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (GitHub Secrets) · 선택: ASC_DEMO_PASSWORD
 // 글 내용은 store/스토어_등록정보.md 에서 읽어요. 토스 자동결제가 꺼져 있으면(docs/config.js billing:false)
 // 설명에서 카드 등록·정기배송 문장을 '곧 열려요'로 바꾸고, 정기배송 스크린샷은 빼요 (애플 2.3.1)
@@ -181,6 +183,49 @@ async function meta() {
   });
 }
 
+async function age() {
+  const app = await findApp();
+  const info = await appInfo(app.id);
+  const ar = (await api('GET', '/v1/appInfos/' + info.id + '/ageRatingDeclaration')).data;
+  const skip = /^(ageRatingOverride|koreaAgeRatingOverride|gracRatingClassificationNumber|developerAgeRatingInfoUrl|kidsAgeBand)/;
+  const yes = new Set(['userGeneratedContent']);   // 완밥 인증 피드 (회원이 사진을 올려요)
+  const done = [], fail = [];
+  for (const k of Object.keys(ar.attributes)) {
+    if (skip.test(k)) continue;
+    const tries = yes.has(k) ? [true, 'INFREQUENT_OR_MILD'] : ['NONE', false];
+    let ok = false, last = '';
+    for (const v of tries) {
+      try { await api('PATCH', '/v1/ageRatingDeclarations/' + ar.id, { data: { type: 'ageRatingDeclarations', id: ar.id, attributes: { [k]: v } } }); done.push(k + '=' + v); ok = true; break; }
+      catch (e) { last = e.message.slice(-120); }
+    }
+    if (!ok) fail.push(k + ' (' + last + ')');
+  }
+  console.log('✅ 연령 등급 답변 ' + done.length + '개: ' + done.join(', '));
+  if (fail.length) console.log('❌ 못 넣은 항목: ' + fail.join(' / '));
+  await step('콘텐츠 권리 (다른 회사 콘텐츠 안 씀)', () => api('PATCH', '/v1/apps/' + app.id, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } }).then(() => ''));
+}
+
+async function price() {
+  const app = await findApp();
+  await step('가격: 무료', async () => {
+    const pp = await api('GET', '/v1/apps/' + app.id + '/appPricePoints?filter[territory]=KOR&limit=200');
+    const free = pp.data.find(x => Number(x.attributes.customerPrice) === 0);
+    if (!free) throw new Error('무료 가격 단계를 못 찾았어요');
+    await api('POST', '/v1/appPriceSchedules', {
+      data: { type: 'appPriceSchedules', relationships: { app: { data: { type: 'apps', id: app.id } }, baseTerritory: { data: { type: 'territories', id: 'KOR' } }, manualPrices: { data: [{ type: 'appPrices', id: '${p0}' }] } } },
+      included: [{ type: 'appPrices', id: '${p0}', attributes: { startDate: null }, relationships: { appPricePoint: { data: { type: 'appPricePoints', id: free.id } } } }],
+    });
+    return '기준 국가 대한민국';
+  });
+  await step('판매 국가: 대한민국만 (배송·결제가 국내만이라서)', async () => {
+    await api('POST', '/v2/appAvailabilities', {
+      data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: false }, relationships: { app: { data: { type: 'apps', id: app.id } }, territoryAvailabilities: { data: [{ type: 'territoryAvailabilities', id: '${kor}' }] } } },
+      included: [{ type: 'territoryAvailabilities', id: '${kor}', attributes: { available: true }, relationships: { territory: { data: { type: 'territories', id: 'KOR' } } } }],
+    });
+    return '';
+  });
+}
+
 async function shots() {
   const L = listing();
   const app = await findApp();
@@ -212,7 +257,7 @@ async function shots() {
 if (process.argv[1] && process.argv[1].endsWith('asc.mjs')) {
   const needKey = cmd !== 'preview';
   if (needKey && (!ASC_KEY_ID || !ASC_ISSUER_ID || !ASC_KEY_P8)) { console.log('❌ ASC_KEY_ID · ASC_ISSUER_ID · ASC_KEY_P8 가 필요해요 (GitHub Secrets)'); process.exit(1); }
-  const run = { status, preview: status, meta, shots }[cmd];
-  if (!run) { console.log('명령: status | preview | meta | shots'); process.exit(1); }
+  const run = { status, preview: status, meta, shots, age, price }[cmd];
+  if (!run) { console.log('명령: status | preview | meta | shots | age | price'); process.exit(1); }
   run().catch(e => { console.log('❌ ' + e.message); process.exit(1); });
 }

@@ -1,0 +1,119 @@
+name: 아이폰 앱 애플에 올리기
+
+# 손으로 실행해요: gh workflow run ios-release.yml --ref add-app-prototype
+# 애플 App Store Connect API 키로 서명까지 자동으로 하고, App Store Connect(TestFlight)에 올려요.
+# 올린 뒤 10~30분 지나면 App Store Connect → 앱 → TestFlight 에 빌드가 보여요.
+#
+# 필요한 GitHub Secrets (대표님 맥에서 gh secret set 으로 넣어요 — 채팅에 붙여 넣지 않기):
+#   ASC_KEY_ID     API 키 ID (영문·숫자 10자리)
+#   ASC_ISSUER_ID  발급자 ID (App Store Connect → 사용자 및 액세스 → 통합 → App Store Connect API 맨 위)
+#   ASC_KEY_P8     AuthKey_XXXXXXXXXX.p8 파일 내용 그대로
+# ⚠ API 키 권한은 '관리자(Admin)'여야 해요. 그래야 배포용 인증서를 애플 쪽에서 자동으로 만들어 써요.
+# 팀 ID(849YKPHX7R)와 앱 ID(kr.co.manchelin.app)는 비밀이 아니라 여기 적어 둬요.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: '애플에 올리기 (끄면 서명된 ipa 파일만 만들어요)'
+        type: boolean
+        default: true
+
+concurrency: ios-release
+
+jobs:
+  release:
+    runs-on: macos-26          # Xcode 26 — 2026년 4월부터 애플은 iOS 26 SDK로 만든 앱만 받아요
+    timeout-minutes: 60
+    env:
+      TEAM_ID: 849YKPHX7R
+      BUILD_NO: ${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 애플 API 키 준비
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ]; then
+            echo "::error::GitHub Secrets에 ASC_KEY_ID · ASC_ISSUER_ID · ASC_KEY_P8 이 있어야 해요 (운영_인수인계.md '아이폰 출시' 참고)"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+          grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" || { echo "::error::ASC_KEY_P8 내용이 .p8 파일 형식이 아니에요"; exit 1; }
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 패키지 설치 + 앱에 설정 반영
+        run: |
+          npm ci
+          npx cap sync ios
+
+      - name: 앱 묶기 (archive · 자동 서명)
+        working-directory: app/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild -version
+          echo "빌드 번호: $BUILD_NO"
+          rc=0
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NO" \
+            archive > "$RUNNER_TEMP/archive.log" 2>&1 || rc=$?
+          grep -E "error:|Signing Identity|Provisioning Profile|ARCHIVE (SUCCEEDED|FAILED)" "$RUNNER_TEMP/archive.log" | sort -u | tail -40
+          [ $rc -eq 0 ] || { tail -80 "$RUNNER_TEMP/archive.log"; exit $rc; }
+
+      - name: 내보내기 + 애플에 올리기
+        working-directory: app/ios/App
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          DEST: ${{ inputs.upload && 'upload' || 'export' }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>$DEST</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          set -o pipefail
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/out" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tail -40
+          ls -la "$RUNNER_TEMP/out" || true
+          if [ "$DEST" = "upload" ]; then
+            echo "### 애플에 올렸어요 (빌드 $BUILD_NO)" >> "$GITHUB_STEP_SUMMARY"
+            echo "10~30분 뒤 App Store Connect → 맨슐랭 → TestFlight 에 보여요." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: ipa 파일 보관 (올리기를 껐을 때)
+        if: ${{ !inputs.upload }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: manchelin-ios-ipa
+          path: ${{ runner.temp }}/out/*.ipa
+          retention-days: 14
+
+      - name: 열쇠 지우기
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"

@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26          # 애플에 올릴 때와 같은 Xcode 26으로 점검
     timeout-minutes: 40
     defaults:
       run:

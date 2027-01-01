@@ -12,6 +12,10 @@ name: 아이폰 앱 애플에 올리기
 # 팀 ID(849YKPHX7R)와 앱 ID(kr.co.manchelin.app)는 비밀이 아니라 여기 적어 둬요.
 
 on:
+  # store/apple-build.txt 를 바꿔 올리면 자동으로 애플에 올려요
+  push:
+    branches: [add-app-prototype]
+    paths: ['store/apple-build.txt']
   workflow_dispatch:
     inputs:
       upload:
@@ -80,7 +84,7 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          DEST: ${{ inputs.upload && 'upload' || 'export' }}
+          DEST: ${{ (github.event_name == 'push' || inputs.upload) && 'upload' || 'export' }}
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -107,7 +111,7 @@ jobs:
           fi
 
       - name: ipa 파일 보관 (올리기를 껐을 때)
-        if: ${{ !inputs.upload }}
+        if: ${{ github.event_name != 'push' && !inputs.upload }}
         uses: actions/upload-artifact@v4
         with:
           name: manchelin-ios-ipa

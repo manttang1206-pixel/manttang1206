@@ -6,6 +6,10 @@ name: App Store 정보 채우기
 # 필요한 GitHub Secrets: ASC_KEY_ID · ASC_ISSUER_ID · ASC_KEY_P8 (아이폰 앱 올리기와 같은 키) · 선택 ASC_DEMO_PASSWORD
 # 웹에서만 되는 것: 앱 만들기, 가격(무료)·판매 국가, 앱 개인정보 보호 설문, 연령 등급 설문, 심사 제출 버튼
 on:
+  # store/apple-run.txt 첫 줄에 할 일(status·meta·shots)을 적어 올리면 자동으로 실행돼요
+  push:
+    branches: [add-app-prototype]
+    paths: ['store/apple-run.txt']
   workflow_dispatch:
     inputs:
       cmd:
@@ -23,10 +27,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: App Store Connect (${{ inputs.cmd }})
+      - name: App Store Connect
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_DEMO_PASSWORD: ${{ secrets.ASC_DEMO_PASSWORD }}
-        run: node tools/asc.mjs ${{ inputs.cmd }} | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          CMD="${{ inputs.cmd }}"
+          [ -n "$CMD" ] || CMD=$(head -1 store/apple-run.txt | tr -cd 'a-z ')
+          for c in $CMD; do echo "## $c"; node tools/asc.mjs "$c" | tee -a "$GITHUB_STEP_SUMMARY"; done

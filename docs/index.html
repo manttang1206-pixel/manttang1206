@@ -1584,6 +1584,8 @@ html.lx .sheet.lx[data-lx=invite] .hs .get{background:var(--lx-gold-wash)}
 html.lx .sheet.lx[data-lx=invite] .isum2 b{font-family:var(--lx-mix)!important;font-weight:600;color:var(--lx-gold)}
 html.lx .sheet.lx[data-lx=invite] .codebox output{background:var(--lx-card);box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font-family:var(--lx-serif);font-weight:400;letter-spacing:.2em}
 html.lx .sheet.lx[data-lx=invite] .codebox button{border-color:var(--lx-gold-hair)}
+html.lx .sheet.lx[data-lx=invite] .codebox output{white-space:nowrap;overflow:hidden}
+@media (max-width:374px){html.lx .sheet.lx[data-lx=invite] .codebox output{letter-spacing:.08em}}
 html.lx .sheet.lx[data-lx=mix] .mixt>div.on{background:var(--lx-gold-wash);box-shadow:inset 2px 0 0 var(--lx-gold)}
 html.lx .sheet.lx[data-lx=mix] .mixt .g{font-family:var(--lx-mix);font-variant-numeric:lining-nums tabular-nums}
 /* ---- R12 · 연말 결산 진행 막대 · 쪽 번호 ---- */
@@ -3705,7 +3707,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.0352"</script>
+<script>window.MANCHELIN_BUILD="0102.0356"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

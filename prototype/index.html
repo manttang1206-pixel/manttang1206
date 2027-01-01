@@ -1556,6 +1556,9 @@ html.lx .sheet.lx[data-lx=invite] .isum2 b{font-family:var(--lx-mix)!important;f
 html.lx .sheet.lx[data-lx=invite] .codebox output{background:var(--lx-card);box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font-family:var(--lx-serif);font-weight:400;letter-spacing:.2em}
 html.lx .sheet.lx[data-lx=invite] .codebox button{border-color:var(--lx-gold-hair)}
 html.lx .sheet.lx[data-lx=room] .bigcode{background:var(--lx-card);border:0!important;box-shadow:inset 0 0 0 1px var(--lx-gold-hair);font-family:var(--lx-serif);font-weight:400;letter-spacing:.3em;padding-left:.3em;color:var(--lx-ink)}
+/* 줄바꿈 다듬기 (지원하는 폰만, 나머지는 그대로) */
+html.lx .sheet.lx h3{text-wrap:balance}
+html.lx .sheet.lx .lead{text-wrap:pretty}
 /* 메뉴 열 때 묶음이 차례로 떠오름 (사업자 정보·약관 줄은 제외) */
 html.lx #dscrim:not([hidden]) #drawer>:is(.me,.mlist){animation:lxIn .42s var(--lx-ease) backwards}
 html.lx #dscrim:not([hidden]) #drawer>.me{animation-delay:.06s}

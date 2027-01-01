@@ -1,2 +1,2 @@
-meta age price status
-# 첫 줄: 할 일 (status · meta · shots · age · price, 여러 개면 띄어쓰기). 바꿔서 올리면 App Store 정보 채우기가 실행돼요
+submit
+# 첫 줄 명령을 차례로 실행해요 (status meta shots age price submit)

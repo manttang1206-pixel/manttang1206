@@ -32,6 +32,13 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -40
           exit ${PIPESTATUS[0]}
+      - name: 실제 아이폰용(Release)으로도 컴파일 (서명 없이)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO build | tail -5
+          exit ${PIPESTATUS[0]}
       - name: 개인정보 매니페스트·한국어 문구가 앱에 들어갔는지 확인
         working-directory: app/ios/App
         run: |

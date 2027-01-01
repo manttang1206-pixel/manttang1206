@@ -664,7 +664,7 @@ h1,h2,h3,.cue p,.pet .d,.sheet h3,.invite h3,.back h3,.runout .ro-h,.subcard .bi
 .cardrow,.oi{box-shadow:none;background:var(--raise)}
 .subpromo{border:0!important}
 .field input,.field select{border-color:var(--line);background:var(--surface);border-radius:12px;padding:15px 16px;transition:border-color .2s,box-shadow .2s}
-.field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent)}
+.field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,145,79,.18);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent)}
 .field label,.flab{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
 .pick button,.tags button{border-color:var(--line);font-weight:500}
 .pick button[aria-pressed="true"],.tags button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
@@ -737,7 +737,7 @@ body:has(#scrim:not([hidden])) :is(#home,#bar) *,body:has(#dscrim:not([hidden]))
 #home.stagger>section:not([hidden]){animation:rise .55s var(--ease) both}
 #home.stagger>section:nth-of-type(2){animation-delay:.04s}#home.stagger>section:nth-of-type(3){animation-delay:.08s}#home.stagger>section:nth-of-type(4){animation-delay:.12s}#home.stagger>section:nth-of-type(5){animation-delay:.16s}#home.stagger>section:nth-of-type(6){animation-delay:.2s}#home.stagger>section:nth-of-type(n+7){animation-delay:.24s}
 /* 하단 주문 바: 반투명 */
-.bar{background:linear-gradient(to top,var(--bg) 62%,color-mix(in srgb,var(--bg) 0%,transparent));-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+.bar{background:linear-gradient(to top,var(--bg) 62%,transparent);background:linear-gradient(to top,var(--bg) 62%,color-mix(in srgb,var(--bg) 0%,transparent));-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
 /* 홈 머리 */
 .av{border:0;box-shadow:0 0 0 1px var(--line),0 8px 20px -10px rgba(30,26,23,.35)}
 .pet .a{letter-spacing:0}
@@ -753,7 +753,7 @@ body:has(#scrim:not([hidden])) :is(#home,#bar) *,body:has(#dscrim:not([hidden]))
 .drawer{box-shadow:-20px 0 50px -20px rgba(0,0,0,.25)}
 .me{border-radius:20px}
 .mi{font-weight:500}
-.toast{background:color-mix(in srgb,var(--ink) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:500}
+.toast{background:var(--ink);background:color-mix(in srgb,var(--ink) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:500}
 /* ===== toss-style layer: 여백, 가독성, 직관성 ===== */
 :root{
   --bg:#F2F3F0; --surface:#FFFFFF; --raise:#F4F5F2; --ink:#1A1D1A; --muted:#646A63; --faint:#B7BCB5; --line:#ECEEEA; --gold:#86672F;
@@ -1168,7 +1168,7 @@ html{transition:background-color .25s}
 .bwgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bwi{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .bwph{position:relative;aspect-ratio:1;background:var(--raise)}.bwph img{width:100%;height:100%;object-fit:cover;display:block}
-.bwfire,.bwbolt{position:absolute;top:8px;left:8px;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(21,33,25,.78);color:var(--gold-g);backdrop-filter:blur(6px)}
+.bwfire,.bwbolt{position:absolute;top:8px;left:8px;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(21,33,25,.78);color:var(--gold-g);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .bwbolt{left:auto;right:44px}
 .bwdot{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(21,33,25,.55);color:#fff;font-size:18px;line-height:1}
 .bwi figcaption{padding:9px 11px 4px;display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -3291,7 +3291,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="1231.2221"</script>
+<script>window.MANCHELIN_BUILD="0101.1554"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

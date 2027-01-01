@@ -29,7 +29,7 @@ export function listing() {
     return (end < 0 ? body : body.slice(0, end)).trim();
   };
   const billing = /billing:\s*true/.test(fs.readFileSync(path.join(ROOT, 'docs/config.js'), 'utf8'));
-  let description = sec('설명 (공통)');
+  let description = sec('설명 (공통)').replace(/<!--[\s\S]*?-->\n?/g, '');
   if (!billing) {
     const rep = (a, b) => { if (!description.includes(a)) throw new Error('설명에서 바꿀 문장을 못 찾았어요: ' + a.slice(0, 30)); description = description.replace(a, b); };
     rep('카드를 처음 한 번만 등록하면, 다음부터는 [주문하기] → [결제하기] 두 번이면 끝나요.\n카카오페이·네이버페이·토스페이로도 결제할 수 있어요.',
@@ -40,6 +40,7 @@ export function listing() {
     rep('카드 번호는 토스페이먼츠에만 안전하게 보관되고, 결제 금액은 서버에서 계산해요.',
       '결제는 토스페이먼츠로 안전하게 처리되고, 결제 금액은 서버에서 계산해요.');
   }
+  description = description.replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').replace(/ {2,}/g, ' ');   // 애플은 설명에 이모지를 못 넣어요
   const en = md.slice(md.indexOf('### 영문판'));
   let notes = en.slice(en.indexOf('```') + 3, en.indexOf('```', en.indexOf('```') + 3)).trim();
   notes = notes.replace('Password: (enter here)', 'Password: see "Sign-in information" above');
@@ -187,21 +188,28 @@ async function age() {
   const app = await findApp();
   const info = await appInfo(app.id);
   const ar = (await api('GET', '/v1/appInfos/' + info.id + '/ageRatingDeclaration')).data;
+  // 애플은 모든 질문을 한 번에 받아요. 답: 회원 게시물(완밥 인증 피드)만 '예', 나머지는 모두 '없음/아니요'
   const skip = /^(ageRatingOverride|koreaAgeRatingOverride|gracRatingClassificationNumber|developerAgeRatingInfoUrl|kidsAgeBand)/;
-  const yes = new Set(['userGeneratedContent']);   // 완밥 인증 피드 (회원이 사진을 올려요)
-  const done = [], fail = [];
-  for (const k of Object.keys(ar.attributes)) {
-    if (skip.test(k)) continue;
-    const tries = yes.has(k) ? [true, 'INFREQUENT_OR_MILD'] : ['NONE', false];
-    let ok = false, last = '';
-    for (const v of tries) {
-      try { await api('PATCH', '/v1/ageRatingDeclarations/' + ar.id, { data: { type: 'ageRatingDeclarations', id: ar.id, attributes: { [k]: v } } }); done.push(k + '=' + v); ok = true; break; }
-      catch (e) { last = e.message.slice(-120); }
+  const ENUM = /References|contests|Simulated|Weapons|Themes|Information|Humor|Nudity|Fantasy|Realistic|Sadistic/;
+  const a = {};
+  for (const k of Object.keys(ar.attributes)) if (!skip.test(k)) a[k] = ENUM.test(k) ? 'NONE' : false;
+  a.userGeneratedContent = true;
+  for (let i = 0; i < 40; i++) {
+    try {
+      await api('PATCH', '/v1/ageRatingDeclarations/' + ar.id, { data: { type: 'ageRatingDeclarations', id: ar.id, attributes: a } });
+      console.log('✅ 연령 등급 설문 ' + Object.keys(a).length + '개 답변 (회원 게시물=예, 나머지 없음)');
+      break;
+    } catch (e) {
+      const m = e.message;
+      const k = (m.match(/attribute '(\w+)'/) || m.match(/'(\w+)'\. Expected/) || [])[1];
+      if (k && /Expected one of/.test(m)) { a[k] = 'NONE'; continue; }
+      if (k && /boolean/i.test(m)) { a[k] = false; continue; }
+      if (k && /must provide a value/i.test(m)) { a[k] = ENUM.test(k) ? 'NONE' : false; continue; }
+      const bad = (m.match(/'(\w+)'/) || [])[1];
+      if (bad && bad in a && /not (allowed|valid)|unknown|does not/i.test(m)) { delete a[bad]; continue; }
+      console.log('❌ 연령 등급 — ' + m.slice(0, 400)); break;
     }
-    if (!ok) fail.push(k + ' (' + last + ')');
   }
-  console.log('✅ 연령 등급 답변 ' + done.length + '개: ' + done.join(', '));
-  if (fail.length) console.log('❌ 못 넣은 항목: ' + fail.join(' / '));
   await step('콘텐츠 권리 (다른 회사 콘텐츠 안 씀)', () => api('PATCH', '/v1/apps/' + app.id, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } }).then(() => ''));
 }
 
@@ -218,11 +226,14 @@ async function price() {
     return '기준 국가 대한민국';
   });
   await step('판매 국가: 대한민국만 (배송·결제가 국내만이라서)', async () => {
+    const all = [];
+    let url = '/v1/territories?limit=200';
+    while (url) { const j = await api('GET', url); all.push(...j.data.map(x => x.id)); url = j.links && j.links.next ? j.links.next.replace('https://api.appstoreconnect.apple.com', '') : null; }
     await api('POST', '/v2/appAvailabilities', {
-      data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: false }, relationships: { app: { data: { type: 'apps', id: app.id } }, territoryAvailabilities: { data: [{ type: 'territoryAvailabilities', id: '${kor}' }] } } },
-      included: [{ type: 'territoryAvailabilities', id: '${kor}', attributes: { available: true }, relationships: { territory: { data: { type: 'territories', id: 'KOR' } } } }],
+      data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: false }, relationships: { app: { data: { type: 'apps', id: app.id } }, territoryAvailabilities: { data: all.map(t => ({ type: 'territoryAvailabilities', id: '${' + t + '}' })) } } },
+      included: all.map(t => ({ type: 'territoryAvailabilities', id: '${' + t + '}', attributes: { available: t === 'KOR' }, relationships: { territory: { data: { type: 'territories', id: t } } } })),
     });
-    return '';
+    return '전체 ' + all.length + '개 국가 중 대한민국만';
   });
 }
 

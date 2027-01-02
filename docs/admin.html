@@ -269,7 +269,7 @@ td.wrap2{white-space:normal;min-width:160px}
     <section id="tab-coupons" hidden>
       <div class="cpmk">
         <div><b>명함 쿠폰 번호 만들기</b><p>번호 1개 = 명함 1장. 가입할 때 넣으면 30,000원 쿠폰(1만원 × 3장)과 스탬프 1개가 들어가요. 번호마다 <b>한 번만</b> 쓸 수 있어요.</p></div>
-        <label>몇 개<input id="cpN" type="number" min="1" max="2000" value="100"></label>
+        <label>몇 개<input id="cpN" type="number" min="1" max="1000" value="100"></label>
         <label>이름 (예: 1차 명함)<input id="cpB" type="text" maxlength="40" placeholder="1차 명함"></label>
         <button class="btn" id="cpMake">만들고 엑셀 받기</button>
       </div>
@@ -295,6 +295,8 @@ const payLabel=o=>PAYLABEL[(o.discounts||{}).method]||(o.payment_key?'카드':''
 const SHIPPABLE=['paid','preparing','shipped','delivered'];
 const STATUS={pending:'결제 대기',paid:'결제 완료',preparing:'배송 준비',shipped:'배송 중',delivered:'배송 완료',canceled:'취소',refunded:'환불'};
 const COURIERS=['CJ대한통운','우체국택배','롯데택배','한진택배','로젠택배'];
+// 엑셀에 적힌 택배사 이름을 목록 이름으로 ('CJ대한통운(주)', '우체국' 등)
+const courierN=v=>{v=String(v||'').replace(/\s/g,'');if(!v)return '';if(/CJ|대한통운/i.test(v))return 'CJ대한통운';if(/우체국|우편/.test(v))return '우체국택배';if(/롯데/.test(v))return '롯데택배';if(/한진/.test(v))return '한진택배';if(/로젠/.test(v))return '로젠택배';return v};
 const WORRY=['눈물 자국','피부 · 가려움','알레르기','소화 · 변 상태','입이 짧아요','체중 관리','털 빠짐'];
 let sb=null, Q=[], C=[], O=[], F={channel:'',stage:'',mkt:'',worry:'',ostatus:''}, photoCache={};
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
@@ -349,21 +351,26 @@ function keepDrafts(fn){
   if(keep.length)window.scrollTo(window.scrollX,y);
 }
 function watch(){if(MOCK||timer)return;timer=setInterval(()=>{if(document.visibilityState==='visible')load(true)},30000)}
+// 서버는 한 번에 1000줄까지만 줘요 → 1000줄씩 끝까지 나눠 받아요 (고객·주문이 1000을 넘어도 안 잘리게)
+async function fetchAll(mk){let out=[];for(let i=0;i<200000;i+=1000){const r=await mk().range(i,i+999);if(r.error)return r;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)break}return {data:out,error:null}}
 async function load(quiet){
-  const [c,o]=await Promise.all([sb.from('admin_customer_list_active').select('*').order('created_at',{ascending:false}),
-    sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000)]);
-  if(c.error||o.error){toast('불러오지 못했어요: '+((c.error||o.error).message));return}
+  const [c,o,q]=await Promise.all([fetchAll(()=>sb.from('admin_customer_list_active').select('*').order('created_at',{ascending:false}).order('id')),
+    fetchAll(()=>sb.from('orders').select('*').order('created_at',{ascending:false}).order('id')),
+    fetchAll(()=>sb.from('inquiries').select('*').order('created_at',{ascending:false}).order('id'))]);
+  if(c.error||o.error){toast('불러오지 못했어요: '+((c.error||o.error).message));return false}
   C=c.data;O=o.data;
-  const q=await sb.from('inquiries').select('*').order('created_at',{ascending:false}).limit(300);Q=q.error?[]:q.data;
+  // 문의를 못 불러오면 지난 목록을 그대로 둬요 (비우면 '문의 없음'으로 보였다가 다음에 전부 '새 문의'로 떠요)
+  if(q.error){if(!quiet)toast('문의를 불러오지 못했어요: '+q.error.message)}else Q=q.data;
   const paid=O.filter(x=>SHIPPABLE.includes(x.status)).length;
   if(quiet&&lastPaid!==null&&paid>lastPaid){toast('🔔 새 주문 '+(paid-lastPaid)+'건이 들어왔어요');document.title='(새 주문) 맨슐랭 관리자'}
   const openQ=new Set(Q.filter(x=>!x.answer).map(x=>x.id)),newQ=lastQ?[...openQ].filter(id=>!lastQ.has(id)).length:0;
   if(quiet&&newQ){toast('💬 새 문의 '+newQ+'건이 들어왔어요');if(!/새 주문/.test(document.title))document.title='(새 문의) 맨슐랭 관리자'}
   lastQ=openQ;
-  lastPaid=paid;if(quiet)keepDrafts(show);else show();watch();loadReviews().catch(()=>{});if(BW_ONLY)loadBowls().catch(()=>{});
+  lastPaid=paid;keepDrafts(show);watch();loadReviews().catch(()=>{});if(BW_ONLY)loadBowls().catch(()=>{});return true
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')document.title='맨슐랭 관리자'});
-$('refresh').onclick=()=>MOCK?(mockData(),show(),toast('새로고침했어요')):load().then(()=>toast('새로고침했어요'));
+// 다른 창(카톡·택배사)에 갔다 오면 바로 최신으로 (그 사이 고객이 취소했을 수 있어요)
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){document.title='맨슐랭 관리자';if(!MOCK&&sb&&C&&C.length>=0&&$('app')&&!$('app').hidden)load(true)}});
+$('refresh').onclick=()=>MOCK?(mockData(),show(),toast('새로고침했어요')):load().then(ok=>{if(ok)toast('새로고침했어요')});
 $('logout').onclick=async()=>{if(sb)await sb.auth.signOut();location.href=location.pathname};
 
 // ---------- 화면 ----------
@@ -373,7 +380,7 @@ function renderKpis(){
   const todo=O.filter(o=>['paid','preparing'].includes(o.status)).length, subN=C.filter(c=>c.subscription&&c.subscription.active).length;
   const k=[['보낼 주문',todo+'건',todo?'눌러서 보내기 →':'모두 보냈어요','orders'],['전체 가입',C.length+'명','이번 주 +'+C.filter(c=>new Date(c.created_at)>week).length],
     ['회원 (3봉 이상)',mem+'명',C.length?Math.round(mem/C.length*100)+'% 전환':''],
-    ['첫 주문 전',C.filter(c=>!c.stamps).length+'명','주문 유도 필요'],
+    ['첫 주문 전',C.filter(c=>!c.order_count).length+'명','주문 유도 필요'],
     ['알림 동의',C.filter(c=>c.marketing).length+'명','문자·알림톡 발송 가능'],
     ['누적 매출',won(paid.reduce((s,o)=>s+o.amount,0)),paid.reduce((s,o)=>s+o.qty,0)+'봉 판매']];
   if(subN)k.push(['정기배송',subN+'명','']);
@@ -395,7 +402,7 @@ function filtered(){
   return C.filter(c=>{const pets=c.pets||[];
     if(q&&![c.name,c.phone,...pets.map(p=>p.name)].join(' ').toLowerCase().replace(/-/g,'').includes(q.replace(/-/g,'')))return false;
     if(F.channel&&c.channel!==F.channel)return false;
-    if(F.stage==='none'&&c.stamps)return false; if(F.stage==='stamp'&&!(c.stamps>0&&c.stamps<3))return false; if(F.stage==='member'&&c.stamps<3)return false;
+    if(F.stage==='none'&&c.order_count)return false; if(F.stage==='stamp'&&!(c.stamps>0&&c.stamps<3))return false; if(F.stage==='member'&&c.stamps<3)return false;
     if(F.mkt==='y'&&!c.marketing)return false; if(F.mkt==='n'&&c.marketing)return false;
     if(F.worry&&!pets.some(p=>(p.worries||[]).includes(F.worry)))return false;
     return true})}
@@ -427,7 +434,7 @@ function detail(id){
     '<div class="box"><h3>주문 '+myO.length+'건 · '+won(c.total_paid)+'</h3>'+(myO.length?myO.map(o=>'<div class="kv"><span class="num">'+ymd(o.created_at)+'</span><div>'+o.qty+'봉 · '+won(o.amount)+' · '+STATUS[o.status]+(o.tracking_no?' · '+esc(o.courier||'')+' '+esc(o.tracking_no):'')+'</div></div>').join(''):'<div style="color:var(--muted)">아직 주문이 없어요</div>')+'</div>'+
     '<div class="box"><h3>폰 분실 · 계정 옮기기</h3><div style="color:var(--muted);font-size:13px;line-height:1.5">고객이 폰을 잃어버렸을 때만 써요. <b>전화로 본인 확인</b>(이름·주소·최근 주문)을 한 뒤 코드를 만들어 문자로 보내주세요. 고객은 새 폰 첫 화면의 [다른 폰에서 쓰던 계정이 있어요]에 넣으면 돼요. 코드는 24시간, 1번만 쓸 수 있어요.</div>'+
       '<div id="trOut" style="margin-top:10px"></div><button class="btn sm" id="trMake" style="margin-top:8px">옮기기 코드 만들기</button></div>'+
-    '<div class="box"><h3>탈퇴 처리 (고객 요청)</h3><div style="color:var(--muted);font-size:13px;line-height:1.5">고객이 앱 없이 <b>전화·카톡·이메일로 탈퇴를 요청</b>했을 때만 써요. <b>본인 확인</b>(이름·주소·최근 주문) 뒤 누르면 앱의 [회원 탈퇴]와 똑같이 지워져요: 보호자·아이 정보와 사진, 쿠폰·스탬프, 카드·정기배송, 완밥·후기, 알림 기기. 주문·결제 기록(5년)과 1:1 문의(3년)는 법에 따라 이름 없이 남아요. <b>되돌릴 수 없어요.</b></div>'+
+    '<div class="box"><h3>탈퇴 처리 (고객 요청)</h3><div style="color:var(--muted);font-size:13px;line-height:1.5">고객이 앱 없이 <b>전화·카톡·이메일로 탈퇴를 요청</b>했을 때만 써요. <b>본인 확인</b>(이름·주소·최근 주문) 뒤 누르면 앱의 [회원 탈퇴]와 똑같이 지워져요: 보호자·아이 정보와 사진, 쿠폰·스탬프, 카드·정기배송, 완밥·후기, 알림 기기. 주문·결제·배송 기록(5년, 받는 분 정보 포함)과 1:1 문의(3년)는 전자상거래법에 따라 보관한 뒤 지워요. <b>되돌릴 수 없어요.</b></div>'+
       '<button class="btn ghost sm" id="erGo" style="margin-top:8px;color:var(--warn)">탈퇴 처리하기</button></div>';
   $('dscrim').hidden=false;$('pClose').onclick=()=>$('dscrim').hidden=true;loadPhotos($('panel'));
   $('trMake').onclick=async()=>{if(!confirm(c.name+'님 본인 확인을 마쳤나요?'))return;const b=$('trMake');b.disabled=true;
@@ -466,7 +473,7 @@ function renderOrders(){renderBdays();renderFails();
   $('oBody').innerHTML=L.length?L.map(o=>{const c=byId[o.customer_id]||{},a=o.addr_snapshot||c;return '<tr class="ordrow" data-id="'+o.id+'"><td class="num">'+ymd(o.created_at)+'</td><td><b>'+esc(a.name||c.name||'-')+'</b><br><span class="num" style="color:var(--muted);font-size:12px">'+esc(a.phone||'')+'</span></td><td class="num">'+o.qty+'봉</td><td class="num">'+won(o.amount)+'</td><td class="wrap2">'+esc((a.addr||'')+' '+(a.addr2||''))+'</td><td>'+(o.is_subscription?'<span class="pill ok">정기</span>':'일반')+'<br><span style="font-size:12px;color:var(--muted)">'+payLabel(o)+'</span></td>'+
     (SHIPPABLE.includes(o.status)?'<td><select data-k="status">'+SHIPPABLE.map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STATUS[k]+'</option>').join('')+'</select></td>'
       :'<td><span class="pill '+(o.status==='refunded'?'warn':'')+'">'+STATUS[o.status]+'</span>'+(o.refund_reason?'<br><span style="font-size:12px;color:var(--muted)">'+esc(o.refund_reason)+'</span>':'')+'</td>')+
-    '<td><select data-k="courier"><option value="">택배사</option>'+COURIERS.map(x=>'<option'+(o.courier===x?' selected':'')+'>'+x+'</option>').join('')+'</select> <input data-k="tracking_no" placeholder="송장번호" value="'+esc(o.tracking_no||'')+'" inputmode="numeric"></td>'+
+    '<td><select data-k="courier"><option value="">택배사</option>'+(o.courier&&!COURIERS.includes(o.courier)?'<option selected>'+esc(o.courier)+'</option>':'')+COURIERS.map(x=>'<option'+(o.courier===x?' selected':'')+'>'+x+'</option>').join('')+'</select> <input data-k="tracking_no" placeholder="송장번호" value="'+esc(o.tracking_no||'')+'" inputmode="numeric"></td>'+
     '<td style="white-space:nowrap">'+(SHIPPABLE.includes(o.status)?'<button class="btn sm" data-save>저장</button> <button class="btn ghost sm" data-refund style="color:var(--warn)">환불</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="9" class="empty">주문이 없어요</td></tr>';
   $('oBody').querySelectorAll('tr[data-id]').forEach(r=>{
     r.onclick=e=>{if(e.target.closest('select,input,button'))return;detail((O.find(o=>o.id===r.dataset.id)||{}).customer_id)};
@@ -482,7 +489,9 @@ function renderOrders(){renderBdays();renderFails();
     const sv=r.querySelector('[data-save]');
     if(sv)sv.onclick=async()=>{const o=O.find(x=>x.id===r.dataset.id);const v={};r.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=el.value||null);
       if(v.tracking_no&&v.status!=='delivered')v.status='shipped';
-      if(!MOCK){const res=await sb.from('orders').update(v).eq('id',o.id);if(res.error)return toast('저장하지 못했어요: '+res.error.message)}
+      if(!MOCK){sv.disabled=true;const res=await sb.from('orders').update(v).eq('id',o.id).in('status',SHIPPABLE).select('id');sv.disabled=false;
+        if(res.error)return toast('저장하지 못했어요: '+res.error.message);
+        if(!res.data||!res.data.length){toast('그 사이 취소·환불된 주문이라 저장하지 않았어요. 목록을 새로 불러올게요');return load()}}
       Object.assign(o,v);renderOrders();renderKpis();toast('저장했어요'+(v.tracking_no?' · 배송 중으로 바뀌었어요':''))}});
 }
 function renderDormant(){
@@ -603,7 +612,8 @@ async function loadBowls(){
       '<div class="act"><button class="btn sm'+(b.hidden?'':' ghost')+'" data-bh="'+b.id+'">'+(b.hidden?'다시 보이기':'숨기기')+'</button><button class="btn ghost sm" data-bd="'+b.id+'" style="color:var(--warn)">삭제</button></div></div>').join('')
     :'<p class="empty">'+(BW_ONLY?'신고된 글이 없어요 👍':'아직 올라온 완밥이 없어요')+'</p>';
   $('bwBox').querySelectorAll('[data-bh]').forEach(x=>x.onclick=async()=>{const b=BW.find(y=>y.id===x.dataset.bh);const v=!b.hidden;
-    if(!MOCK){const q=await sb.from('bowl_posts').update({hidden:v}).eq('id',b.id);if(q.error)return toast('저장하지 못했어요: '+q.error.message)}b.hidden=v;toast(v?'숨겼어요':'다시 보이게 했어요');loadBowls()});
+    if(!MOCK){const q=v?await sb.from('bowl_posts').update({hidden:true}).eq('id',b.id):await sb.rpc('admin_bowl_restore',{pid:b.id});if(q.error)return toast('저장하지 못했어요: '+q.error.message)}
+    b.hidden=v;if(!v)b.reports=0;toast(v?'숨겼어요':'다시 보이게 했어요 · 신고 기록도 지웠어요');loadBowls()});
   $('bwBox').querySelectorAll('[data-bd]').forEach(x=>x.onclick=async()=>{if(!confirm('이 사진을 지울까요? 되돌릴 수 없어요'))return;const b=BW.find(y=>y.id===x.dataset.bd);
     if(!MOCK){const q=await sb.from('bowl_posts').delete().eq('id',b.id);if(q.error)return toast('지우지 못했어요: '+q.error.message);if(b.photo_path)await sb.storage.from('bowls').remove([b.photo_path]).catch(()=>{})}
     BW=BW.filter(y=>y.id!==b.id);toast('지웠어요');loadBowls()});
@@ -615,7 +625,7 @@ const APP_URL='https://manttang1206-pixel.github.io/manttang1206/';
 let CP=null;
 async function loadCoupons(){
   if(MOCK){CP=CP||Array.from({length:40},(_,i)=>({code:'MJ-DEMO-'+String(1000+i).slice(-4),batch:i<30?'1차 명함':'행사',created_at:new Date(),used_at:i%4===0?new Date():null}));}
-  else{const r=await sb.from('coupon_codes').select('code,batch,created_at,used_at').order('created_at',{ascending:false}).limit(5000);if(r.error)return $('cpBox').innerHTML='<p class="empty">불러오지 못했어요: '+esc(r.error.message)+'</p>';CP=r.data}
+  else{const r=await fetchAll(()=>sb.from('coupon_codes').select('code,batch,created_at,used_at').order('created_at',{ascending:false}).order('code'));if(r.error)return $('cpBox').innerHTML='<p class="empty">불러오지 못했어요: '+esc(r.error.message)+'</p>';CP=r.data}
   const by={};CP.forEach(c=>{const k=c.batch||'(이름 없음)';const b=by[k]||(by[k]={n:0,u:0,at:c.created_at});b.n++;if(c.used_at)b.u++});
   $('cpBox').innerHTML='<div class="tblwrap" style="margin-top:12px"><table class="mt"><thead><tr><th>이름</th><th>만든 날</th><th>발급</th><th>사용</th><th>사용률</th><th></th></tr></thead><tbody>'+
     (Object.keys(by).length?Object.keys(by).map(k=>'<tr><td>'+esc(k)+'</td><td>'+ymd(by[k].at)+'</td><td class="num">'+by[k].n+'</td><td class="num">'+by[k].u+'</td><td class="num">'+Math.round(by[k].u*100/by[k].n)+'%</td><td><button class="btn ghost sm" data-cpb="'+esc(k)+'">엑셀</button></td></tr>').join('')
@@ -625,7 +635,7 @@ async function loadCoupons(){
 function cpCsv(name,rows){download('맨슐랭_명함쿠폰_'+name.replace(/[^\w가-힣]+/g,'_')+'_'+today()+'.csv',[['쿠폰 번호','QR 주소 (가입 화면에 번호 자동 입력)','사용 여부']].concat(rows.map(c=>[c.code,APP_URL+'?c='+c.code,c.used_at?'사용됨':''])))}
 $('cpMake').onclick=async()=>{
   const n=+$('cpN').value, nm=$('cpB').value.trim()||'명함 '+today();
-  if(!(n>=1&&n<=2000))return toast('1~2000개까지 만들 수 있어요');
+  if(!(n>=1&&n<=1000))return toast('한 번에 1~1000개까지 만들 수 있어요 (더 필요하면 나눠서 만들어 주세요)');
   if(!confirm(n+'개를 "'+nm+'" 이름으로 만들까요?'))return;
   const b=$('cpMake');b.disabled=true;b.textContent='만드는 중…';
   try{
@@ -659,13 +669,18 @@ function matchTracking(rows){
   const H=rows[hi].map(x=>String(x).replace(/\s/g,'')), col=re=>H.findIndex(h=>re.test(h));
   const cT=col(/송장|운송장|tracking/i), cO=col(/주문번호|주문ID|order/i), cP=col(/휴대폰|전화|연락처|핸드폰|phone/i), cN=col(/받는|수령|수취|고객명|이름|name/i), cC=col(/택배사|courier/i);
   const open=O.filter(o=>['paid','preparing','shipped'].includes(o.status)), byId=Object.fromEntries(C.map(c=>[c.id,c])), used=new Set(), ok=[], miss=[];
-  rows.slice(hi+1).forEach((r,i)=>{const tn=digits(r[cT]);if(!tn)return;
+  const usedTn=new Map(O.filter(o=>o.tracking_no).map(o=>[digits(o.tracking_no),o.id])), bad=[];
+  rows.slice(hi+1).forEach((r,i)=>{const raw=String(r[cT]==null?'':r[cT]).trim(),tn=digits(r[cT]);if(!tn)return;
+    // 엑셀이 숫자로 바꾼 송장(6.84211E+11)이나 10자리 미만은 잘못된 번호예요
+    if(/e\+/i.test(raw)||tn.length<10){bad.push({i:hi+i+2,tn:raw,nm:cN>=0?String(r[cN]).trim():''});return}
     const no=cO>=0?String(r[cO]).trim().toUpperCase():'', ph=cP>=0?phoneN(r[cP]):'', nm=cN>=0?String(r[cN]).trim():'';
     let o=no?open.find(x=>ordNoA(x)===no||x.id===no.toLowerCase()):null;
     if(!o&&ph){const L=open.filter(x=>{const a=x.addr_snapshot||byId[x.customer_id]||{};return phoneN(a.phone)===ph&&(!nm||!a.name||a.name===nm)&&!used.has(x.id)&&!x.tracking_no});if(L.length)o=L.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))[0]}
-    const line={i:hi+i+2,tn,nm,ph,courier:(cC>=0&&String(r[cC]).trim())||'CJ대한통운'};
+    const line={i:hi+i+2,tn,nm,ph,courier:(cC>=0&&courierN(r[cC]))||'CJ대한통운'};
+    // 이미 다른 주문에 붙은 송장이면 건너뛰어요 (같은 파일을 두 번 올리거나 어제 주문이 섞여 있을 때)
+    if(o&&usedTn.has(tn)&&usedTn.get(tn)!==o.id){miss.push(Object.assign(line,{dup:true}));return}
     if(o&&!used.has(o.id)){used.add(o.id);ok.push(Object.assign(line,{o}))}else miss.push(line)});
-  return {ok,miss};
+  return {ok,miss,bad};
 }
 $('oImp').onclick=()=>$('oImpF').click();
 $('oImpF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -676,24 +691,37 @@ $('oImpF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
     '<div class="box"><h3>'+esc(f.name)+'</h3><p style="margin:0 0 10px">찾은 주문 <b>'+res.ok.length+'건</b>'+(res.ok.length-todo.length?' (이미 같은 송장 '+(res.ok.length-todo.length)+'건)':'')+(res.miss.length?' · <b style="color:var(--warn)">못 찾은 줄 '+res.miss.length+'건</b>':'')+'</p>'+
     '<div class="tblwrap"><table class="mt"><thead><tr><th>보호자</th><th>수량</th><th>택배사</th><th>송장번호</th></tr></thead><tbody>'+
     todo.map(x=>{const a=x.o.addr_snapshot||byId[x.o.customer_id]||{};return '<tr><td>'+esc(a.name||'')+'</td><td class="num">'+x.o.qty+'봉</td><td>'+esc(x.courier)+'</td><td class="num">'+esc(x.tn)+'</td></tr>'}).join('')+'</tbody></table></div>'+
-    (res.miss.length?'<p style="font-size:12px;color:var(--warn);margin:10px 0 0">못 찾은 줄: '+res.miss.map(x=>x.i+'번째 줄 ('+esc(x.nm||x.ph||x.tn)+')').join(', ')+' — 주문번호나 휴대폰 번호를 확인해 주세요</p>':'')+
+    (res.miss.length?'<p style="font-size:12px;color:var(--warn);margin:10px 0 0">못 찾은 줄: '+res.miss.map(x=>x.i+'번째 줄 ('+esc(x.nm||x.ph||x.tn)+(x.dup?' · 이미 다른 주문에 쓴 송장':'')+')').join(', ')+' — 주문번호나 휴대폰 번호를 확인해 주세요</p>':'')+
+    (res.bad.length?'<p style="font-size:12px;color:var(--warn);margin:10px 0 0">송장번호가 이상한 줄: '+res.bad.map(x=>x.i+'번째 줄 ('+esc(x.nm?x.nm+' · ':'')+esc(x.tn)+')').join(', ')+' — 엑셀에서 숫자로 바뀐 것 같아요. 송장번호 칸을 <b>텍스트</b>로 바꾸거나 택배사 원본 파일(.xlsx)을 올려 주세요</p>':'')+
     '<p style="font-size:12px;color:var(--muted);margin:10px 0">저장하면 주문이 <b>배송 중</b>으로 바뀌고, 고객에게 배송 출발 알림이 자동으로 가요.</p>'+
     (todo.length?'<button class="btn" id="impGo" style="width:100%">'+todo.length+'건 저장하고 알림 보내기</button>':'')+'</div>';
   $('dscrim').hidden=false;$('pClose').onclick=()=>$('dscrim').hidden=true;
   if($('impGo'))$('impGo').onclick=async()=>{const b=$('impGo');b.disabled=true;let n=0,bad=0;
     for(const x of todo){b.textContent='저장 중… '+(n+bad+1)+'/'+todo.length;const v={courier:x.courier,tracking_no:x.tn,status:x.o.status==='delivered'?'delivered':'shipped'};
-      if(!MOCK){const r=await sb.from('orders').update(v).eq('id',x.o.id);if(r.error){bad++;continue}}Object.assign(x.o,v);n++}
-    $('dscrim').hidden=true;renderOrders();renderKpis();toast(n+'건 저장했어요'+(bad?' · '+bad+'건 실패 (다시 올려 주세요)':'')+' · 고객에게 배송 알림이 갔어요')};
+      if(!MOCK){const r=await sb.from('orders').update(v).eq('id',x.o.id).in('status',['paid','preparing','shipped','delivered']).select('id');if(r.error||!r.data||!r.data.length){bad++;continue}}Object.assign(x.o,v);n++}
+    $('dscrim').hidden=true;renderOrders();renderKpis();toast(n+'건 저장했어요'+(bad?' · '+bad+'건 못 함 (취소·환불됐거나 오류 — 목록 확인)':'')+(n?' · 고객에게 배송 알림이 갔어요':''));if(bad&&!MOCK)load(true)};
 };
 // ---------- 엑셀(CSV) ----------
-function download(name,rows){const csv='﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+function download(name,rows){const csv='﻿'+rows.map(r=>r.map(v=>{v=v==null?'':String(v);if(/^[=+@\t\r]|^-[^\d]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 const today=()=>{const d=new Date();return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())};
 $('csv').onclick=()=>download('맨슐랭_고객_'+today()+'.csv',[['가입일','보호자','휴대폰','이메일','우편번호','주소','상세주소','알림동의','가입경로','스탬프','회원','주문수','결제합계','아이 이름','견종','생일','몸무게','성별','중성화','고민','못 먹는 재료','하루 급여(g)']]
   .concat(filtered().flatMap(c=>(c.pets&&c.pets.length?c.pets:[{}]).map(p=>[ymd(c.created_at),c.name,c.phone,c.email,c.zip,c.addr,c.addr2,c.marketing?'Y':'N',c.channel,c.stamps,c.stamps>=3?'Y':'N',c.order_count,c.total_paid,
     p.name,p.breed,p.birth,p.kg,SEX[p.sex]||'',p.neutered==null?'':p.neutered?'Y':'N',(p.worries||[]).join('/'),(p.allergies||[]).join('/'),p.daily_grams]))));
-$('ocsv').onclick=()=>{const byId=Object.fromEntries(C.map(c=>[c.id,c]));download('맨슐랭_발송_'+today()+'.csv',[['주문번호','주문일','받는 분','휴대폰','우편번호','주소','상세주소','상품','수량','택배사','송장번호']]
-  .concat(O.filter(o=>['paid','preparing'].includes(o.status)).map(o=>{const a=o.addr_snapshot||byId[o.customer_id]||{};return [ordNoA(o),ymd(o.created_at),a.name,a.phone,a.zip,a.addr,a.addr2,'맨슐랭 전연령 1.2kg',o.qty,'CJ대한통운','']})))};
+// 발송 엑셀: 새 주문(결제 완료)만 담고, 담은 주문은 '배송 준비'로 바꿔요
+// → 3PL에 파일을 넘긴 뒤 고객이 앱에서 취소·배송지 변경을 못 해요 (앱은 '결제 완료'일 때만 허용). 두 번 받아도 같은 주문이 다시 안 들어가요
+$('ocsv').onclick=async()=>{const byId=Object.fromEntries(C.map(c=>[c.id,c])),b=$('ocsv');
+  let L=O.filter(o=>o.status==='paid').sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),again=false;
+  if(!L.length){const P=O.filter(o=>o.status==='preparing');if(!P.length)return toast('보낼 새 주문이 없어요');
+    if(!confirm('새 주문이 없어요.\n이미 받은 배송 준비 주문 '+P.length+'건을 다시 받을까요?'))return;L=P;again=true}
+  if(!again&&!MOCK){b.disabled=true;const r=await sb.from('orders').update({status:'preparing'}).in('id',L.map(o=>o.id)).eq('status','paid').select('id');b.disabled=false;
+    if(r.error)return toast('엑셀을 만들지 못했어요: '+r.error.message);
+    const ok=new Set((r.data||[]).map(x=>x.id)),gone=L.length-ok.size;L=L.filter(o=>ok.has(o.id));
+    if(gone)toast('그 사이 취소된 주문 '+gone+'건은 뺐어요');if(!L.length){load();return}}
+  if(!again)L.forEach(o=>o.status='preparing');
+  download('맨슐랭_발송_'+today()+(again?'_다시':'')+'.csv',[['주문번호','주문일','받는 분','휴대폰','우편번호','주소','상세주소','상품','수량','택배사','송장번호']]
+    .concat(L.map(o=>{const a=o.addr_snapshot||byId[o.customer_id]||{};return [ordNoA(o),ymd(o.created_at),a.name,a.phone,a.zip,a.addr,a.addr2,'맨슐랭 전연령 1.2kg',o.qty,'CJ대한통운','']})));
+  if(!again){renderOrders();renderKpis();setTimeout(()=>toast(L.length+'건을 받았어요 · 배송 준비로 바꿔서 이제 고객이 취소·배송지 변경을 못 해요'),50)}};
 $('dcsv').onclick=()=>download('맨슐랭_재구매안내_'+today()+'.csv',[['보호자','휴대폰','아이 이름','마지막 주문','지난 날','쉬는 이유']]
   .concat((window._dormant||[]).filter(x=>x.c.marketing).map(({c,days})=>[c.name,c.phone,((c.pets||[])[0]||{}).name,c.last_order_at?ymd(c.last_order_at):'주문 없음',days,c.last_dormant_reason])));
 

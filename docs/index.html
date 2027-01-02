@@ -2060,7 +2060,7 @@ function quote(){
 function josa(name,a,b){const c=name.charCodeAt(name.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0)?a:b}
 
 function renderPets(){
-  $('petSw').innerHTML=S.pets.map((p,i)=>'<button class="pchip'+(i===S.cur?' on':'')+'" data-i="'+i+'" aria-pressed="'+(i===S.cur)+'"'+(i===S.cur?' aria-label="'+esc(p.name)+', 선택됨 · 한 번 더 누르면 정보 수정"':'')+'><span class="pa" aria-hidden="true">'+(p.photo?'<img alt="" src="'+p.photo+'">':esc(p.name[0]||'?'))+'</span>'+esc(p.name)+'</button>').join('')+
+  $('petSw').innerHTML=S.pets.map((p,i)=>'<button class="pchip'+(i===S.cur?' on':'')+'" data-i="'+i+'" aria-pressed="'+(i===S.cur)+'"'+(i===S.cur?' aria-label="'+esc(p.name)+', 선택됨 · 한 번 더 누르면 정보 수정"':'')+'><span class="pa" aria-hidden="true">'+(p.photo?'<img alt="" src="'+esc(p.photo)+'">':esc(p.name[0]||'?'))+'</span>'+esc(p.name)+'</button>').join('')+
     '<button class="pchip add" id="petAdd"><span class="pa" aria-hidden="true">+</span>아이 추가</button>';
   $('petSw').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(+b.dataset.i===S.cur)return editPet();const prev=S.cur;S.cur=+b.dataset.i;S.pet=S.pets[S.cur];
     // 정보가 덜 채워진 아이(몸무게·생일 없음)를 고르면 빈 홈 대신 바로 정보 채우기 → 취소하면 원래 아이로
@@ -2107,7 +2107,7 @@ function renderOrbit(){
   el.innerHTML='<div class="ohero greencard">'+
     '<div class="o-top"><span>'+greet+'</span><span class="o-brand">MANCHELIN</span></div>'+
     '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="'+esc(lbl+' '+big.replace(/<[^>]+>/g,''))+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100"><defs><linearGradient id="ringFoil" gradientUnits="userSpaceOnUse" x1="8" y1="92" x2="92" y2="8"><stop offset="0" stop-color="#B8945A"/><stop offset=".45" stop-color="#E9D4A4"/><stop offset=".62" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs>'+segs+'</svg>'+
-      '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
+      '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+esc(P.photo)+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
     '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">'+icS('tk',15)+'쿠폰 <b>'+won(dc)+'</b> · 다음 주문에 자동 할인</p>':''})()+
     (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문<span aria-hidden="true"> ›</span></b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>2?fedPets().length+'마리 합쳐서 하루 <b>'+household().g+'g</b>':fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
   el.querySelector('.osw').appendChild(sw);
@@ -2335,7 +2335,7 @@ function render(){render.day=today0();render.at=Date.now();
     bk.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.reason=b.dataset.r;if(window.MDB)MDB.reason(b.dataset.r);render()});
   }
   // pet
-  $('av').innerHTML=P.photo?'<img alt="" src="'+P.photo+'">':pawIco;
+  $('av').innerHTML=P.photo?'<img alt="" src="'+esc(P.photo)+'">':pawIco;
   const today=new Date(); today.setHours(0,0,0,0);
   const FD=firstDate(); const dplus=FD?Math.round((today-new Date(FD.getFullYear(),FD.getMonth(),FD.getDate()))/DAY)+1:0;
   $('petLine').innerHTML=esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g<span id="feedLeft"></span>';
@@ -2467,7 +2467,7 @@ function mapQ(q){return {unit:q.unit,sub:q.sub,free:q.free,cpn:q.coupon,friend:q
 function cartSheet(){
   const q=quote(), img=(document.querySelector('.brandimg')||{}).src||'';
   sheet('<h3>장바구니</h3>'+
-    '<div class="cartitem"><img alt="" src="'+img+'"><div class="ci"><b>'+PRODUCT+'</b><span>'+(member()?'회원가 ':'정가 ')+won(q.unit)+' · 1봉</span>'+
+    '<div class="cartitem"><img alt="" src="'+esc(img)+'"><div class="ci"><b>'+PRODUCT+'</b><span>'+(member()?'회원가 ':'정가 ')+won(q.unit)+' · 1봉</span>'+
       '<div class="qty" aria-label="수량"><button id="cMinus" aria-label="한 봉 빼기"'+(S.qty<=1?' disabled':'')+'>−</button><output class="num">'+S.qty+'봉</output><button id="cPlus" aria-label="한 봉 더하기"'+(S.qty>=10?' disabled':'')+'>+</button></div></div>'+
       '<div class="lp num">'+won(q.sub)+'</div></div>'+
     '<p class="cartnote">'+(S.qty>=FREE_SHIP?'<b>3봉 무료배송</b>이 적용됐어요':'<b>'+(FREE_SHIP-S.qty)+'봉 더</b> 담으면 배송비 3,500원이 무료예요'+(!member()&&GOAL-S.bags>=FREE_SHIP?'':' <button class="addup" data-to="'+FREE_SHIP+'">+'+(FREE_SHIP-S.qty)+'봉 담기</button>'))+'</p>'+
@@ -2719,7 +2719,7 @@ function openMenu(){
   const P=S.pet, cpns=(cpnOk()?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0)+(S.freeBags?1:0);
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
   $('drawer').innerHTML='<div class="dr-top">'+(LX?'<span class="lx-mast" aria-hidden="true">MANCHELIN</span>':'')+'<button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
-    '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span class="mesub"><i class="pn">'+esc(P.name)+'</i><em>보호자 · 정보 수정<span aria-hidden="true"> ›</span></em></span></div></div>'+
+    '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+esc(P.photo)+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span class="mesub"><i class="pn">'+esc(P.name)+'</i><em>보호자 · 정보 수정<span aria-hidden="true"> ›</span></em></span></div></div>'+
     '<div class="mlist">'+item('product','pouch','맨슐랭 사료 정보','<b class="hint">급여량·성분</b>')+'</div>'+
     '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문·배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
     (BILL()||S.sub?'<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>':'')+
@@ -2928,7 +2928,7 @@ function inquirySheet(cat,oid,back){
       '<div class="chips2" role="group" aria-label="문의 종류">'+QCAT.map(x=>'<button data-c="'+x[0]+'" aria-pressed="'+(x[0]===c)+'">'+x[1]+'</button>').join('')+'</div>'+
       (o?'<div class="box2"><span class="k">문의할 주문</span><span class="v">'+ymd(new Date(o.at))+' · '+PRODUCT+' × '+o.qty+' · '+won(o.pay||0)+'</span></div>':'')+
       '<textarea class="ta" id="qBody" aria-label="문의 내용" maxlength="2000" placeholder="'+(c==='return'?'교환인지 반품인지, 이유를 알려주세요. 받은 상품 사진을 함께 올려 주시면 더 빨리 처리돼요.':'궁금한 점을 편하게 적어 주세요')+'"></textarea>'+
-      '<div class="qph" role="group" aria-label="사진 첨부 (최대 3장)">'+ph.map((x,i)=>'<span class="qth"><img alt="첨부한 사진 '+(i+1)+'" src="'+x.d+'"><button type="button" data-x="'+i+'" aria-label="사진 '+(i+1)+' 빼기">×</button></span>').join('')+
+      '<div class="qph" role="group" aria-label="사진 첨부 (최대 3장)">'+ph.map((x,i)=>'<span class="qth"><img alt="첨부한 사진 '+(i+1)+'" src="'+esc(x.d)+'"><button type="button" data-x="'+i+'" aria-label="사진 '+(i+1)+' 빼기">×</button></span>').join('')+
         (ph.length<3?'<label class="qadd" for="qPh">'+icS('cam')+'<span>사진 '+ph.length+'/3</span></label>':'')+'<input id="qPh" type="file" accept="image/*" hidden></div>'+
       '<button class="primary" id="qSend">보내기</button><button class="ghostbtn" id="qBack" style="padding:14px">돌아가기</button>','help');
     $('qBody').value=v;
@@ -2953,7 +2953,7 @@ function viewImg(src,alt){if(!src)return;const from=document.activeElement;
 function myInquiries(){
   const qs=S.inquiries||[];S.seenQ=qs.filter(q=>q.answer).map(q=>q.id);save();const cl=Object.fromEntries(QCAT);
   sheet('<h3>내 문의 내역</h3><div class="olist">'+(qs.length?qs.map(q=>'<div class="qcard"><div class="qh"><span>'+(cl[q.category]||'기타')+' · '+ymd(new Date(q.created_at))+'</span><span class="st '+(q.answer?'go':'off')+'">'+(q.answer?'답변 완료':'답변 대기')+'</span></div><div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
-    ((q.thumbs||q.photos||[]).length?'<div class="qph">'+(q.thumbs||q.photos).map((x,i)=>'<span class="qth"><button type="button" aria-label="첨부한 사진 '+(i+1)+' 크게 보기"><img alt=""'+(q.thumbs?' src="'+x+'"':' data-p="'+esc(x)+'"')+'></button></span>').join('')+'</div>':'')+
+    ((q.thumbs||q.photos||[]).length?'<div class="qph">'+(q.thumbs||q.photos).map((x,i)=>'<span class="qth"><button type="button" aria-label="첨부한 사진 '+(i+1)+' 크게 보기"><img alt=""'+(q.thumbs?' src="'+esc(x)+'"':' data-p="'+esc(x)+'"')+'></button></span>').join('')+'</div>':'')+
     (q.answer?'<div class="a"><b>맨땅이 답변</b>'+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'')+'</div>').join(''):'<div class="empty">'+well('chat','big')+'아직 문의가 없어요<small>궁금한 점은 언제든 물어봐 주세요<br>보통 하루 안에 답해 드려요</small></div>')+'</div>'+
     '<button class="primary" id="qNew">새로 문의하기</button><button class="ghostbtn" id="qHelp" style="padding:14px">고객센터</button>','help');
   $('qNew').onclick=()=>inquirySheet('etc',null,myInquiries);$('qHelp').onclick=helpSheet;
@@ -3183,7 +3183,7 @@ async function shareImg(cv,name,text){
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text});return true}}
   catch(e){if(e&&e.name==='AbortError')return true}
   if(!inApp()){const a=document.createElement('a');a.href=data;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('이미지를 저장했어요');return true}
-  sheet('<h3>이미지를 길게 눌러 저장해 주세요</h3><img src="'+data+'" alt="'+esc(text)+'" style="width:100%;border-radius:16px;display:block"><button class="ghostbtn" id="imX" style="padding:14px">닫기</button>','share');$('imX').onclick=close;return false
+  sheet('<h3>이미지를 길게 눌러 저장해 주세요</h3><img src="'+esc(data)+'" alt="'+esc(text)+'" style="width:100%;border-radius:16px;display:block"><button class="ghostbtn" id="imX" style="padding:14px">닫기</button>','share');$('imX').onclick=close;return false
 }
 const CVF=()=>getComputedStyle(document.body).fontFamily||'sans-serif';
 const CV_GLYPHS='MANCHELIN 맨슐랭 결산 완밥 인증 먹은 사료 함께한 날 올해 지난해 주문 몸무게 변화 싹싹 비웠어요 내년에도 올해도 맛있게 먹자 앱에서 우리 아이 결산 보기 첫 만남 연속 빈 밥그릇 0123456789kg일번년의−+.·';
@@ -3284,7 +3284,7 @@ function bwPick(f){
 function bwPreview(photo){
   let pi=S.cur||0;const pets=S.pets.filter(p=>p.name);
   const draw=()=>{const P=pets[pi]||S.pet;
-    sheet('<h3>오늘의 완밥</h3><img class="bwprev" src="'+photo+'" alt="올릴 사진">'+
+    sheet('<h3>오늘의 완밥</h3><img class="bwprev" src="'+esc(photo)+'" alt="올릴 사진">'+
       (pets.length>1?'<div class="chips2" role="group" aria-label="누구의 밥그릇인가요">'+pets.map((p,i)=>'<button data-pi="'+i+'" aria-pressed="'+(i===pi)+'">'+esc(p.name)+'</button>').join('')+'</div>':'')+
       '<div class="field"><label for="bwCap">한 줄 남기기 <em class="opt">선택</em></label><input id="bwCap" maxlength="30" placeholder="'+esc(P.name)+josa(P.name,'이','가')+' 오늘도 싹싹 비웠어요" autocomplete="off"></div>'+
       '<button class="primary" id="bwGo">완밥 올리기</button><label class="ghostbtn" for="bwRe" style="display:block;text-align:center;padding:12px">다시 찍기</label><input id="bwRe" type="file" accept="image/*" capture="environment" hidden>'+
@@ -3465,7 +3465,7 @@ async function reviewSheet(back){
       (cur?'<div class="notice">'+(cur.approved?'지금 앱에 공개돼 있어요. 고치면 다시 확인한 뒤 올라가요.':'맨땅이가 확인하고 있어요. 곧 올라가요.')+'</div>':'')+
       '<div class="rvstars" role="group" aria-label="별점">'+[1,2,3,4,5].map(n=>'<button data-r="'+n+'" aria-pressed="'+(n<=rating)+'" aria-label="별 '+n+'개">★</button>').join('')+'</div><p class="rvlbl" id="rvLbl" aria-live="polite">'+RVL[rating]+'</p>'+
       '<div class="field"><label for="rvBody">어땠나요?</label><textarea class="ta" id="rvBody" rows="4" maxlength="500" placeholder="예) 입 짧은 아이인데 그릇까지 핥아 먹어요. 알갱이 크기도 딱 좋아요."></textarea></div>'+
-      '<div class="rvph">'+(photo?'<img alt="첨부한 사진" src="'+photo+'"><button id="rvPhX">사진 빼기</button>':'<label class="sbtn" for="rvPh">'+icS('cam')+'먹는 사진 올리기 (선택)</label>')+'<input id="rvPh" type="file" accept="image/*" hidden></div>'+
+      '<div class="rvph">'+(photo?'<img alt="첨부한 사진" src="'+esc(photo)+'"><button id="rvPhX">사진 빼기</button>':'<label class="sbtn" for="rvPh">'+icS('cam')+'먹는 사진 올리기 (선택)</label>')+'<input id="rvPh" type="file" accept="image/*" hidden></div>'+
       '<button class="primary" id="rvSave">'+(cur?'고친 후기 보내기':'후기 보내기')+'</button>'+
       '<p class="lead" style="margin:0;font-size:12px;text-align:center">앱에는 이름 첫 글자와 아이 이름·견종·몸무게만 보여요</p>','review');
     $('rvBody').value=t;
@@ -3486,7 +3486,7 @@ async function loadReviews(el){
   if(!el||!window.MDB||!MDB.publicReviews||!MDB.live)return;
   let d;try{d=await MDB.publicReviews(3)}catch(e){return}
   if(!d||!d.count||!$(el.id))return;
-  const card=r=>'<div class="rev">'+(r.photo?'<img alt="'+esc(r.pet_name||'')+' 사진" src="'+r.photo+'" loading="lazy">':'')+'<div>'+starRow(r.rating)+'<p>'+esc(r.body)+'</p><span>'+esc([r.pet_name,r.pet_breed,r.pet_kg?r.pet_kg+'kg':''].filter(Boolean).join(' · '))+' · '+esc(r.who)+'</span></div></div>';
+  const card=r=>'<div class="rev">'+(r.photo?'<img alt="'+esc(r.pet_name||'')+' 사진" src="'+esc(r.photo)+'" loading="lazy">':'')+'<div>'+starRow(r.rating)+'<p>'+esc(r.body)+'</p><span>'+esc([r.pet_name,r.pet_breed,r.pet_kg?r.pet_kg+'kg':''].filter(Boolean).join(' · '))+' · '+esc(r.who)+'</span></div></div>';
   const it=d.items||[],head='<div class="h2s" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline">보호자 후기 <span style="font-size:13px;font-weight:600">'+starRow(Math.round(d.avg||5))+' '+d.avg+' · '+d.count+'개</span></div>';
   el.innerHTML=head+it.slice(0,3).map(card).join('')+(d.count>3?'<button class="sbtn" id="revMore">후기 '+d.count+'개 모두 보기</button>':'');
   el.hidden=false;
@@ -3584,7 +3584,7 @@ let EDIT=false, ADD=false, PREV=null;
 // 정보 수정을 저장하지 않고 나가면 원래대로 되돌리기 위한 사본
 let PETSNAP=null;const petRestore=()=>{if(!PETSNAP||!S.pet)return;const P=S.pet;Object.keys(P).forEach(k=>{if(!(k in PETSNAP))delete P[k]});Object.assign(P,PETSNAP);PETSNAP=null;save()};
 function fillPetForm(P){$('pName').value=P.name||'';$('pBreed').value=P.breed||'';$('pBirth').value=P.birth||'';$('pKg').value=P.kg||'';
-  $('pv').innerHTML=P.photo?'<img alt="" src="'+P.photo+'">':'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';}
+  $('pv').innerHTML=P.photo?'<img alt="" src="'+esc(P.photo)+'">':'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';}
 function addPet(){ADD=true;EDIT=false;PREV=S.cur;S.pet=newPet();fillPetForm(S.pet);fillTags();$('su2Title').textContent='새 아이를 소개해 주세요';$('su2Next').textContent='추가하기';document.querySelector('#su2 .stepdots').hidden=true;show('su2')}
 $('su1Back').onclick=()=>EDIT?(petRestore(),$('petDel').hidden=true,EDIT=false,show('home'),render()):show('su0');
 $('su2Back').onclick=()=>{if(PETONLY){petRestore();if(petFill.prev!=null){S.cur=petFill.prev;S.pet=S.pets[S.cur]||S.pets[0];petFill.prev=null}PETONLY=false;EDIT=false;delete S.ownerDraft;$('petDel').hidden=true;document.querySelector('#su2 .stepdots').hidden=false;show('home');render();return}if(ADD){ADD=false;S.pet=S.pets[PREV]||S.pets[0];document.querySelector('#su2 .stepdots').hidden=false;show('home');render()}else show('su1')};
@@ -3653,7 +3653,7 @@ $('pv').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pho
 // 사진은 400px 정사각형으로 줄여서 저장 (용량 절약)
 $('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';openImg(f,im=>{
   const n=400,c=document.createElement('canvas');c.width=c.height=n;const s=Math.min(im.width,im.height),x=(im.width-s)/2,y=(im.height-s)/2;
-  c.getContext('2d').drawImage(im,x,y,s,s,0,0,n,n);S.pet.photo=c.toDataURL('image/jpeg',.82);$('pv').innerHTML='<img alt="" src="'+S.pet.photo+'">'})};
+  c.getContext('2d').drawImage(im,x,y,s,s,0,0,n,n);S.pet.photo=c.toDataURL('image/jpeg',.82);$('pv').innerHTML='<img alt="" src="'+esc(S.pet.photo)+'">'})};
 function readPet(){const P=S.pet;P.name=$('pName').value.trim().replace(/[<>"]/g,'');P.breed=$('pBreed').value.trim().replace(/[<>"]/g,'');P.birth=$('pBirth').value;P.kg=Math.round((parseFloat($('pKg').value)||0)*10)/10;return P}
 function renderFeedPrev(){
   const P=readPet();
@@ -3780,7 +3780,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1659"</script>
+<script>window.MANCHELIN_BUILD="0102.1703"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

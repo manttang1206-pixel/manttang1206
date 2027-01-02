@@ -1047,6 +1047,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 #sheet .qcard.qnew{border-color:color-mix(in srgb,var(--gold,#B08D4A) 70%,transparent);box-shadow:inset 3px 0 0 var(--gold,#B08D4A)}
 .qnb{font-size:12px;font-weight:700;color:#fff;background:var(--gold-d,#8A6A2E);padding:3px 8px;border-radius:999px}
 .qnt{color:var(--gold-t,var(--ink));font-weight:700}
+.wnext{margin:-4px 0 0;padding:10px 12px;border-radius:12px;background:var(--raise);font-size:13px;color:var(--muted);text-align:center;line-height:1.45;text-wrap:balance}.wnext svg{display:inline-block;vertical-align:-3px;margin-right:5px}.wnext b{color:var(--ink)}
 .fq0{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center;padding:14px 0 4px;color:var(--muted);font-size:14px}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;padding:16px 28px 16px 0;font-weight:600;font-size:15px;position:relative}
@@ -3144,7 +3145,8 @@ function weightSheet(){
         (L.length>1?'<div class="box2">'+wChart(L)+'</div>':'')+
         (bF&&bF.g!==aF.g?'<div class="feedcmp"><div><b class="num">'+bF.g+'g</b><span>예전 하루 급여량</span></div><span class="ar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div><b class="num nw">'+aF.g+'g</b><span>새 하루 급여량</span></div></div>'
           :bF?'<div class="feedsame">하루 급여량은 그대로 <b>'+aF.g+'g</b>이에요</div>':'')+
-        '<p class="lead" style="margin:0;text-align:center">'+feedLine()+'</p>'+subTip+
+        '<p class="lead" style="margin:0;text-align:center">'+feedLine()+'</p>'+
+        (()=>{const n=addDays(new Date(),30);return '<p class="wnext">'+icS('yr',15)+'다음 기록은 <b>'+md(n)+'('+dow(n)+')</b>쯤 · 그때 홈에서 알려드려요</p>'})()+subTip+
         '<button class="'+(subTip?'ghostbtn':'primary')+'" id="wOk"'+(subTip?' style="padding:14px"':'')+'>확인</button>','weight');
       if($('wSub'))$('wSub').onclick=()=>{S.sub.weeks=plan(S.sub.qty).w;sync();render();close();toast('정기배송을 '+S.sub.weeks+'주마다로 바꿨어요')};
       $('wOk').onclick=close;

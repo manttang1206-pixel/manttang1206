@@ -2986,6 +2986,7 @@ function renderWRow(){const P=S.pet,el=$('wRow');if(!el)return;const L=wList(P),
   const days=last?Math.round((new Date(today0())-new Date(last.d))/DAY):0;
   el.innerHTML='<span>몸무게 <b class="num">'+(P.kg||'-')+'kg</b>'+(last&&days>0?' · '+(days>=30?'<span style="color:var(--warn)">'+days+'일 전 기록</span>':days+'일 전 기록'):last?' · 오늘 기록':'')+'</span><span class="go2">기록하기'+chev+'</span>';
   el.onclick=weightSheet}
+function wDay(d,o){return String(d).slice(0,4)!==String(o).slice(0,4)?String(d).slice(2).replace(/-/g,'.'):String(d).slice(5).replace('-','.')}
 function wChart(L){
   if(L.length<2)return '<div class="notice" style="text-align:center">몸무게를 두 번 이상 기록하면 변화 그래프가 보여요</div>';
   const W=320,H=132,px=22,pt=30,pb=24,ks=L.map(x=>x.kg),mn=Math.min(...ks),mx=Math.max(...ks),rg=Math.max(.4,mx-mn);
@@ -3002,7 +3003,7 @@ function wChart(L){
     '<circle class="halo" cx="'+last[0]+'" cy="'+last[1]+'" r="9"/><circle class="end" cx="'+last[0]+'" cy="'+last[1]+'" r="4.6"/>'+
     (last[1]-21>8?'<line class="lead" x1="'+last[0]+'" x2="'+last[0]+'" y1="21" y2="'+(last[1]-6).toFixed(1)+'"/>':'')+
     '<rect class="tag" x="'+(lx-lw/2).toFixed(1)+'" y="2" width="'+lw+'" height="19" rx="9.5"/><text class="tagt" x="'+lx.toFixed(1)+'" y="15.5" text-anchor="middle">'+lk+'</text>'+
-    '<text x="'+px+'" y="'+(H-4)+'">'+L[0].d.slice(5).replace('-','.')+'</text><text x="'+(W-px)+'" y="'+(H-4)+'" text-anchor="end">'+L[n].d.slice(5).replace('-','.')+'</text></svg>';
+    '<text x="'+px+'" y="'+(H-4)+'">'+wDay(L[0].d,L[n].d)+'</text><text x="'+(W-px)+'" y="'+(H-4)+'" text-anchor="end">'+wDay(L[n].d,L[0].d)+'</text></svg>';
 }
 function weightSheet(){
   const P=S.pet, L=wList(P);
@@ -3782,7 +3783,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1712"</script>
+<script>window.MANCHELIN_BUILD="0102.1715"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

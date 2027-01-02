@@ -1076,6 +1076,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 #sheet .qcard.qnew{border-color:color-mix(in srgb,var(--gold,#B08D4A) 70%,transparent);box-shadow:inset 3px 0 0 var(--gold,#B08D4A)}
 .qnb{font-size:12px;font-weight:700;color:#fff;background:var(--gold-d,#8A6A2E);padding:3px 8px;border-radius:999px}
 .qnt{color:var(--gold-t,var(--ink));font-weight:700}
+#sheet .csnow{display:flex;align-items:center;gap:7px;margin:-6px 0 16px;font-size:13px;color:var(--muted)}#sheet .csnow i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5;flex:none}#sheet .csnow.on{color:var(--ink)}#sheet .csnow.on i{background:#3f9d5c;opacity:1;box-shadow:0 0 0 3px rgba(63,157,92,.18)}
 .wfg{align-self:center;margin:-10px 0 0;font-size:14px;font-weight:600;color:var(--ink);padding:6px 10px}
 .wnext{margin:-4px 0 0;padding:10px 12px;border-radius:12px;background:var(--raise);font-size:13px;color:var(--muted);text-align:center;line-height:1.45;text-wrap:balance}.wnext svg{display:inline-block;vertical-align:-3px;margin-right:5px}.wnext b{color:var(--ink)}
 .qord{display:grid;gap:8px}.qol{margin:0;font-size:14px;font-weight:600;color:var(--ink)}.qol span{font-weight:400;color:var(--muted)}
@@ -3025,7 +3026,9 @@ const FAQ=[
 const QCAT=[['order','주문'],['delivery','배송'],['return','교환·반품'],['product','상품·급여'],['pay','결제·쿠폰'],['etc','기타']];
 function helpSheet(){
   const qs=S.inquiries||[], wait=qs.filter(q=>!q.answer).length, fresh=qs.filter(q=>q.answer&&!(S.seenQ||[]).includes(q.id)).length;
-  sheet('<h3>고객센터</h3><p class="lead">맨땅이가 직접 답해 드려요 · '+esc(cfg().csHours||'평일 10:00 - 18:00')+'</p>'+
+  const csH=cfg().csHours||'평일 10:00 - 18:00',t=new Date(),on=t.getDay()>0&&t.getDay()<6&&t.getHours()>=10&&t.getHours()<18;
+  sheet('<h3>고객센터</h3><p class="lead">맨땅이가 직접 답해 드려요 · '+esc(csH)+'</p>'+
+    (csH==='평일 10:00 - 18:00'?'<p class="csnow'+(on?' on':'')+'"><i aria-hidden="true"></i>'+(on?'지금 답변하는 시간이에요':'지금은 쉬는 시간 · '+qEta(t).replace(' 차례로',''))+'</p>':'')+
     '<button class="primary" id="hAsk">1:1 문의하기</button>'+
     ((cfg().kakaoChannel||cfg().csPhone)?'<div class="btn2">'+(cfg().kakaoChannel?'<button id="hKakao"'+(cfg().csPhone?'':' style="grid-column:1/-1"')+'>'+icS('chat')+'카카오톡 상담</button>':'')+(cfg().csPhone?'<button id="hCall"'+(cfg().kakaoChannel?'':' style="grid-column:1/-1"')+'>'+icS('phone')+'전화하기</button>':'')+'</div>':'')+
     (qs.length?'<button class="sbtn" id="hMine">'+icS('help')+'내 문의 내역 '+qs.length+'건'+(fresh?' · <b class="qnt">새 답변 '+fresh+'</b>':wait?' · 답변 대기 '+wait:'')+'</button>':'')+
@@ -3994,7 +3997,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2220"</script>
+<script>window.MANCHELIN_BUILD="0102.2222"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

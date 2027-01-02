@@ -2894,6 +2894,10 @@ function ordersSheet(){
   if($('emBuy'))$('emBuy').onclick=cartSheet;
   if($('reBuy'))$('reBuy').onclick=()=>{S.qty=S.orders[0].qty;renderBar();cartSheet()};
   $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>orderSheet(+b.dataset.o));
+  // 열면서 서버에 최신 배송 상태를 물어보고, 바뀐 게 있으면 그 자리에서 고쳐 그려요 (15초에 한 번까지)
+  if(LIVE()&&!ordersSheet.busy&&Date.now()-(ordersSheet.at||0)>15000){ordersSheet.busy=true;ordersSheet.at=Date.now();
+    const sig=()=>JSON.stringify((S.orders||[]).map(o=>[o.id,o.status,o.tracking||'']));const a=sig();
+    Promise.resolve(MDB.refresh()).then(()=>{ordersSheet.busy=false;const h=$('sheet').querySelector('h3');if(sig()!==a&&!$('scrim').hidden&&h&&h.textContent==='주문·배송 조회'){const y=$('sheet').scrollTop;ordersSheet();$('sheet').classList.remove('swap');$('sheet').scrollTop=y}}).catch(()=>{ordersSheet.busy=false})}
 }
 function orderSheet(i){
   const o=S.orders[i];if(!o)return ordersSheet();
@@ -3913,7 +3917,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2048"</script>
+<script>window.MANCHELIN_BUILD="0102.2051"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

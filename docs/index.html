@@ -1082,10 +1082,10 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .qord{display:grid;gap:8px}.qol{margin:0;font-size:14px;font-weight:600;color:var(--ink)}.qol span{font-weight:400;color:var(--muted)}
 .qorl button{font-variant-numeric:tabular-nums}
 .fqk{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}.fqk[hidden]{display:none}.fqk button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px}.fqk button:active{background:var(--raise)}
-#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:30;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted);box-shadow:0 2px 10px rgba(0,0,0,.12);opacity:0;transition:opacity .18s;pointer-events:none}
-#ptr.ready{color:var(--green)}#ptr.spin{opacity:1!important;color:var(--green);animation:ptrs .8s linear infinite}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:13;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted);box-shadow:0 2px 10px rgba(0,0,0,.12);opacity:0;transition:opacity .18s;pointer-events:none}
+#ptr.ready{color:var(--green)}#ptr.ptr-busy{opacity:1!important;color:var(--green);animation:ptrs .8s linear infinite}
 @keyframes ptrs{from{transform:translate(-50%,0) rotate(0)}to{transform:translate(-50%,0) rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#ptr.spin{animation:none}}
+@media (prefers-reduced-motion:reduce){#ptr.ptr-busy{animation:none}}
 .rvinv{display:grid;gap:4px;padding:16px;border-radius:16px;background:var(--raise);text-align:center}.rvinv b{font-size:15px;color:var(--ink)}.rvinv span{font-size:13px;color:var(--muted);line-height:1.5}
 .fq0{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center;padding:14px 0 4px;color:var(--muted);font-size:14px}
 .faq details{border-bottom:1px solid var(--line)}
@@ -2398,6 +2398,8 @@ function homeLock(){fitOrder();
     if(!R.classList.contains('homelock')||e.touches.length>1)return;
     if(!e.target.closest('#home')){y0=null;return}
     y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;horiz=null;h().classList.remove('spring');
+    // 당기는 중 화면이 다시 그려져 누른 요소가 사라져도 손을 떼면 꼭 정리되게
+    e.target.addEventListener('touchend',end,{once:true});e.target.addEventListener('touchcancel',end,{once:true});
   },{passive:true});
   document.addEventListener('touchmove',e=>{
     if(y0===null){if(R.classList.contains('homelock')&&e.cancelable&&!e.target.closest('.petsw,[data-hscroll]'))e.preventDefault();return}const t=e.touches[0],d=t.clientY-y0,dx=t.clientX-x0;
@@ -2411,10 +2413,10 @@ function homeLock(){fitOrder();
   const ptr=d=>{if(!can()||d<=0){if(pe&&!busy)pe.style.opacity='0';return}
     if(!pe){pe=document.createElement('div');pe.id='ptr';pe.setAttribute('aria-hidden','true');pe.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>';document.body.appendChild(pe)}
     pe.style.opacity=String(Math.min(1,d/PT));pe.style.transform='translate(-50%,0) rotate('+Math.round(Math.min(d,PT)/PT*300)+'deg)';pe.classList.toggle('ready',d>=PT)};
-  const end=()=>{if(y0===null)return;y0=null;const el=h();el.classList.add('spring');el.style.transform='';
+  const end=e=>{if(y0===null)return;y0=null;const el=h();el.classList.add('spring');el.style.transform='';if(e&&e.type==='touchcancel')dy=0;
     if(pe&&!busy&&dy>=PT&&!horiz&&can()&&navigator.onLine===false){pe.style.opacity='0';pe.classList.remove('ready');toast('인터넷 연결을 확인해 주세요');return}
-    if(pe&&!busy){if(dy>=PT&&!horiz&&can()){busy=true;haptic('l');pe.classList.add('spin');const t0=Date.now();
-        Promise.resolve(MDB.refresh()).catch(()=>{}).then(()=>setTimeout(()=>{busy=false;pe.classList.remove('spin','ready');pe.style.opacity='0'},Math.max(0,700-(Date.now()-t0))))}
+    if(pe&&!busy){if(dy>=PT&&!horiz&&can()){busy=true;haptic('l');pe.classList.add('ptr-busy');const t0=Date.now();
+        Promise.race([Promise.resolve(MDB.refresh()).catch(()=>{}),new Promise(r=>setTimeout(r,9000))]).then(()=>setTimeout(()=>{busy=false;pe.classList.remove('ptr-busy','ready');pe.style.opacity='0'},Math.max(0,700-(Date.now()-t0))))}
       else{pe.style.opacity='0';pe.classList.remove('ready')}}};
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
   addEventListener('resize',()=>homeLock());
@@ -3997,7 +3999,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2222"</script>
+<script>window.MANCHELIN_BUILD="0102.2224"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

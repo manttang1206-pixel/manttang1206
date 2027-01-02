@@ -3026,7 +3026,9 @@ function helpSheet(){
      none.hidden=!(toks.length&&!vis.length);if(toks.length&&vis.length&&sc[items.indexOf(vis[0])]>(vis[1]?sc[items.indexOf(vis[1])]:0))vis[0].open=true;
      if(!toks.length)items.forEach(d=>box.appendChild(d))};
    const kw=$('hKw'),kwShow=()=>{kw.hidden=!!q.value.trim()};
-   q.oninput=()=>{run();kwShow()};q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur()}};
+   q.oninput=()=>{run();kwShow()};q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();q.blur();
+     // 검색하고 엔터: 열린 답이 없으면 맨 위 결과를 펼쳐 줘요
+     const v=box.querySelector('details:not([hidden])');if(q.value.trim()&&v&&!box.querySelector('details[open]:not([hidden])'))v.open=true}};
    kw.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{q.value=b.dataset.k;run();kwShow();const v=box.querySelector('details[open]:not([hidden])')||box.querySelector('details:not([hidden])');if(v)v.querySelector('summary').focus({preventScroll:true});q.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
    $('hAsk2').onclick=()=>{const v=q.value.trim();inquirySheet('etc',null,helpSheet);const b=$('qBody');if(b&&v&&!b.value.trim()){b.value=v+' ';b.focus()}}}
   if($('hKakao'))$('hKakao').onclick=()=>openOut(cfg().kakaoChannel);

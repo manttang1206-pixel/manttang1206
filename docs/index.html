@@ -2836,6 +2836,7 @@ function orderSheet(i){
     '</div>'+
     (a?'<div class="box2"><span class="k">배송지</span><span class="v">'+esc(a.name)+' · '+esc(a.phone)+'<br>'+esc(a.addr)+' '+esc(a.addr2||'')+'</span></div>':'')+
     (o.status==='paid'||!o.status?'<div class="btn2"><button id="odAddr">배송지 변경</button><button id="oCancel">주문 취소</button></div>':'')+
+    (o.status==='preparing'?'<div class="notice">상품 준비가 시작돼서 여기서는 <b>취소·배송지 변경</b>이 안 돼요. 꼭 필요하면 아래 <b>이 주문 문의하기</b>로 알려 주세요. 최대한 맞춰 드릴게요.</div>':'')+
     (o.status==='delivered'?'<button class="primary" id="oRev">후기 남기기</button>':'')+
     (o.status==='delivered'&&o.qty?'<button class="sbtn" id="oAgain">'+o.qty+'봉 다시 주문하기</button>':'')+
     (o.status==='shipped'||o.status==='delivered'?'<button class="sbtn" id="oReturn">교환 · 반품 신청</button>':'')+
@@ -3790,7 +3791,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1742"</script>
+<script>window.MANCHELIN_BUILD="0102.1746"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

@@ -121,7 +121,7 @@ td.wrap2{white-space:normal;min-width:160px}
 .pill{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;flex:none}
 .pill.mem{background:var(--green);border-color:var(--green);color:var(--on-green)}
 .pill.ok{color:var(--ok);border-color:var(--ok)}
-.pill.warn{color:var(--warn);border-color:var(--warn)}
+.pill.warn{color:var(--warn);border-color:var(--warn)}.pill.late{background:var(--warn);color:var(--bg);font-weight:700}
 .stamp{display:inline-flex;gap:3px;vertical-align:middle}
 .stamp i{width:9px;height:9px;border-radius:50%;border:1px solid var(--faint)}
 .stamp i.on{background:var(--gold);border-color:var(--gold)}
@@ -539,7 +539,7 @@ function renderInq(){
   setTitle();
   const cn=id=>{const c=C.find(x=>x.id===id);return c?esc(c.name)+' · '+esc(c.phone):'탈퇴 고객'};
   const sorted=[...Q].sort((a,b)=>(!!a.answer-!!b.answer)||new Date(b.created_at)-new Date(a.created_at));
-  $('qList').innerHTML=sorted.length?sorted.map(q=>'<div class="qi"><div class="h"><span>'+(QCAT[q.category]||'기타')+' · '+cn(q.customer_id)+' · '+ymd(q.created_at)+'</span><span class="pill '+(q.answer?'ok':'warn')+'">'+(q.answer?'답변 완료':'답변 대기 · '+qWait(q.created_at))+'</span></div>'+(q.order_id?(()=>{const o=O.find(x=>x.id===q.order_id);return '<div class="qo">문의한 주문: '+(o?ymd(o.created_at)+' · '+o.qty+'봉 · '+won(o.amount||0)+' · '+(STATUS[o.status]||o.status)+(o.tracking_no?' · 송장 '+esc(o.tracking_no):''):'(목록에 없는 주문)')+'</div>'})():'')+'<div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
+  $('qList').innerHTML=sorted.length?sorted.map(q=>'<div class="qi"><div class="h"><span>'+(QCAT[q.category]||'기타')+' · '+cn(q.customer_id)+' · '+ymd(q.created_at)+'</span><span class="pill '+(q.answer?'ok':'warn'+(Date.now()-new Date(q.created_at)>864e5?' late':''))+'">'+(q.answer?'답변 완료':'답변 대기 · '+qWait(q.created_at))+'</span></div>'+(q.order_id?(()=>{const o=O.find(x=>x.id===q.order_id);return '<div class="qo">문의한 주문: '+(o?ymd(o.created_at)+' · '+o.qty+'봉 · '+won(o.amount||0)+' · '+(STATUS[o.status]||o.status)+(o.tracking_no?' · 송장 '+esc(o.tracking_no):''):'(목록에 없는 주문)')+'</div>'})():'')+'<div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
     ((q.photos||[]).length?'<div class="ph">'+q.photos.map((x,i)=>'<a target="_blank" rel="noopener" data-p="'+esc(x)+'" aria-label="첨부 사진 '+(i+1)+' 크게 보기"><img alt="첨부 사진 '+(i+1)+'"></a>').join('')+'</div>':'')+
     (q.answer?'<div class="ans"><b>답변</b> '+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'<div class="tpl" aria-label="자주 쓰는 답변">'+QTPL.map((t,i)=>'<button type="button" data-tq="'+q.id+'" data-ti="'+i+'">'+t[0]+'</button>').join('')+'</div><textarea data-q="'+q.id+'" placeholder="답변을 적어 주세요. 고객 앱의 [내 문의 내역]에 보여요"></textarea><div><button class="btn sm" data-qs="'+q.id+'" title="Ctrl(⌘)+Enter로도 보낼 수 있어요">답변 보내기</button></div>')+'</div>').join('')
     :'<p class="empty">아직 문의가 없어요</p>';

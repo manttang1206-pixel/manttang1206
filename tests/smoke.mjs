@@ -249,7 +249,7 @@ console.log('\n[3] 관리자 화면');
   await step('문의 답변: 자주 쓰는 답변 넣기 + 자동 새로고침에도 안 지워짐', async () => {
     await pg.click('text=1:1 문의'); await pg.click('#qList [data-tq][data-ti="0"]');
     const v = await pg.inputValue('#qList textarea[data-q]');
-    must(/출발/.test(v), '자주 쓰는 답변이 들어가요');
+    must(/출발|배송 완료/.test(v), '자주 쓰는 답변이 들어가요');
     await pg.evaluate(() => keepDrafts(show));
     must((await pg.inputValue('#qList textarea[data-q]')) === v, '새로고침 뒤에도 그대로');
   });

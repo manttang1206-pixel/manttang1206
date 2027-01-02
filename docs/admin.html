@@ -523,7 +523,7 @@ function renderDormant(){
 const QCAT={order:'주문',delivery:'배송',return:'교환·반품',product:'상품·급여',pay:'결제·쿠폰',etc:'기타'};
 // 자주 쓰는 답변 (눌러서 넣고 → 고쳐서 보내요). 문구를 바꾸려면 여기만 고치면 돼요
 const QTPL=[
-  ['배송 안내',n=>'안녕하세요 '+n+'님, 맨슐랭 맨땅이예요. 월~목요일 결제는 보통 1~2일 안에 받고, 금·토·일 결제는 월요일에 출발해요. 출발하면 앱 알림이 가고 [주문 내역]에서 송장 번호로 바로 조회할 수 있어요. 🐾'],
+  ['배송 안내',(n,o)=>o&&o.tracking_no?'안녕하세요 '+n+'님, 맨슐랭 맨땅이예요. 문의하신 주문('+ymd(o.created_at)+' · '+o.qty+'봉)은 '+(o.courier||'택배')+' '+o.tracking_no+(o.status==='delivered'?' 로 배송 완료로 확인돼요. 문 앞이나 택배함을 한 번 확인해 주시고, 그래도 없으면 말씀해 주세요. 바로 택배사에 확인할게요. 🐾':' 로 출발했어요. 보통 1~2일 안에 도착하고, 앱 [주문 내역]에서 송장 번호로 바로 조회할 수 있어요. 🐾'):'안녕하세요 '+n+'님, 맨슐랭 맨땅이예요. 월~목요일 결제는 보통 1~2일 안에 받고, 금·토·일 결제는 월요일에 출발해요. 출발하면 앱 알림이 가고 [주문 내역]에서 송장 번호로 바로 조회할 수 있어요. 🐾'],
   ['교환·반품 접수',n=>'안녕하세요 '+n+'님, 맨슐랭 맨땅이예요. 불편을 드려 정말 죄송해요. 보내 주신 내용 확인했어요. 상품 문제라서 배송비 없이 새 상품으로 바꿔 드릴게요. 회수 일정이 정해지면 다시 알려드릴게요.'],
   ['환불 완료',n=>'안녕하세요 '+n+'님, 맨슐랭 맨땅이예요. 요청하신 환불을 처리했어요. 카드사에 따라 영업일 기준 3~7일 안에 결제 취소가 반영돼요. 이용해 주셔서 감사해요.'],
   ['급여·전환',n=>'안녕하세요 '+n+'님, 맨슐랭 맨땅이예요. 앱 홈의 [하루 급여량]이 아이 몸무게·나이·활동량에 맞춰 계산돼 있어요. 사료를 바꿀 때는 [고객센터 → 사료 바꾸는 법 · 7일 전환표]처럼 7일에 걸쳐 조금씩 섞어 주세요.'],
@@ -543,7 +543,7 @@ function renderInq(){
     if(!MOCK){const r=await sb.from('inquiries').update(v).eq('id',id);if(r.error)return toast('저장하지 못했어요: '+r.error.message)}
     Object.assign(Q.find(x=>x.id===id),v);renderInq();toast('답변을 보냈어요')});
   $('qList').querySelectorAll('[data-tq]').forEach(b=>b.onclick=()=>{const q=Q.find(x=>x.id===b.dataset.tq),c=C.find(x=>x.id===(q&&q.customer_id)),ta=document.querySelector('textarea[data-q="'+b.dataset.tq+'"]');if(!ta)return;
-    const t=QTPL[+b.dataset.ti][1]((c&&c.name&&c.name!=='탈퇴 회원')?c.name:'고객');ta.value=ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n'+t:t;ta.dataset.dirty='1';qGrow(ta);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)});
+    const t=QTPL[+b.dataset.ti][1]((c&&c.name&&c.name!=='탈퇴 회원')?c.name:'고객',q&&q.order_id?O.find(x=>x.id===q.order_id):null);ta.value=ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n'+t:t;ta.dataset.dirty='1';qGrow(ta);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)});
   $('qList').querySelectorAll('textarea[data-q]').forEach(t=>{t.addEventListener('input',()=>qGrow(t));if(t.value)qGrow(t)});
   // 첨부 사진: 비공개 저장소라 1시간짜리 임시 주소로 보여줘요
   const ph=[...$('qList').querySelectorAll('a[data-p]')];

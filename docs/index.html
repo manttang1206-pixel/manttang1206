@@ -3090,10 +3090,16 @@ function inquirySheet(cat,oid,back){
     $('qSend').onclick=async()=>{const t=$('qBody').value.trim();if(t.length<2){toast('문의 내용을 적어 주세요');return $('qBody').focus()}
       const b=$('qSend');b.disabled=true;b.textContent='보내고 있어요…';
       if(!LIVE()){(S.inquiries=S.inquiries||[]).unshift({id:String(Date.now()),category:c,order_id:(c==='product'||c==='etc')&&!oid?null:sel,body:t,created_at:new Date().toISOString(),thumbs:ph.map(x=>x.t)});save();draft.del(qk);toast('문의를 보냈어요 (연습 모드)');return myInquiries()}
-      try{await MDB.ask(c,t,(c==='product'||c==='etc')&&!oid?null:sel,ph.map(x=>x.d));draft.del(qk);toast('문의를 보냈어요. 답변이 오면 알려드릴게요');myInquiries()}catch(e){b.disabled=false;b.textContent='보내기';toast(e.message||'보내지 못했어요')}};
+      try{await MDB.ask(c,t,(c==='product'||c==='etc')&&!oid?null:sel,ph.map(x=>x.d));draft.del(qk);toast('문의를 보냈어요 · '+qEta());myInquiries()}catch(e){b.disabled=false;b.textContent='보내기';toast(e.message||'보내지 못했어요')}};
   };
   draw();
 }
+// 문의 답변 예상 시점 (평일 10~18시 기준, 공휴일은 '보통'으로 뭉뚱그림)
+function qEta(t){t=t||new Date();const d=t.getDay(),h=t.getHours(),wk=d>0&&d<6;
+  if(wk&&h<10)return '오늘 오전에 답해 드릴게요';
+  if(wk&&h<17)return '보통 오늘 안에 답해 드려요';
+  let n=addDays(t,1);while(n.getDay()===0||n.getDay()===6)n=addDays(n,1);
+  return (ymd(n)===ymd(addDays(t,1))?'내일':'월요일')+' 오전부터 차례로 답해 드려요'}
 // 사진 크게 보기 (누르거나 ×·뒤로·Esc로 닫기)
 function viewImg(src,alt){if(!src)return;const from=document.activeElement;
   const el=document.createElement('div');el.className='imgv';el.id='imgV';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',alt||'사진 크게 보기');
@@ -3988,7 +3994,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2213"</script>
+<script>window.MANCHELIN_BUILD="0102.2220"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

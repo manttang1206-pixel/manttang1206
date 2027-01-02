@@ -316,6 +316,10 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 button.o-feed{border:0;background:rgba(212,182,124,.12);padding:7px 12px;border-radius:999px;margin:6px auto 0;font:inherit;font-size:12.5px;white-space:nowrap}
 button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 @media (max-width:359px){button.o-feed{white-space:normal;flex-wrap:wrap;justify-content:center;max-width:100%}.big .bar .order{flex-direction:column;justify-content:center;gap:0;line-height:1.15}.big .bar .order .p{font-size:14px}}
+/* 휴대폰 글자 크기를 키워서 넘칠 때만 (fitUI가 붙여요): 주문 버튼은 두 줄, 머리 글자·메뉴 힌트는 숨김 */
+.bar .order.fit2{flex-direction:column;justify-content:center;align-items:center;gap:0;line-height:1.12;padding-left:10px;padding-right:10px}.bar .order.fit2>span:first-child{font-size:.82em;opacity:.9}
+.lx-mast.fit-off{visibility:hidden}
+#drawer .mi.fit-nx .nx{display:none}#drawer .mi.fit-nohint .rt b,#drawer .mi.fit-nohint .rt .hint{display:none}#drawer .mi.fit-nohint .rt .tg{display:none}
 @media (prefers-reduced-motion: reduce){.ring.intro .rs.on,.ring .rs.on.new{animation:none}}
 .fr-h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 8px;font-size:13px;color:var(--muted)}
 .fr-h b{color:var(--gold)}
@@ -2344,7 +2348,7 @@ function render(){render.day=today0();render.at=Date.now();
   $('milestone').hidden=!FD||today>y1;
   $('milestone').innerHTML='<span>'+nx[0]+(member()?'':' (회원 혜택)')+'</span><span><b class="num">'+(today<+nx[1]?'D-'+Math.round((nx[1]-today)/DAY):'D-DAY')+'</b> · '+md(nx[1])+'</span>';
 
-  renderWRow(); applyBig(); renderOrbit();
+  renderWRow(); applyBig(); renderOrbit(); requestAnimationFrame(fitUI);
   if(member()&&!S.celebrated&&$('cele').hidden&&$('scrim').hidden)setTimeout(()=>{if(member()&&!S.celebrated&&$('scrim').hidden)celebrate()},400);
   // stamp card
   const sl=$('slots'); sl.innerHTML='';
@@ -2402,6 +2406,7 @@ function renderBar(){
   $('metaL').innerHTML=S.qty>=FREE_SHIP?'<span class="ok">3봉 무료배송</span><span class="gap"> · 배송비 3,500원 아꼈어요</span>':'<span class="warn">배송비 3,500원 별도</span> · 3봉이면 무료';
   const disc=q.free+q.cpn+q.cb+q.credit;
   $('metaR').innerHTML=disc?'쿠폰 <b>-'+won(disc)+'</b>':(member()?'회원가 적용':'');
+  requestAnimationFrame(fitUI);
 }
 
 // 금액이 바뀔 때 숫자가 부드럽게 올라가거나 내려가요 (동작 줄이기 켜면 바로 바뀜)
@@ -2701,6 +2706,15 @@ const IC={shield:'<path d="M12 3l7 3v5.5c0 4.4-3 8.1-7 9.5-4-1.4-7-5.1-7-9.5V6z"
 const icS=(k,s)=>'<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
 const well=(k,c)=>'<span class="well'+(c?' '+c:'')+'">'+icS(k,21)+'</span>';
 const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg>';
+// 휴대폰 글자 크기(안드로이드 최대 150%)를 키워도 겹치거나 잘리지 않게 — 실제로 넘칠 때만 손봐요 (보통 크기에선 아무것도 안 바뀜)
+function fitUI(){try{
+  const w=$('wrapBtn'),m=document.querySelector('#home .lx-mast');
+  if(m){m.classList.remove('fit-off');if(w&&!w.hidden&&m.offsetParent){const a=w.getBoundingClientRect(),b=m.getBoundingClientRect();if(a.width&&a.right>b.left-6)m.classList.add('fit-off')}}
+  const o=$('orderBtn');if(o&&o.offsetParent){o.classList.remove('fit2');if(o.scrollWidth>o.clientWidth+1)o.classList.add('fit2')}
+  document.querySelectorAll('#drawer .mi').forEach(mi=>{mi.classList.remove('fit-nx','fit-nohint');if(!mi.offsetParent)return;const over=()=>mi.scrollWidth>mi.clientWidth+1;if(over()){mi.classList.add('fit-nx');if(over())mi.classList.add('fit-nohint')}});
+}catch(e){}}
+addEventListener('resize',()=>{clearTimeout(fitUI.t);fitUI.t=setTimeout(fitUI,150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitUI());
 function openMenu(){
   const P=S.pet, cpns=(cpnOk()?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0)+(S.freeBags?1:0);
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
@@ -2710,7 +2724,7 @@ function openMenu(){
     '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문·배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
     (BILL()||S.sub?'<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>':'')+
     '<div class="mlist">'+item('bowl','bowl','완밥 인증',S.bowl&&S.bowl.streak?'<b>🔥 '+S.bowl.streak+'일 연속</b>':'<b class="hint">빈 그릇 피드</b>')+item('test','spark','견생 테스트','<b class="hint">미식가 타입</b>')+(wrapOn()?item('wrap','yr',wrapYear()+' 맨슐랭 결산',''):'')+'</div>'+
-    '<div class="mlist">'+item('invite','gift','친구 초대','<b><span class="nx">1명당 </span>최대 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'회원 전용',!member())+'</div>'+
+    '<div class="mlist">'+item('invite','gift','친구 초대','<b><span class="nx">1명당 </span>최대 3만 원</b>')+item('room','chat','회원 전용 단톡방',member()?'':'<span class="tg">회원 전용</span>',!member())+'</div>'+
     '<div class="mlist">'+item('help','help','고객센터',(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id))?'<b>새 답변</b>':'')+
       item('settings','gear','설정 · 알림','')+'</div>'+
     '<div class="dr-foot"><button id="drTerms">이용약관</button><button id="drPriv">개인정보 처리방침</button><button id="drOut">로그아웃</button><button id="drDel">회원 탈퇴</button></div>'+
@@ -2730,6 +2744,7 @@ function openMenu(){
       catch(e){b.disabled=false;b.textContent='탈퇴하기';toast('탈퇴하지 못했어요. 고객센터로 문의해 주세요')}}};
   $('drOut').onclick=()=>{closeMenu();sheet('<h3>로그아웃할까요?</h3><p class="lead">이 폰에 저장된 정보가 지워지고 처음 화면으로 돌아가요.</p><button class="primary" id="outNo">취소</button><button class="danger" id="outYes">로그아웃</button>','account');$('outNo').onclick=close;$('outYes').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){};location.href=location.pathname}};
   $('drawer').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>menuGo(b.dataset.m));
+  requestAnimationFrame(fitUI);
 }
 // 회원 전용 단톡방: 서버에서 주소·참여코드를 받아 보여줘요
 async function roomSheet(){
@@ -3762,7 +3777,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1627"</script>
+<script>window.MANCHELIN_BUILD="0102.1638"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

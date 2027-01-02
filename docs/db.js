@@ -339,6 +339,12 @@
     var r = await sb.from('pet_weights').upsert({ pet_id: pet.dbId, customer_id: uid, kg: kg, measured_on: day }, { onConflict: 'pet_id,measured_on' });
     if (r.error) console.warn('[맨슐랭] 체중 저장 실패', r.error);
   }
+  async function unweigh(pet, day) {
+    await ready();
+    if (!pet.dbId) return;
+    var r = await sb.from('pet_weights').delete().eq('pet_id', pet.dbId).eq('measured_on', day);
+    if (r.error) console.warn('[맨슐랭] 체중 기록 지우기 실패', r.error);
+  }
   async function weights(pet) {
     await ready();
     if (!pet.dbId) return null;
@@ -533,7 +539,7 @@
     try { localStorage.removeItem('manchelin.auth'); } catch (e) {}
   }
 
-  window.MDB = { inqUrls: inqUrls, bowlUrl: bowlUrl, bowlPost: bowlPost, bowlFeed: bowlFeed, bowlMe: bowlMe, bowlCheer: bowlCheer, bowlReport: bowlReport, bowlBlock: bowlBlock, bowlUnblockAll: bowlUnblockAll, bowlDelete: bowlDelete, idLogin: idLogin, memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
+  window.MDB = { inqUrls: inqUrls, bowlUrl: bowlUrl, bowlPost: bowlPost, bowlFeed: bowlFeed, bowlMe: bowlMe, bowlCheer: bowlCheer, bowlReport: bowlReport, bowlBlock: bowlBlock, bowlUnblockAll: bowlUnblockAll, bowlDelete: bowlDelete, idLogin: idLogin, memberRoom: memberRoom, publicReviews: publicReviews, myReview: myReview, saveReview: saveReview, transferCreate: transferCreate, transferRedeem: transferRedeem, checkCoupon: checkCoupon, log: log, registerPush: registerPush, cancelOrder: cancelOrder, receipt: receipt, changeAddr: changeAddr, ask: ask, weigh: weigh, unweigh: unweigh, weights: weights, deleteAccount: deleteAccount, payOther: payOther, confirmPay: confirmPay, abandon: abandon, push: push, order: order, reason: reason, friends: friends, refresh: refresh, quote: quote, pay: pay,
     registerCard: registerCard, finishCard: finishCard, me: function () { return uid; }, live: !!cfg.tossClientKey };
   // 앱이 열릴 때: 밀린 저장을 보내고 초대 현황을 불러와요
   window.addEventListener('load', function () { var st = S(); if (st && st.owner) { push(); friends(); refresh(); registerPush(); } });

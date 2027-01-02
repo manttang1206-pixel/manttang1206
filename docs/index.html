@@ -1029,6 +1029,18 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .chips2 button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 14px var(--body)}
 .chips2 button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink);font-weight:600}
 .faq{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.wrec{border-top:1px solid var(--line);font-size:14px}
+.wrec summary{list-style:none;cursor:pointer;padding:14px 0;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.wrec summary::-webkit-details-marker{display:none}
+.wrec summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .2s}
+.wrec[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.wrec ul{list-style:none;margin:0;padding:0}
+.wrec li{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.wrec li span{color:var(--muted)}
+.wrec li b{font-weight:700}
+.wrec li button{min-height:40px;padding:0 12px;border-radius:10px;color:var(--muted);font:600 13px var(--body);background:transparent;border:1px solid var(--line)}
+.wundo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:10px 12px 10px 14px;border-radius:12px;background:var(--raise);font-size:13.5px}
+.wundo button{min-height:36px;padding:0 12px;border-radius:10px;background:var(--ink);color:var(--bg);font:700 13px var(--body);border:0;flex:none}
 .fqs{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:0 14px;height:48px;border-radius:12px;background:var(--raise);color:var(--muted);border:1px solid transparent}
 .fqs:focus-within{border-color:var(--ink);background:var(--surface)}
 .fqs input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 16px/1.2 var(--body);height:100%}
@@ -3041,10 +3053,14 @@ function wChart(L){
 function weightSheet(){
   const P=S.pet, L=wList(P);
   let kg=+P.kg||5;
+  let recOpen=false,undo=null,typed=false;
   const draw=()=>{
     sheet('<h3>'+esc(P.name)+' 몸무게 기록</h3><p class="lead">한 달에 한 번 재면 급여량을 정확하게 맞춰 드려요</p>'+
       '<div class="wbig"><button id="wM" aria-label="0.1kg 빼기">−</button><input id="wIn" inputmode="decimal" value="'+kg+'" aria-label="몸무게" maxlength="5" enterkeyhint="done"><small>kg</small><button id="wP" aria-label="0.1kg 더하기">+</button></div><p class="wdelta" id="wDelta" aria-live="polite"></p>'+
       '<div class="box2">'+wChart(L)+(L.length>1?(()=>{const f=L[0],l=L[L.length-1],dk=Math.round((l.kg-f.kg)*10)/10,mo=Math.max(1,Math.round((new Date(l.d)-new Date(f.d))/DAY/30));return '<p class="wtrend">'+mo+'개월 동안 <b>'+(dk>0?'+':dk<0?'−':'')+Math.abs(dk)+'kg</b> ('+f.kg+' → '+l.kg+'kg) · 지금 하루 <b>'+feed(P).g+'g</b></p>'})():'')+'</div>'+
+      (L.length>=2||undo?'<details class="wrec" id="wRec"'+(recOpen?' open':'')+'><summary>기록 '+L.length+'개 · 잘못 적은 기록 지우기</summary>'+
+        (undo?'<div class="wundo" role="status"><span>'+undo.rm.d.slice(2).replace(/-/g,'.')+' · '+undo.rm.kg+'kg 기록을 지웠어요</span><button type="button" id="wUndo">되돌리기</button></div>':'')+
+        '<ul>'+L.slice().reverse().slice(0,24).map(x=>'<li><span>'+x.d.replace(/-/g,'.')+'</span><b class="num">'+x.kg+'kg</b><button type="button" data-wd="'+x.d+'" aria-label="'+x.d.replace(/-/g,'.')+' '+x.kg+'kg 기록 지우기">지우기</button></li>').join('')+'</ul></details>':'')+
       '<button class="primary" id="wSave">오늘 몸무게 저장</button>','weight');
     const rd=()=>{const v=Math.round((parseFloat($('wIn').value)||0)*10)/10;return v};
     // 그래프 맨 끝(마지막 기록)과 비교해 바로 보여 줘요
@@ -3052,9 +3068,16 @@ function weightSheet(){
     const dTxt=v=>{if(prevKg==null||!(v>0))return '';const dk=Math.round((v-prevKg)*10)/10;return dk===0?'지난 기록과 같아요':'지난 기록보다 <b>'+(dk>0?'+':'−')+Math.abs(dk)+'kg</b>'};
     const upd=()=>{const e=$('wDelta');if(e)e.innerHTML=dTxt(rd())};upd();
     $('wIn').oninput=upd;
+    // 기록 지우기: 바로 지우고, 잠깐 '되돌리기'를 보여 줘요. 지운 게 마지막 기록이면 몸무게·급여량도 그 전 기록으로
+    const redraw=()=>{const sh=$('sheet'),y=sh.scrollTop,keep=$('wIn').value,tp=typed;draw();sh.classList.remove('swap');sh.scrollTop=y;if(tp){$('wIn').value=keep;$('wIn').dispatchEvent(new Event('input'))}};
+    if($('wRec')){$('wRec').ontoggle=()=>{recOpen=$('wRec').open};
+      $('sheet').querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const d=b.dataset.wd,i=L.findIndex(x=>x.d===d);if(i<0)return;
+        const rm=L.splice(i,1)[0],oldKg=P.kg;if(i===L.length&&L.length){P.kg=L[L.length-1].kg;kg=P.kg}
+        sync();if(LIVE())MDB.unweigh(P,d);render();haptic('tap');recOpen=true;undo={rm,oldKg};clearTimeout(weightSheet.ut);weightSheet.ut=setTimeout(()=>{if(undo&&undo.rm===rm&&$('wUndo')){undo=null;const u=$('sheet').querySelector('.wundo');if(u)u.remove()}},8000);redraw()});
+      if($('wUndo'))$('wUndo').onclick=()=>{if(!undo)return;const {rm,oldKg}=undo;undo=null;if(!L.some(x=>x.d===rm.d)){L.push(rm);L.sort((a,b)=>a.d<b.d?-1:1)}P.kg=oldKg;kg=+oldKg||kg;sync();if(LIVE())MDB.weigh(P,rm.kg,rm.d);render();toast(rm.d.slice(5).replace('-','.')+' 기록을 되돌렸어요');redraw()}}
     $('wM').onclick=()=>{kg=Math.max(.5,Math.round((rd()-.1)*10)/10);$('wIn').value=kg;upd()};
     $('wP').onclick=()=>{kg=Math.min(99,Math.round((rd()+.1)*10)/10);$('wIn').value=kg;upd()};
-    $('wIn').addEventListener('input',()=>{wSaveOk=0;$('wSave').textContent='오늘 몸무게 저장'});
+    $('wIn').addEventListener('input',()=>{typed=true;wSaveOk=0;$('wSave').textContent='오늘 몸무게 저장'});
     let wSaveOk=0;
     $('wSave').onclick=()=>{const v=rd();if(!(v>0&&v<100)){toast('몸무게를 확인해 주세요');return $('wIn').focus()}
       // 잘못 친 숫자(9.5 → 95, 19.5) 막기: 지난 기록과 30% 넘게 다르면 한 번 더 확인
@@ -3820,7 +3843,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2025"</script>
+<script>window.MANCHELIN_BUILD="0102.2030"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

@@ -397,6 +397,13 @@ button.o-feed .ob{margin-left:4px;color:var(--on-green)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mi .ic{color:var(--gold)}}
 :root[data-theme="dark"] .mi .ic{color:var(--gold)}
 .olist{display:flex;flex-direction:column;gap:10px}
+.skw{display:flex;flex-direction:column;gap:14px}
+.sk{display:block;background:var(--raise);background:color-mix(in srgb,var(--ink) 8%,var(--surface));border-radius:12px;position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--surface) 70%,transparent),transparent);animation:skm 1.4s ease-in-out infinite}
+@keyframes skm{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.sk::after{animation:none;display:none}}
+.skst{display:flex;justify-content:center;gap:16px;padding:10px 0 20px}.skst .sk{width:40px;height:40px;border-radius:50%}
+.skg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.skg .sk{aspect-ratio:1;border-radius:16px}
 .ogh{margin:10px 2px 0;font:700 13px/1.3 var(--body);color:var(--muted);letter-spacing:.01em}
 .olist>.ogh:first-child{margin-top:12px}
 .lx[data-lx=orders] .olist>.ogh{margin:0;padding:20px 2px 8px;box-shadow:inset 0 -1px 0 var(--lx-hair)}
@@ -2421,6 +2428,8 @@ function syncInert(){const on=['scrim','dscrim','cele','wrapX'].some(id=>{const 
   ['su0','su1','su2','su3','home','bar'].forEach(id=>{const e=$(id);if(e)e.inert=on})}
 // LX: 고급 시트(2번째 인자) — 작은 금색 영문 머리표 + 차분한 등장. 결제·장바구니 등은 인자 없이 예전 그대로
 const LXEB={stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE',fit:'FEEDING CHECK',account:'ACCOUNT',room:'MEMBERS ONLY',cart:'YOUR BAG',checkout:'CHECKOUT',card:'PAYMENT',pay:'PAYMENT & ADDRESS',sub:'SUBSCRIPTION',order:'ORDER DETAIL'},LXLITE={product:1};
+// 불러오는 동안 완성된 화면과 비슷한 뼈대를 보여 줘요 (창 높이가 갑자기 바뀌지 않게)
+const skel=(t,h)=>'<div class="skw" role="status" aria-busy="true"><span class="srh">'+t+'</span>'+h+'</div>';
 // 눈에 보이는 닫기(✕): 결제·장바구니·카드·정기배송·주문 상세는 토스 심사(1월 7~13일)가 끝날 때까지 그대로
 const SHX={stamp:1,orders:1,coupons:1,settings:1,weight:1,bowl:1,rules:1,review:1,help:1,invite:1,mix:1,fit:1,account:1,room:1,product:1};
 function lxToast(){if(LX)$('toast').classList.toggle('lx',!$('home').hidden&&($('scrim').hidden||$('sheet').classList.contains('lx')))}
@@ -3255,7 +3264,7 @@ async function bowlSheet(){
   if(!S.owner)return;
   if(!S.bowlRules)return bowlRules(bowlSheet);
   let me=S.bowl||bwLocalMe(),items=[],end=false;
-  if(LIVE()){sheet('<div class="loading"><span></span>완밥 피드를 불러오고 있어요</div>','bowl');
+  if(LIVE()){sheet('<h3>완밥 인증</h3><p class="lead">빈 밥그릇만 올라오는 회원 피드예요. 하루 한 번, 다 먹은 그릇을 찍어 주세요.</p>'+skel('완밥 피드를 불러오고 있어요','<i class="sk" style="height:176px;border-radius:20px"></i><i class="sk" style="height:12px;width:64%;margin:0 auto"></i><div class="skg"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>'),'bowl');
     try{const r=await Promise.all([MDB.bowlMe(),MDB.bowlFeed()]);me=r[0];items=r[1];S.bowl=me;end=items.length<20}
     catch(e){close();return toast('피드를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요')}}
   else{me=bwLocalMe();const ds=new Set((S.bowlLocal||[]).map(x=>x.day)),dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),stk=day=>{let n=0,d=new Date(day+'T12:00:00');while(ds.has(dk(d))){n++;d=new Date(d-DAY)}return n};
@@ -3497,7 +3506,7 @@ const starRow=n=>'<span class="rst" aria-label="별 '+n+'개">'+'★★★★★
 const RVL=['','별로예요','아쉬워요','보통이에요','좋아요','최고예요'];
 async function reviewSheet(back){
   const P=S.pet;let cur=null;
-  if(LIVE()){sheet('<div class="loading"><span></span>불러오고 있어요</div>','review');try{cur=await MDB.myReview()}catch(e){}}else cur=S.myReview||null;
+  if(LIVE()){sheet(skel('후기를 불러오고 있어요','<i class="sk" style="height:28px;width:42%"></i><i class="sk" style="height:13px;width:92%;margin-top:-4px"></i><i class="sk" style="height:13px;width:40%;margin-top:-8px"></i><div class="skst"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><i class="sk" style="height:130px"></i><i class="sk" style="height:48px"></i><i class="sk" style="height:58px;border-radius:16px"></i>'),'review');try{cur=await MDB.myReview()}catch(e){}}else cur=S.myReview||null;
   let rating=cur?cur.rating:5, photo=cur?cur.photo:null;
   const draw=()=>{const t=$('rvBody')?$('rvBody').value:(cur?cur.body:'');
     sheet('<h3>'+(cur?'내 후기 고치기':'후기 남기기')+'</h3><p class="lead">'+esc(P.name)+josa(P.name,'이','가')+' 맨슐랭 먹는 이야기를 들려주세요. 맨땅이가 확인한 뒤 앱에 올라가요.</p>'+

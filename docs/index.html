@@ -3105,7 +3105,7 @@ function inquirySheet(cat,oid,back){
 }
 // 문의 답변 예상 시점 (평일 10~18시 기준, 공휴일은 '보통'으로 뭉뚱그림)
 function qEta(t){t=t||new Date();const d=t.getDay(),h=t.getHours(),wk=d>0&&d<6;
-  if(wk&&h<10)return '오늘 오전에 답해 드릴게요';
+  if(wk&&h<10)return '보통 오늘 오전에 답해 드려요';
   if(wk&&h<17)return '보통 오늘 안에 답해 드려요';
   if(wk&&h<18)return '오늘 못 드리면 '+(d===5?'월요일':'내일')+' 오전에 답해 드려요';
   let n=addDays(t,1);while(n.getDay()===0||n.getDay()===6)n=addDays(n,1);
@@ -4005,7 +4005,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2244"</script>
+<script>window.MANCHELIN_BUILD="0102.2252"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

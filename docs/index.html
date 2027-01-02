@@ -2292,7 +2292,7 @@ function feedGuide(pi){const L=fedPets();if(!L.length)return editPet();
     '<div class="fgn"><span id="fgnL">하루 몇 번 주나요?</span><div class="seg" role="group" aria-labelledby="fgnL" style="grid-template-columns:repeat(3,1fr)">'+[1,2,3].map(k=>'<button data-mn="'+k+'" aria-pressed="'+(k===n)+'">'+k+'번</button>').join('')+'</div></div>'+
     '<div class="fgm" aria-live="polite">'+names.map((x,i)=>'<div><span>'+x+'</span><b class="num">'+per(i)+'g</b></div>').join('')+'</div>'+
     (F.months<6&&n<3?'<p class="fgtip">어린 강아지는 하루 3~4번 나눠 주는 게 좋아요</p>':'')+
-    '<ul class="fgl"><li>간식을 준 날은 그만큼 사료를 조금 줄여 주세요</li><li>신선한 물은 늘 넉넉하게 두세요</li><li>한 달에 한 번 몸무게를 기록하면 급여량이 자동으로 맞춰져요</li></ul>'+
+    '<ul class="fgl"><li>간식을 준 날은 사료를 하루 <b>'+Math.round(F.g*.9)+'g</b> 정도로 줄여 주세요 (간식은 하루 열량의 10% 안으로)</li><li>신선한 물은 늘 넉넉하게 두세요</li><li>한 달에 한 번 몸무게를 기록하면 급여량이 자동으로 맞춰져요</li></ul>'+
     '<button class="primary" id="fgW">'+esc(P.name)+' 몸무게 기록하기</button><div class="btn2"><button id="fgShare">'+icS('chat')+'가족에게 보내기</button><button id="fgMix">'+icS('repeat')+'사료 바꾸는 법</button></div>','feed');
   const idx=L.indexOf(P);
   $('sheet').querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>feedGuide(+b.dataset.fp));
@@ -2300,7 +2300,7 @@ function feedGuide(pi){const L=fedPets();if(!L.length)return editPet();
   $('fgW').onclick=()=>{if(P!==S.pet){S.cur=S.pets.indexOf(P);S.pet=P;render()}weightSheet()};
   $('fgMix').onclick=mixSheet;
   // 같이 밥 주는 가족에게: 하루·한 번에 줄 양을 글로 보내요
-  $('fgShare').onclick=()=>shareTxt('[맨슐랭] '+P.name+' 급여량\n하루 '+F.g+'g · '+names.map((x,i)=>x+' '+per(i)+'g').join(' / ')+'\n간식 준 날은 사료를 조금 줄여 주세요','가족에게 보내기','급여량을 복사했어요. 가족 단톡방에 붙여넣어 주세요');
+  $('fgShare').onclick=()=>shareTxt('[맨슐랭] '+P.name+' 급여량\n하루 '+F.g+'g · '+names.map((x,i)=>x+' '+per(i)+'g').join(' / ')+'\n간식 준 날은 하루 '+Math.round(F.g*.9)+'g 정도로 줄여 주세요','가족에게 보내기','급여량을 복사했어요. 가족 단톡방에 붙여넣어 주세요');
 }
 function mixSheet(){
   const P=S.pet, has=!!(S.owner&&P&&P.kg>0&&P.birth), g=has?feed(P).g:Math.round(70*Math.pow(5,.75)*1.6/KCAL_PER_G), c=has?careInfo():null, cur=c&&c.k<=6?Math.max(0,c.k):-1; // 전환 7일이 지나면 '오늘' 표시 없음
@@ -3278,7 +3278,7 @@ const appPlugin=()=>{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isN
 })();
 function haptic(k){if(S.haptic===false)return;const H=hapticPlugin();if(!H)return;
   try{const r=k==='ok'?H.notification({type:'SUCCESS'}):H.impact({style:k==='m'?'MEDIUM':'LIGHT'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring,.pchip,.rvstars button,.wbig button');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#orderBtn,.qty button,.sheet .primary,.bwcheer,#quick button,.ring,.pchip,.rvstars button,.wbig button,.sheet .seg button,.sheet .chips2 button');if(!t||t.disabled)return;haptic(t.id==='orderBtn'?'m':'l')},true);
 // 자주 묻는 질문: 펼치고 접을 때 높이가 부드럽게 (동작 줄이기면 바로)
 try{new MutationObserver(syncInert).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true})}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('scrim').hidden)close();else if(!$('dscrim').hidden)closeMenu()}});
@@ -3966,7 +3966,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2126"</script>
+<script>window.MANCHELIN_BUILD="0102.2128"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

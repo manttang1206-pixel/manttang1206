@@ -3520,8 +3520,10 @@ async function settingsSheet(){
     S.notify=Object.assign({},S.notify||{},{[k]:on});sync();toast(on?'알림을 켰어요':'알림을 껐어요')});
 }
 function toast(t){const el=$('toast');t=String(t);
+  // 영어 기술 오류(Failed to fetch 등)는 알아듣기 쉬운 한국어로 바꿔요. 한글이 든 안내는 그대로
+  if(!/[가-힣]/.test(t)&&/[A-Za-z]{3,}/.test(t))t=(!navigator.onLine||/fetch|network|load failed|internet|timeout|timed out|abort|offline|connection/i.test(t))?'인터넷 연결이 불안정해요. 연결을 확인하고 다시 시도해 주세요':'잠시 문제가 생겼어요. 조금 뒤 다시 시도해 주세요';
   // 문구로 성공·주의를 가려 작은 아이콘을 붙여요
-  const bad=/못했|못 했|확인해 주세요|입력해 주세요|골라주세요|동의해 주세요|넣어 주세요|다시 해|다시 눌러|없는 번호|거절|쓸 수 없|아직 준비되지/.test(t),
+  const bad=/못했|못 했|불안정|문제가 생겼|다시 시도|확인해 주세요|입력해 주세요|골라주세요|동의해 주세요|넣어 주세요|다시 해|다시 눌러|없는 번호|거절|쓸 수 없|아직 준비되지/.test(t),
     ok=!bad&&/했어요|켰어요|바꿨어요|지웠어요|가렸어요|드려요|저장|복사/.test(t);
   el.innerHTML=(ok?'<i class="tk ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>':bad?'<i class="tk bad"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 6v8M12 18.5v.01"/></svg></i>':'')+'<span>'+esc(t)+'</span>';
   lxToast();
@@ -3739,7 +3741,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1536"</script>
+<script>window.MANCHELIN_BUILD="0102.1542"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

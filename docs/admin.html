@@ -530,13 +530,15 @@ const QTPL=[
   ['감사 인사',n=>n+'님, 소중한 의견 감사해요! 더 좋은 맨슐랭이 되도록 꼭 반영할게요. 🐾']];
 // 답변 칸이 글 길이에 맞춰 늘어나요 (최대 360px)
 function qGrow(t){t.style.height='auto';t.style.height=Math.min(360,t.scrollHeight+2)+'px'}
+// 고객이 기다린 시간 (답할 문의 우선순위 보기 쉽게)
+function qWait(t){const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<60?m+'분째':m<1440?Math.floor(m/60)+'시간째':Math.floor(m/1440)+'일째'}
 function renderInq(){
   const open=Q.filter(q=>!q.answer).length;$('qCnt').textContent=open||'';
   // 브라우저 탭 제목에 답할 문의 수 (다른 탭에 있어도 보이게)
   renderInq.t0=renderInq.t0||document.title.replace(/^\(\d+\)\s*/,'');document.title=(open?'('+open+') ':'')+renderInq.t0;
   const cn=id=>{const c=C.find(x=>x.id===id);return c?esc(c.name)+' · '+esc(c.phone):'탈퇴 고객'};
   const sorted=[...Q].sort((a,b)=>(!!a.answer-!!b.answer)||new Date(b.created_at)-new Date(a.created_at));
-  $('qList').innerHTML=sorted.length?sorted.map(q=>'<div class="qi"><div class="h"><span>'+(QCAT[q.category]||'기타')+' · '+cn(q.customer_id)+' · '+ymd(q.created_at)+'</span><span class="pill '+(q.answer?'ok':'warn')+'">'+(q.answer?'답변 완료':'답변 대기')+'</span></div>'+(q.order_id?(()=>{const o=O.find(x=>x.id===q.order_id);return '<div class="qo">문의한 주문: '+(o?ymd(o.created_at)+' · '+o.qty+'봉 · '+won(o.amount||0)+' · '+(STATUS[o.status]||o.status)+(o.tracking_no?' · 송장 '+esc(o.tracking_no):''):'(목록에 없는 주문)')+'</div>'})():'')+'<div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
+  $('qList').innerHTML=sorted.length?sorted.map(q=>'<div class="qi"><div class="h"><span>'+(QCAT[q.category]||'기타')+' · '+cn(q.customer_id)+' · '+ymd(q.created_at)+'</span><span class="pill '+(q.answer?'ok':'warn')+'">'+(q.answer?'답변 완료':'답변 대기 · '+qWait(q.created_at))+'</span></div>'+(q.order_id?(()=>{const o=O.find(x=>x.id===q.order_id);return '<div class="qo">문의한 주문: '+(o?ymd(o.created_at)+' · '+o.qty+'봉 · '+won(o.amount||0)+' · '+(STATUS[o.status]||o.status)+(o.tracking_no?' · 송장 '+esc(o.tracking_no):''):'(목록에 없는 주문)')+'</div>'})():'')+'<div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
     ((q.photos||[]).length?'<div class="ph">'+q.photos.map((x,i)=>'<a target="_blank" rel="noopener" data-p="'+esc(x)+'" aria-label="첨부 사진 '+(i+1)+' 크게 보기"><img alt="첨부 사진 '+(i+1)+'"></a>').join('')+'</div>':'')+
     (q.answer?'<div class="ans"><b>답변</b> '+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'<div class="tpl" aria-label="자주 쓰는 답변">'+QTPL.map((t,i)=>'<button type="button" data-tq="'+q.id+'" data-ti="'+i+'">'+t[0]+'</button>').join('')+'</div><textarea data-q="'+q.id+'" placeholder="답변을 적어 주세요. 고객 앱의 [내 문의 내역]에 보여요"></textarea><div><button class="btn sm" data-qs="'+q.id+'">답변 보내기</button></div>')+'</div>').join('')
     :'<p class="empty">아직 문의가 없어요</p>';

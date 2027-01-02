@@ -288,7 +288,7 @@ const $=id=>document.getElementById(id);
 const won=n=>(n||0).toLocaleString('ko-KR')+'원';
 const DAY=864e5, pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d?(d=new Date(d),d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())):'-';
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MOCK=/[?&]mock/.test(location.search);
 const cfg=window.MANCHELIN_CONFIG||{};
 const PAYLABEL={SAVED_CARD:'등록 카드',SUBSCRIPTION:'정기 자동결제',KAKAOPAY:'카카오페이',NAVERPAY:'네이버페이',TOSSPAY:'토스페이',CARD:'카드'};

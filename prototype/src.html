@@ -2310,7 +2310,7 @@ function fitAnswer(v){
     $('ftAsk').onclick=()=>{inquirySheet('product',o&&o.id||null,close);const q=$('qBody');if(q)q.value=P.name+josa(P.name,'이','가')+' 맨슐랭을 잘 안 먹어요. 첫 주문 환불 보장 문의드려요.\n(언제부터, 어떻게 안 먹는지 적어 주세요)'};
   }
 }
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // 앱처럼: 두 손가락 확대·두 번 탭 확대 막기
 (function(){

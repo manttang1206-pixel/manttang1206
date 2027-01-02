@@ -1712,13 +1712,13 @@ html.lx .wrapx :is(.wy,.wn){font-weight:800;letter-spacing:-.03em}
   <div class="stepdots" data-step="1"><i></i><i></i><i></i></div>
   <h1 id="su1Title">보호자님 정보를 알려주세요</h1>
   <p class="sub">주문하신 사료를 보내드릴 때 쓰여요</p>
-  <div class="field"><label for="oName">이름</label><input id="oName" autocomplete="name" placeholder="홍길동"></div>
-  <div class="field" data-g="1"><label for="oPhone">휴대폰 번호</label><input id="oPhone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
-  <div class="field" data-g="2"><label for="oEmail">이메일 <em class="opt">선택</em></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="example@email.com"></div>
+  <div class="field"><label for="oName">이름</label><input id="oName" autocomplete="name" placeholder="홍길동" maxlength="20"></div>
+  <div class="field" data-g="1"><label for="oPhone">휴대폰 번호</label><input id="oPhone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="16"></div>
+  <div class="field" data-g="2"><label for="oEmail">이메일 <em class="opt">선택</em></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="example@email.com" maxlength="80"></div>
   <div class="field" data-g="2"><label for="oAddr">배송지 주소</label>
     <div class="addr"><input id="oZip" placeholder="우편번호" aria-label="우편번호" autocomplete="postal-code" readonly><button type="button" id="addrBtn">주소 검색</button></div>
-    <input id="oAddr" placeholder="주소 검색을 눌러주세요" autocomplete="street-address">
-    <input id="oAddr2" placeholder="상세 주소 (동, 호수)" aria-label="상세 주소" autocomplete="address-line2">
+    <input id="oAddr" placeholder="주소 검색을 눌러주세요" autocomplete="street-address" maxlength="120">
+    <input id="oAddr2" placeholder="상세 주소 (동, 호수)" aria-label="상세 주소" autocomplete="address-line2" maxlength="60">
     <div id="postWrap" class="postwrap" hidden></div>
   </div>
   <button class="primary" id="su1Next">다음</button>
@@ -3641,7 +3641,10 @@ $('su1Next').onclick=()=>{
   if(!EDIT&&stepShown('su1')<stepMax('su1')){if(stepNext('su1'))return}
   const o={name:$('oName').value.trim().replace(/[<>"]/g,''),phone:$('oPhone').value.trim(),email:$('oEmail').value.trim(),zip:$('oZip').value.trim(),addr:$('oAddr').value.trim().replace(/[<>"]/g,''),addr2:$('oAddr2').value.trim().replace(/[<>"]/g,'')};
   if(!o.name){toast('이름을 입력해 주세요');return $('oName').focus()}
-  if(!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(o.phone)){toast('휴대폰 번호를 확인해 주세요');return $('oPhone').focus()}
+  // 휴대폰: '010 1234 5678'·'010.1234.5678'·'+82 10-…'도 받아서 010-1234-5678 모양으로 저장
+  {let d=o.phone.replace(/\D/g,'');if(/^8210\d{7,8}$/.test(d))d='0'+d.slice(2);
+   if(!/^01[016789]\d{7,8}$/.test(d)){toast('휴대폰 번호를 확인해 주세요');return $('oPhone').focus()}
+   o.phone=d.length===11?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);$('oPhone').value=o.phone}
   if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email)){toast('이메일 주소를 확인해 주세요');return $('oEmail').focus()}
   if(!o.addr){toast('배송지 주소를 입력해 주세요');return $('oAddr').focus()}
   S.ownerDraft=o; fillTags(); show('su2');
@@ -3777,7 +3780,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1656"</script>
+<script>window.MANCHELIN_BUILD="0102.1659"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

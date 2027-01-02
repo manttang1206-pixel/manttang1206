@@ -79,8 +79,8 @@ main{flex:1;padding-bottom:28px}
 .hero h1{font-size:32px;line-height:1.26;font-weight:800;letter-spacing:-.045em;color:#FFF8EA}
 .hero h1 em{font-style:normal;color:var(--gold-g)}
 .hero .lead{color:var(--on-green-2);font-size:15px;line-height:1.6}
-.emrow{display:flex;gap:6px;margin-top:4px}
-.emrow span{flex:1;max-width:40px;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:19px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(212,182,124,.18)}
+.emrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:4px;max-width:362px}
+.emrow span{min-width:0;max-width:40px;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:19px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(212,182,124,.18)}
 .card{background:var(--surface);border-radius:24px;padding:22px 20px}
 .field label{display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:700;color:var(--sub);margin-bottom:10px}
 .field label small{font-size:13px;font-weight:500;color:var(--muted)}

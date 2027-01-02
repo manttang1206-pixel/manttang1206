@@ -917,7 +917,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .me .tx b{display:flex;align-items:center;gap:8px;font-size:18px}
 .me .tx span{white-space:nowrap}
 .me .tx b .badge{font-size:11px;font-weight:600;padding:2px 8px}
-.me .tx span{overflow:hidden;text-overflow:ellipsis}.me .tx b .badge{flex:none}.me .tx b{flex-wrap:wrap;row-gap:4px}
+.me .tx span{overflow:hidden;text-overflow:ellipsis}.me .tx{min-width:0}.me .tx .mesub{display:flex;flex-wrap:wrap;min-width:0;row-gap:2px;column-gap:.3em}.me .tx .mesub .pn{font-style:normal;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me .tx .mesub em{font-style:normal;flex:none}.me .tx b .badge{flex:none}.me .tx b{flex-wrap:wrap;row-gap:4px}
 @media (max-width:359px){.big .drawer{width:100%}.big .mi .hint{display:none}.big .me .tx b{flex-wrap:wrap;gap:4px}}
 .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .steps3 div{background:var(--raise);border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -2688,7 +2688,7 @@ function openMenu(){
   const P=S.pet, cpns=(S.tickets?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0)+(S.freeBags?1:0);
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
   $('drawer').innerHTML='<div class="dr-top">'+(LX?'<span class="lx-mast" aria-hidden="true">MANCHELIN</span>':'')+'<button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
-    '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span>'+P.name+' 보호자 · 정보 수정<span aria-hidden="true"> ›</span></span></div></div>'+
+    '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span class="mesub"><i class="pn">'+esc(P.name)+'</i><em>보호자 · 정보 수정<span aria-hidden="true"> ›</span></em></span></div></div>'+
     '<div class="mlist">'+item('product','pouch','맨슐랭 사료 정보','<b class="hint">급여량·성분</b>')+'</div>'+
     '<div class="mlist">'+item('cart','bag','장바구니','<b>'+S.qty+'봉</b>')+item('orders','box','주문·배송 조회',S.orders.length?'<b>'+S.orders.length+'건</b>':'')+item('coupons','tk','쿠폰함',cpns?'<b>'+cpns+'장</b>':'')+item('pay','card',(BILL()||S.card?'결제 카드 · 배송지':'배송지'),'')+'</div>'+
     (BILL()||S.sub?'<div class="mlist">'+item('sub','repeat','정기배송',S.sub?'<b>'+S.sub.weeks+'주마다 '+S.sub.qty+'봉</b>':'사용 안 함')+'</div>':'')+
@@ -3741,7 +3741,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1542"</script>
+<script>window.MANCHELIN_BUILD="0102.1550"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

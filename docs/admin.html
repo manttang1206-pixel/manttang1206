@@ -477,7 +477,7 @@ function renderOrders(){renderBdays();renderFails();
     (SHIPPABLE.includes(o.status)?'<td><select data-k="status">'+SHIPPABLE.map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STATUS[k]+'</option>').join('')+'</select></td>'
       :'<td><span class="pill '+(o.status==='refunded'?'warn':'')+'">'+STATUS[o.status]+'</span>'+(o.refund_reason?'<br><span style="font-size:12px;color:var(--muted)">'+esc(o.refund_reason)+'</span>':'')+'</td>')+
     '<td><select data-k="courier"><option value="">택배사</option>'+(o.courier&&!COURIERS.includes(o.courier)?'<option selected>'+esc(o.courier)+'</option>':'')+COURIERS.map(x=>'<option'+(o.courier===x?' selected':'')+'>'+x+'</option>').join('')+'</select> <input data-k="tracking_no" placeholder="송장번호" value="'+esc(o.tracking_no||'')+'" inputmode="numeric"></td>'+
-    '<td style="white-space:nowrap">'+(SHIPPABLE.includes(o.status)?'<button class="btn sm" data-save>저장</button> <button class="btn ghost sm" data-refund style="color:var(--warn)">환불</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="9" class="empty">주문이 없어요</td></tr>';
+    '<td style="white-space:nowrap">'+(SHIPPABLE.includes(o.status)?'<button class="btn sm" data-save>저장</button> '+(['paid','preparing'].includes(o.status)?'<button class="btn ghost sm" data-addr title="고객이 문의로 배송지 변경을 부탁했을 때">배송지</button> ':'')+'<button class="btn ghost sm" data-refund style="color:var(--warn)">환불</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="9" class="empty">주문이 없어요</td></tr>';
   $('oBody').querySelectorAll('tr[data-id]').forEach(r=>{
     r.onclick=e=>{if(e.target.closest('select,input,button'))return;detail((O.find(o=>o.id===r.dataset.id)||{}).customer_id)};
     const rb=r.querySelector('[data-refund]');
@@ -489,6 +489,17 @@ function renderOrders(){renderBdays();renderFails();
           const d=await res.json();if(!res.ok)throw new Error(d.error||'환불하지 못했어요');await load();toast('환불했어요')}
         catch(e){rb.disabled=false;rb.textContent='환불';toast(e.message)}}
       else{o.status='refunded';o.refund_reason=why;renderOrders();toast('환불했어요 (미리보기)')}};
+    // 배송지 고치기: '배송 준비'가 되면 고객은 앱에서 못 바꿔서, 문의로 부탁받으면 여기서 고쳐요
+    const ab=r.querySelector('[data-addr]');
+    if(ab)ab.onclick=async()=>{const o=O.find(x=>x.id===r.dataset.id),c=byId[o.customer_id]||{},a=Object.assign({},o.addr_snapshot||c);
+      const ask=(k,t,n)=>{const v=prompt(t,a[k]||'');if(v===null)throw 0;a[k]=v.trim().replace(/[<>"]/g,'').slice(0,n)};
+      try{ask('name','받는 분',40);ask('phone','휴대폰',20);ask('zip','우편번호',10);ask('addr','주소',200);ask('addr2','상세 주소',100)}catch(e){return}
+      if(!a.name||!a.phone||!a.addr)return toast('받는 분·휴대폰·주소는 꼭 있어야 해요');
+      const snap={name:a.name,phone:a.phone,zip:a.zip||'',addr:a.addr,addr2:a.addr2||''};
+      if(!MOCK){ab.disabled=true;const res=await sb.from('orders').update({addr_snapshot:snap}).eq('id',o.id).in('status',['paid','preparing']).select('id');ab.disabled=false;
+        if(res.error)return toast('바꾸지 못했어요: '+res.error.message);
+        if(!res.data||!res.data.length){toast('그 사이 발송·취소된 주문이라 바꾸지 않았어요. 목록을 새로 불러올게요');return load()}}
+      o.addr_snapshot=snap;renderOrders();toast(o.status==='preparing'?'배송지를 바꿨어요 · 이미 3PL에 파일을 보냈다면 3PL에도 꼭 알려 주세요':'배송지를 바꿨어요')};
     const sv=r.querySelector('[data-save]');
     if(sv)sv.onclick=async()=>{const o=O.find(x=>x.id===r.dataset.id);const v={};r.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=el.value||null);
       if(v.tracking_no&&v.status!=='delivered')v.status='shipped';

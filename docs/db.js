@@ -377,7 +377,7 @@
   async function restore() {
     var st;
     var r = await Promise.all([
-      sb.from('customers').select('name,phone,email,zip,addr,addr2,marketing,consent,invite_code,notify,feedback').eq('id', uid).maybeSingle(),
+      sb.from('customers').select('name,phone,email,zip,addr,addr2,marketing,consent,invite_code,notify,feedback,created_at').eq('id', uid).maybeSingle(),
       sb.from('pets').select('*').eq('customer_id', uid).order('sort')
     ]);
     var c = r[0].data; if (!c) throw new Error('가입 정보를 찾지 못했어요');
@@ -395,7 +395,7 @@
     }
     var d = {
       owner: { name: c.name, phone: c.phone, email: c.email || '', zip: c.zip || '', addr: c.addr || '', addr2: c.addr2 || '' },
-      consent: Object.assign({ terms: true }, c.consent || {}, { marketing: !!c.marketing }), myCode: c.invite_code, notify: c.notify || {},
+      consent: Object.assign({ terms: true }, c.consent || {}, { marketing: !!c.marketing }, (c.consent && c.consent.at) || !c.created_at ? {} : { at: c.created_at }), myCode: c.invite_code, notify: c.notify || {},
       fit: c.feedback || null, pets: pets, cur: 0, celebrated: true, couponClaimed: true, refClaimed: true, source: {}
     };
     window.App.replace(d);

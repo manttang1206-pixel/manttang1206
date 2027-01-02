@@ -3271,7 +3271,10 @@ async function bwCard(photo,P,st,bolt){
 // 맨슐랭 연말 결산: 12월~1월, 올해 기록을 이야기처럼 넘겨 보고 이미지로 공유
 // =====================================================================
 const wrapYear=()=>{const d=new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()};
-const wrapOn=()=>{const m=new Date().getMonth();return m===11||m===0};
+// 12월엔 모두에게, 1월엔 지난해에 맨슐랭을 시작한 사람에게만 (올해 가입한 사람에게 '지난해 결산'은 안 보여요)
+const wrapOn=()=>{const t=new Date(),m=t.getMonth();if(m===11)return true;if(m!==0)return false;
+  const o=(S.orders||[]).filter(x=>!['refunded','canceled'].includes(x.status)).map(x=>+new Date(x.at)).filter(x=>x>0),c=S.consent&&S.consent.at?+new Date(S.consent.at):0;
+  const t0=o.length?Math.min(...o,c||Infinity):c;return !t0||t0<+new Date(t.getFullYear(),0,1)};
 // 1월에 보는 결산은 '지난해' 이야기 (12월엔 '올해')
 const YR=(dec,jan)=>new Date().getMonth()===0?jan:dec;
 function wrapData(){

@@ -3367,7 +3367,7 @@ function wrapSlides(d){
     '<button class="primary" id="wrSh">결산 이미지 저장·공유</button><button class="ghostbtn" id="wrX2">닫기</button>'});
   return sl;
 }
-function wrapStats(d){const r=[['먹은 사료',d.bags?d.kg+'kg':'첫 만남'],['함께한 날',d.days+'일']];
+function wrapStats(d){const r=[d.bags?['먹은 사료',d.kg+'kg']:['맨슐랭과','첫 만남'],['함께한 날',d.days+'일']];
   if(d.bowl&&d.bowl.year_total)r.push(['완밥 인증',d.bowl.year_total+'번']);else r.push([YR('올해','지난해')+' 주문',d.orders+'번']);
   if(d.W.length>=2){const df=Math.round((d.W[d.W.length-1].kg-d.W[0].kg)*10)/10;r.push(['몸무게 변화',(df>0?'+':df<0?'−':'')+Math.abs(df)+'kg'])}else r.push(['스탬프',d.stamps+'개']);return r}
 // 숫자가 0부터 올라가는 움직임 (동작 줄이기면 생략)
@@ -3791,7 +3791,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1800"</script>
+<script>window.MANCHELIN_BUILD="0102.1801"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

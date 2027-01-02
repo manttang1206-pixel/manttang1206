@@ -3146,7 +3146,7 @@ function wScrub(){const sv=$('sheet').querySelector('svg.wchart[data-pts]');if(!
   const near=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320;let b=pts[0];for(const p of pts)if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p;return b};
   const mv=e=>{const p=near(e);if(p===cur)return;cur=p;put(p,p[2]+'kg · '+p[3]);haptic('l')};
   const back=()=>{clearTimeout(tm);tm=setTimeout(()=>{cur=last;put(last,last[2]+'kg')},1600)};
-  sv.style.touchAction='pan-y';sv.classList.add('scrub');
+  sv.style.touchAction='pan-y';sv.classList.add('scrub','nodrag');
   sv.addEventListener('pointerdown',e=>{clearTimeout(tm);try{sv.setPointerCapture(e.pointerId)}catch(x){}mv(e)});
   sv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse'){clearTimeout(tm);mv(e)}});
   ['pointerup','pointercancel','pointerleave'].forEach(v=>sv.addEventListener(v,back));
@@ -3179,7 +3179,7 @@ function weightSheet(){
     $('wM').onclick=()=>{kg=Math.max(.5,Math.round((rd()-.1)*10)/10);$('wIn').value=kg;upd()};
     $('wP').onclick=()=>{kg=Math.min(99,Math.round((rd()+.1)*10)/10);$('wIn').value=kg;upd()};
     // 꾹 누르고 있으면 계속 올라가고 내려가요 (처음엔 천천히, 점점 빠르게)
-    ['wM','wP'].forEach(id=>{const b=$(id);let t=null,n=0;const stop=()=>{clearTimeout(t);t=null};
+    ['wM','wP'].forEach(id=>{const b=$(id);b.classList.add('nodrag');let t=null,n=0;const stop=()=>{clearTimeout(t);t=null};
       b.addEventListener('pointerdown',e=>{if(e.button)return;n=0;stop();const go=()=>{b.click();n++;t=setTimeout(go,n<6?140:n<20?80:45)};t=setTimeout(()=>{b.dataset.held='1';go()},420)});
       ['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>b.addEventListener(ev,stop));
       b.addEventListener('click',e=>{if(b.dataset.held==='1'&&e.isTrusted){delete b.dataset.held;e.stopImmediatePropagation();e.preventDefault()}},true);
@@ -3962,7 +3962,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2123"</script>
+<script>window.MANCHELIN_BUILD="0102.2125"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

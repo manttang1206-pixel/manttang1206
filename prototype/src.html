@@ -1079,6 +1079,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .wrow .go2{color:var(--muted);display:flex;align-items:center;gap:4px;font-size:13px}
 .wbig{display:flex;align-items:center;justify-content:center;gap:18px}
 .wbig button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:24px}
+.wbig button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .wbig input{width:130px;text-align:center;border:0;background:none;color:var(--ink);font:700 40px var(--body);letter-spacing:-.03em}
 .wbig input{border-radius:14px;border-bottom:2px solid var(--line)}.wbig input:focus,.wbig input:focus-visible{outline:none;border-bottom-color:var(--gold);background:var(--raise)}
 .wbig small{font-size:18px;color:var(--muted);margin-left:-14px}
@@ -3116,6 +3117,12 @@ function weightSheet(){
       if($('wUndo'))$('wUndo').onclick=()=>{if(!undo)return;const {rm,oldKg}=undo;undo=null;gone.delete(rm.d);if(!L.some(x=>x.d===rm.d)){L.push(rm);L.sort((a,b)=>a.d<b.d?-1:1)}P.kg=oldKg;kg=+oldKg||kg;sync();if(LIVE())db(()=>MDB.weigh(P,rm.kg,rm.d));render();toast(rm.d.slice(5).replace('-','.')+' 기록을 되돌렸어요');redraw();const s2=$('wRec')&&$('wRec').querySelector('summary');if(s2)s2.focus()}}
     $('wM').onclick=()=>{kg=Math.max(.5,Math.round((rd()-.1)*10)/10);$('wIn').value=kg;upd()};
     $('wP').onclick=()=>{kg=Math.min(99,Math.round((rd()+.1)*10)/10);$('wIn').value=kg;upd()};
+    // 꾹 누르고 있으면 계속 올라가고 내려가요 (처음엔 천천히, 점점 빠르게)
+    ['wM','wP'].forEach(id=>{const b=$(id);let t=null,n=0;const stop=()=>{clearTimeout(t);t=null};
+      b.addEventListener('pointerdown',e=>{if(e.button)return;n=0;stop();const go=()=>{b.click();n++;t=setTimeout(go,n<6?140:n<20?80:45)};t=setTimeout(()=>{b.dataset.held='1';go()},420)});
+      ['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>b.addEventListener(ev,stop));
+      b.addEventListener('click',e=>{if(b.dataset.held==='1'&&e.isTrusted){delete b.dataset.held;e.stopImmediatePropagation();e.preventDefault()}},true);
+      b.addEventListener('contextmenu',e=>e.preventDefault())});
     $('wIn').addEventListener('input',()=>{typed=true;wSaveOk=0;$('wSave').textContent='오늘 몸무게 저장'});
     let wSaveOk=0;
     $('wSave').onclick=()=>{const v=rd();if(!(v>0&&v<100)){toast('몸무게를 확인해 주세요');return $('wIn').focus()}

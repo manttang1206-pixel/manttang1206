@@ -2036,8 +2036,8 @@ function bindPlans(onChange,get){
   $('wm').onclick=()=>{const g=get();if(g.w>1)onChange(g.q,g.w-1)};
   $('wp').onclick=()=>{const g=get();if(g.w<16)onChange(g.q,g.w+1)};
 }
-function feedLine(){const H=household();if(H.list&&H.list.length>1)return H.list.map(p=>p.name+' '+feed(p).g+'g').join(' + ')+' = 하루 <b>'+H.g+'g</b>을 먹어요. 1봉(1.2kg)은 약 <b>'+Math.floor(H.dpb)+'일분</b>이에요.';
-  const F=feed(S.pet),P=S.pet;return P.name+'('+P.kg+'kg · '+ageTxt(F.months)+' '+F.stage+(F.stage==='성견'?(P.neut==='1'?' · 중성화':''):'')+')는 하루 약 <b>'+F.g+'g</b>을 먹어요. 1봉(1.2kg)은 약 <b>'+Math.floor(F.dpb)+'일분</b>이에요.'}
+function feedLine(){const H=household();if(H.list&&H.list.length>1)return H.list.map(p=>esc(p.name)+' '+feed(p).g+'g').join(' + ')+' = 하루 <b>'+H.g+'g</b>을 먹어요. 1봉(1.2kg)은 약 <b>'+Math.floor(H.dpb)+'일분</b>이에요.';
+  const F=feed(S.pet),P=S.pet;return esc(P.name)+'('+P.kg+'kg · '+ageTxt(F.months)+' '+F.stage+(F.stage==='성견'?(P.neut==='1'?' · 중성화':''):'')+')는 하루 약 <b>'+F.g+'g</b>을 먹어요. 1봉(1.2kg)은 약 <b>'+Math.floor(F.dpb)+'일분</b>이에요.'}
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const dow=d=>'일월화수목금토'[d.getDay()];
 function renderSub(){
@@ -2193,7 +2193,7 @@ function stampSheet(){
   if($('stBuy'))$('stBuy').onclick=()=>{S.qty=Math.max(S.qty,lf);renderBar();cartSheet()};
 }
 function renderRunout(){
-  const r=runoutInfo(), el=$('runout'), names=fedPets().map(p=>p.name).join('·');
+  const r=runoutInfo(), el=$('runout'), names=fedPets().map(p=>esc(p.name)).join('·');
   el.hidden=!(r&&!S.sub&&!S.dormant&&r.left<=7);
   if(el.hidden){$('feedLeft')&&($('feedLeft').textContent=r?'남은 사료 약 '+Math.max(0,r.left)+'일분 · '+md(r.end)+'쯤 떨어져요':'');return}
   const q=bestQty();
@@ -3836,7 +3836,7 @@ function readPet(){const P=S.pet;P.name=$('pName').value.trim().replace(/[<>"]/g
 function renderFeedPrev(){
   const P=readPet();
   document.querySelectorAll('.pick').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(P[g.dataset.k]===b.dataset.v))));
-  const nm=P.name||'우리 아이';
+  const nm=esc(P.name||'우리 아이');
   if(!(P.kg>0)||!P.birth){$('feedPrev').innerHTML='<div class="k">급여량 미리보기</div><div class="why2">생일과 몸무게를 넣으면 '+nm+'의 하루 급여량을 바로 계산해 드려요</div>';return}
   const F=feed(P), q=bestQty(P), pl=plan(q,P);
   $('feedPrev').innerHTML='<div class="k">'+nm+'의 급여량 미리보기</div>'+

@@ -532,6 +532,8 @@ const QTPL=[
 function qGrow(t){t.style.height='auto';t.style.height=Math.min(360,t.scrollHeight+2)+'px'}
 function renderInq(){
   const open=Q.filter(q=>!q.answer).length;$('qCnt').textContent=open||'';
+  // 브라우저 탭 제목에 답할 문의 수 (다른 탭에 있어도 보이게)
+  renderInq.t0=renderInq.t0||document.title.replace(/^\(\d+\)\s*/,'');document.title=(open?'('+open+') ':'')+renderInq.t0;
   const cn=id=>{const c=C.find(x=>x.id===id);return c?esc(c.name)+' · '+esc(c.phone):'탈퇴 고객'};
   const sorted=[...Q].sort((a,b)=>(!!a.answer-!!b.answer)||new Date(b.created_at)-new Date(a.created_at));
   $('qList').innerHTML=sorted.length?sorted.map(q=>'<div class="qi"><div class="h"><span>'+(QCAT[q.category]||'기타')+' · '+cn(q.customer_id)+' · '+ymd(q.created_at)+'</span><span class="pill '+(q.answer?'ok':'warn')+'">'+(q.answer?'답변 완료':'답변 대기')+'</span></div>'+(q.order_id?(()=>{const o=O.find(x=>x.id===q.order_id);return '<div class="qo">문의한 주문: '+(o?ymd(o.created_at)+' · '+o.qty+'봉 · '+won(o.amount||0)+' · '+(STATUS[o.status]||o.status)+(o.tracking_no?' · 송장 '+esc(o.tracking_no):''):'(목록에 없는 주문)')+'</div>'})():'')+'<div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+

@@ -1084,6 +1084,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 #ptr.ready{color:var(--green)}#ptr.spin{opacity:1!important;color:var(--green);animation:ptrs .8s linear infinite}
 @keyframes ptrs{from{transform:translate(-50%,0) rotate(0)}to{transform:translate(-50%,0) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#ptr.spin{animation:none}}
+.rvinv{display:grid;gap:4px;padding:16px;border-radius:16px;background:var(--raise);text-align:center}.rvinv b{font-size:15px;color:var(--ink)}.rvinv span{font-size:13px;color:var(--muted);line-height:1.5}
 .fq0{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center;padding:14px 0 4px;color:var(--muted);font-size:14px}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;padding:16px 28px 16px 0;font-weight:600;font-size:15px;position:relative}
@@ -3660,10 +3661,14 @@ async function reviewSheet(back){
     $('rvPh').onchange=e=>{const f=e.target.files[0];openImg(f,im=>{const M=720,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
       c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}photo=d;draw()})};
     if($('rvPhX'))$('rvPhX').onclick=()=>{photo=null;draw()};
+    // 보낸 뒤: 고마움 화면 (별 4개 이상이면 친구 초대도 권해요)
+    const thanks=()=>{haptic('ok');sheet('<div class="wsaved">'+well('check','big')+'<h3>고마워요!</h3><p class="wdelta">맨땅이가 읽어 보고 앱에 올릴게요</p></div>'+
+      (rating>=4?'<div class="rvinv"><b>맨슐랭이 마음에 드셨다면</b><span>친구에게 알려 주세요. 친구는 첫 주문 10,000원 할인, 나는 1명당 최대 30,000원 쿠폰을 받아요</span></div><button class="primary" id="rvInv">친구에게 알려 주기</button><button class="ghostbtn" id="rvOk" style="padding:14px">확인</button>':'<button class="primary" id="rvOk">확인</button>'),'review');
+      $('rvOk').onclick=()=>{close();if(back)setTimeout(back,300)};if($('rvInv'))$('rvInv').onclick=inviteSheet};
     $('rvSave').onclick=async()=>{const body=$('rvBody').value.trim();if(body.length<5){toast('5글자 이상 적어 주세요');return $('rvBody').focus()}
       const b=$('rvSave');b.disabled=true;b.textContent='보내는 중…';
       const v={rating,body,photo,petName:P.name,petBreed:P.breed,petKg:P.kg};
-      try{if(LIVE())await MDB.saveReview(v);else S.myReview=Object.assign({},v,{approved:false});save();draft.del('rv');close();toast('고마워요! 맨땅이가 확인한 뒤 앱에 올라가요');if(back)setTimeout(back,300)}
+      try{if(LIVE())await MDB.saveReview(v);else S.myReview=Object.assign({},v,{approved:false});save();draft.del('rv');thanks()}
       catch(e){b.disabled=false;b.textContent='후기 보내기';toast(e.message||'보내지 못했어요. 잠시 뒤 다시 해주세요')}};
   };draw();
 }
@@ -3978,7 +3983,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2135"</script>
+<script>window.MANCHELIN_BUILD="0102.2137"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

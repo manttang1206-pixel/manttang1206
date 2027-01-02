@@ -620,7 +620,8 @@ function showResult(key,name,shared){
   var m=TYPES[t.match];
   $('mEmoji').textContent=m.emoji;$('mName').textContent=m.name;$('mWhy').textContent=t.matchWhy;
   $('rTip').textContent=t.tip;
-  var app='./?from=test&t='+encodeURIComponent(key);
+  // 직접 한 테스트면 입력한 이름을 앱 가입 칸에 미리 넣어 줘요 (공유받은 결과의 이름은 남의 아이라 안 넘겨요)
+  var app='./?from=test&t='+encodeURIComponent(key)+(!shared&&name&&name!==DEFAULT_NAME?'&pn='+encodeURIComponent(name):'');
   $('ctaBtn').href=app;$('tipLink').href=app;
   /* 공유받은 결과면 "나도 테스트하기"를 맨 앞에 */
   $('sharedBar').hidden=!shared;

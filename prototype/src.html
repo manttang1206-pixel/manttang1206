@@ -1838,6 +1838,7 @@ const LX=!/[?&]classic(=|&|$)/.test(location.search);document.documentElement.cl
 // 결제·장바구니·정기배송 창의 새 디자인: 토스 카드 심사(1월 7~13일) 끝나면 아래를 const LXPAY=LX; 로 바꾸면 켜져요. 지금은 주소에 ?lxpay 붙였을 때만 미리 보기
 const LXPAY=LX&&/[?&]lxpay(=|&|$)/.test(location.search);
 try{if(QS.get('from'))sessionStorage.setItem('mc_from',(QS.get('from')+':'+(QS.get('t')||'')).slice(0,40))}catch(e){}
+try{const pn=(QS.get('pn')||'').replace(/[<>"\u0000-\u001F]/g,'').trim().slice(0,12);if(pn)sessionStorage.setItem('mc_pn',pn)}catch(e){}
 const newPet=()=>({name:'',breed:'',photo:null,birth:'',kg:'',sex:'',neut:'',body:'ok',act:'mid',worry:[],allergy:[]});
 const init=()=>({pets:[],cur:0,owner:null,consent:null,source:{},first:null,orders:[],friends:[],myCode:null,
   bags:0,tickets:0,credit:0,useCredit:false,qty:3,card:null,freeBags:0,stamped:[null,null,null],
@@ -3622,7 +3623,10 @@ $('su1Next').onclick=()=>{
    o.phone=d.length===11?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);$('oPhone').value=o.phone}
   if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email)){toast('이메일 주소를 확인해 주세요');return $('oEmail').focus()}
   if(!o.addr){toast('배송지 주소를 입력해 주세요');return $('oAddr').focus()}
-  S.ownerDraft=o; fillTags(); show('su2');
+  S.ownerDraft=o; fillTags();
+  // 견생 테스트에서 넣은 아이 이름을 미리 채워요 (비어 있을 때만)
+  try{const pn=sessionStorage.getItem('mc_pn');if(pn&&!EDIT&&!$('pName').value){$('pName').value=pn;$('pName').dispatchEvent(new Event('input'))}}catch(e){}
+  show('su2');
 };
 $('pv').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('photo').click()}};
 // 사진은 400px 정사각형으로 줄여서 저장 (용량 절약)

@@ -1626,6 +1626,18 @@ html.lx[data-theme=dark]{--lx-mute:#BEB6A7;--lx-hair:rgba(238,232,220,.24);--lx-
 html.lx .lx-mast,html.lx .sheet[data-lx=stamp] .sc-top .stars{-webkit-text-fill-color:currentColor;background:none}
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark){html.lx:not([data-theme=light]){--lx-mute:#BEB6A7;--lx-hair:rgba(238,232,220,.24);--lx-hair-2:rgba(238,232,220,.36)}}
+
+/* ── 숫자 굵게 (2027-01-02 대표님 요청: 링처럼 굵은 고딕 숫자) · 이 블록만 지우면 가는 세리프 숫자로 돌아가요 ── */
+html.lx{--lx-mix:var(--body)}
+html.lx .sheet[data-lx=stamp] .slot:not(.on) .hole{font-family:var(--body);font-weight:700}
+html.lx .sheet.lx[data-lx=weight] .wbig input{font:800 44px/1.1 var(--body);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html.lx .sheet.lx[data-lx=weight] .wbig small{font-family:var(--body);font-style:normal;font-weight:600}
+html.lx .sheet.lx[data-lx=weight] .wbig button{font-weight:500}
+html.lx .sheet.lx[data-lx=invite] .hn{font:700 15px/1 var(--body)}
+html.lx .sheet.lx[data-lx=invite] .codebox output{font-family:var(--body);font-weight:800}
+html.lx .sheet.lx[data-lx=room] .bigcode{font-family:var(--body);font-weight:800}
+html.lx .wrapx .lx-folio{font-family:var(--body);font-weight:600}
+html.lx .wrapx :is(.wy,.wn){font-weight:800;letter-spacing:-.03em}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>

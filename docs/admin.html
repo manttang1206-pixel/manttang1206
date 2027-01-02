@@ -366,14 +366,14 @@ async function load(quiet){
   // 문의를 못 불러오면 지난 목록을 그대로 둬요 (비우면 '문의 없음'으로 보였다가 다음에 전부 '새 문의'로 떠요)
   if(q.error){if(!quiet)toast('문의를 불러오지 못했어요: '+q.error.message)}else Q=q.data;
   const paid=O.filter(x=>SHIPPABLE.includes(x.status)).length;
-  if(quiet&&lastPaid!==null&&paid>lastPaid){toast('🔔 새 주문 '+(paid-lastPaid)+'건이 들어왔어요');document.title='(새 주문) 맨슐랭 관리자'}
+  if(quiet&&lastPaid!==null&&paid>lastPaid){toast('🔔 새 주문 '+(paid-lastPaid)+'건이 들어왔어요');ALERT='새 주문'}
   const openQ=new Set(Q.filter(x=>!x.answer).map(x=>x.id)),newQ=lastQ?[...openQ].filter(id=>!lastQ.has(id)).length:0;
-  if(quiet&&newQ){toast('💬 새 문의 '+newQ+'건이 들어왔어요');if(!/새 주문/.test(document.title))document.title='(새 문의) 맨슐랭 관리자'}
+  if(quiet&&newQ){toast('💬 새 문의 '+newQ+'건이 들어왔어요');if(ALERT!=='새 주문')ALERT='새 문의'}
   lastQ=openQ;
-  lastPaid=paid;keepDrafts(show);watch();loadReviews().catch(()=>{});if(BW_ONLY)loadBowls().catch(()=>{});return true
+  lastPaid=paid;keepDrafts(show);setTitle();watch();loadReviews().catch(()=>{});if(BW_ONLY)loadBowls().catch(()=>{});return true
 }
 // 다른 창(카톡·택배사)에 갔다 오면 바로 최신으로 (그 사이 고객이 취소했을 수 있어요)
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){document.title='맨슐랭 관리자';if(!MOCK&&sb&&C&&C.length>=0&&$('app')&&!$('app').hidden)load(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){ALERT='';setTitle();if(!MOCK&&sb&&C&&C.length>=0&&$('app')&&!$('app').hidden)load(true)}});
 $('refresh').onclick=()=>MOCK?(mockData(),show(),toast('새로고침했어요')):load().then(ok=>{if(ok)toast('새로고침했어요')});
 $('logout').onclick=async()=>{if(sb)await sb.auth.signOut();location.href=location.pathname};
 
@@ -530,27 +530,28 @@ const QTPL=[
   ['감사 인사',n=>n+'님, 소중한 의견 감사해요! 더 좋은 맨슐랭이 되도록 꼭 반영할게요. 🐾']];
 // 답변 칸이 글 길이에 맞춰 늘어나요 (최대 360px)
 function qGrow(t){t.style.height='auto';t.style.height=Math.min(360,t.scrollHeight+2)+'px'}
+// 브라우저 탭 제목: (새 주문/새 문의 알림) + (답할 문의 수) — 한 곳에서만 정해요
+let ALERT='';function setTitle(){const n=(Q||[]).filter(q=>!q.answer).length;document.title=(ALERT?'('+ALERT+') ':'')+(n?'('+n+') ':'')+'맨슐랭 관리자'}
 // 고객이 기다린 시간 (답할 문의 우선순위 보기 쉽게)
 function qWait(t){const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<60?m+'분째':m<1440?Math.floor(m/60)+'시간째':Math.floor(m/1440)+'일째'}
 function renderInq(){
   const open=Q.filter(q=>!q.answer).length;$('qCnt').textContent=open||'';
-  // 브라우저 탭 제목에 답할 문의 수 (다른 탭에 있어도 보이게)
-  renderInq.t0=renderInq.t0||document.title.replace(/^\(\d+\)\s*/,'');document.title=(open?'('+open+') ':'')+renderInq.t0;
+  setTitle();
   const cn=id=>{const c=C.find(x=>x.id===id);return c?esc(c.name)+' · '+esc(c.phone):'탈퇴 고객'};
   const sorted=[...Q].sort((a,b)=>(!!a.answer-!!b.answer)||new Date(b.created_at)-new Date(a.created_at));
   $('qList').innerHTML=sorted.length?sorted.map(q=>'<div class="qi"><div class="h"><span>'+(QCAT[q.category]||'기타')+' · '+cn(q.customer_id)+' · '+ymd(q.created_at)+'</span><span class="pill '+(q.answer?'ok':'warn')+'">'+(q.answer?'답변 완료':'답변 대기 · '+qWait(q.created_at))+'</span></div>'+(q.order_id?(()=>{const o=O.find(x=>x.id===q.order_id);return '<div class="qo">문의한 주문: '+(o?ymd(o.created_at)+' · '+o.qty+'봉 · '+won(o.amount||0)+' · '+(STATUS[o.status]||o.status)+(o.tracking_no?' · 송장 '+esc(o.tracking_no):''):'(목록에 없는 주문)')+'</div>'})():'')+'<div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
     ((q.photos||[]).length?'<div class="ph">'+q.photos.map((x,i)=>'<a target="_blank" rel="noopener" data-p="'+esc(x)+'" aria-label="첨부 사진 '+(i+1)+' 크게 보기"><img alt="첨부 사진 '+(i+1)+'"></a>').join('')+'</div>':'')+
     (q.answer?'<div class="ans"><b>답변</b> '+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'<div class="tpl" aria-label="자주 쓰는 답변">'+QTPL.map((t,i)=>'<button type="button" data-tq="'+q.id+'" data-ti="'+i+'">'+t[0]+'</button>').join('')+'</div><textarea data-q="'+q.id+'" placeholder="답변을 적어 주세요. 고객 앱의 [내 문의 내역]에 보여요"></textarea><div><button class="btn sm" data-qs="'+q.id+'" title="Ctrl(⌘)+Enter로도 보낼 수 있어요">답변 보내기</button></div>')+'</div>').join('')
     :'<p class="empty">아직 문의가 없어요</p>';
-  $('qList').querySelectorAll('[data-qs]').forEach(b=>b.onclick=async()=>{const id=b.dataset.qs,t=document.querySelector('textarea[data-q="'+id+'"]').value.trim();if(!t)return toast('답변을 적어 주세요');
+  $('qList').querySelectorAll('[data-qs]').forEach(b=>b.onclick=async()=>{const id=b.dataset.qs,t=document.querySelector('textarea[data-q="'+id+'"]').value.trim();if(!t)return toast('답변을 적어 주세요');if(b.disabled)return;b.disabled=true;
     const v={answer:t,answered_at:new Date().toISOString()};
-    if(!MOCK){const r=await sb.from('inquiries').update(v).eq('id',id);if(r.error)return toast('저장하지 못했어요: '+r.error.message)}
-    Object.assign(Q.find(x=>x.id===id),v);renderInq();toast('답변을 보냈어요')});
+    if(!MOCK){const r=await sb.from('inquiries').update(v).eq('id',id);if(r.error){b.disabled=false;return toast('저장하지 못했어요: '+r.error.message)}}
+    Object.assign(Q.find(x=>x.id===id),v);keepDrafts(renderInq);toast('답변을 보냈어요')});
   $('qList').querySelectorAll('[data-tq]').forEach(b=>b.onclick=()=>{const q=Q.find(x=>x.id===b.dataset.tq),c=C.find(x=>x.id===(q&&q.customer_id)),ta=document.querySelector('textarea[data-q="'+b.dataset.tq+'"]');if(!ta)return;
     const t=QTPL[+b.dataset.ti][1]((c&&c.name&&c.name!=='탈퇴 회원')?c.name:'고객',q&&q.order_id?O.find(x=>x.id===q.order_id):null);ta.value=ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n'+t:t;ta.dataset.dirty='1';qGrow(ta);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)});
   $('qList').querySelectorAll('textarea[data-q]').forEach(t=>{t.addEventListener('input',()=>qGrow(t));if(t.value)qGrow(t);
     // Ctrl(⌘)+Enter로 바로 보내기
-    t.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();const b=document.querySelector('[data-qs="'+t.dataset.q+'"]');if(b&&!b.disabled)b.click()}})});
+    t.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing&&!e.repeat){e.preventDefault();const b=document.querySelector('[data-qs="'+t.dataset.q+'"]');if(b&&!b.disabled)b.click()}})});
   // 첨부 사진: 비공개 저장소라 1시간짜리 임시 주소로 보여줘요
   const ph=[...$('qList').querySelectorAll('a[data-p]')];
   if(ph.length&&!MOCK)sb.storage.from('inquiry-photos').createSignedUrls(ph.map(a=>a.dataset.p),3600).then(r=>{const m={};(r.data||[]).forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl});

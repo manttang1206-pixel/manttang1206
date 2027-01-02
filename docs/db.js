@@ -57,13 +57,14 @@
     if (st.source && st.source.ref && !st.refClaimed) {
       await sb.rpc('claim_referral', { code: st.source.ref });
       st.refClaimed = true;
-      setTimeout(refresh, 300); // 확인 결과(코드가 맞는지)를 바로 화면 할인에 반영
+      var refreshAfter = true; // 확인 결과(코드가 맞는지)를 화면 할인에 반영 — 쿠폰 등록까지 끝난 뒤에
     }
     if (st.source && st.source.coupon && !st.couponClaimed) {
       var cc = await sb.rpc('claim_coupon', { code: st.source.coupon });
       if (!cc.error) { st.couponClaimed = true; }
       else if (/not available|invalid/.test(cc.error.message || '')) { st.source.coupon = null; st.couponClaimed = true; log('coupon', 'rejected'); }
     }
+    if (refreshAfter) setTimeout(refresh, 300);
     var pets = st.pets && st.pets.length ? st.pets : [P];
     for (var i = 0; i < pets.length; i++) {
       var Q = pets[i];

@@ -1594,7 +1594,7 @@ html.lx #drawer .mi .rt{white-space:nowrap;flex:none}
 @media (max-width:359px){html.lx #drawer .mi[data-m=room] .rt{font-size:0;gap:0}html.lx #drawer .nx{display:none}}
 /* 메뉴 맨 아래 작은 글자 버튼: 모습은 그대로, 누르는 영역만 위아래로 넓게 */
 html.lx #drawer .dr-foot button{position:relative}
-html.lx #drawer .dr-foot button::after{content:'';position:absolute;inset:-12px -8px}
+html.lx #drawer .dr-foot button::after{content:'';position:absolute;inset:-6px -8px}
 /* 비어 있는 목록엔 장부 윗줄을 빼요 (안내 상자에 줄이 붙어 보이지 않게) */
 html.lx .sheet.lx .olist:has(> .empty:only-child){border-top:0}
 /* 줄바꿈 다듬기 (지원하는 폰만, 나머지는 그대로) */
@@ -1874,7 +1874,7 @@ const init=()=>({pets:[],cur:0,owner:null,consent:null,source:{},first:null,orde
   dormant:false,reason:null,comeback:0,friendDisc:0,mode:'once',weeks:6,sub:null});
 let S=init();
 // 복사: 클립보드 → 옛 방식 → 그래도 안 되면 화면에 보여주기
-function copyTxt(t,msg){const old=()=>{try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();toast(ok?msg:t)}catch(e){toast(t)}};
+function copyTxt(t,msg){const old=()=>{try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();toast(ok?msg:'복사가 안 돼서 적어 주세요: '+t)}catch(e){toast('복사가 안 돼서 적어 주세요: '+t)}};
   try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>toast(msg),old);else old()}catch(e){old()}}
 // 폰 저장 공간이 꽉 차면: 무거운 완밥 사진(폰에만 둔 것)부터 줄여서 다시 저장 · 그래도 안 되면 한 번 알려줌 (조용히 날아가지 않게)
 function save(){const w=()=>{const o=Object.assign({},S);delete o.pet;localStorage.setItem(STORE,JSON.stringify(o))};
@@ -2388,7 +2388,7 @@ function render(){render.day=today0();render.at=Date.now();
     '<div class="pk '+lk+'"><div class="top"><div><div class="n">맨슐랭 회원가</div><div class="v num"><s>정가 '+won(PRICE)+'</s>'+won(MEMBER)+'</div><div class="save">매 봉 '+won(PRICE-MEMBER)+'씩 아껴요</div></div>'+icP+'</div></div>'+
     '<div class="pk '+lk+'"><div class="top"><div><div class="n">10봉 사면 1봉 무료</div><div class="v" style="font-size:20px">10봉 채우면 다음 1봉은 선물</div></div>'+icP+'</div>'+
       '<div class="bags" role="img" aria-label="10봉 중 '+filled+'봉'+(S.freeBags?', 무료 1봉 준비됨':'')+'">'+bh+'</div><div class="bags-cap"><span>'+(member()?(S.freeBags?'무료 1봉이 다음 주문에 담겨요':'이번 10봉 중 '+filled+'봉째'):'지금까지 산 '+S.bags+'봉도 함께 세어져요')+'</span><span class="gold">+1봉</span></div></div>'+
-    '<div class="plist">'+PERKS.map(x=>'<div class="pr '+lk+'"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+x[2]+'</svg></div><div class="tx"><b>'+x[0]+'</b><span>'+x[1]+'</span>'+(member()&&FD&&x[0].startsWith('회원 6개월 차')?'<em class="prdd">'+nx[0]+'까지 <b class="num">D-'+Math.round((nx[1]-today)/DAY)+'</b> · '+md(nx[1])+'</em>':'')+'</div><div class="lk">'+ic+'</div></div>').join('')+'</div>';
+    '<div class="plist">'+PERKS.map(x=>'<div class="pr '+lk+'"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+x[2]+'</svg></div><div class="tx"><b>'+x[0]+'</b><span>'+x[1]+'</span>'+(member()&&FD&&today<=y1&&x[0].startsWith('회원 6개월 차')?'<em class="prdd">'+nx[0]+'까지 <b class="num">'+(Math.round((nx[1]-today)/DAY)?'D-'+Math.round((nx[1]-today)/DAY):'D-DAY')+'</b> · '+md(nx[1])+'</em>':'')+'</div><div class="lk">'+ic+'</div></div>').join('')+'</div>';
 
   // friends
   $('frWrap').hidden=!(S.friends.length||S.credit);
@@ -3615,7 +3615,8 @@ $('su0Id').onclick=()=>{
 };
 $('su0Go').onclick=()=>{EDIT=false;ADD=false;$('su1Title').textContent='보호자님 정보를 알려주세요';$('su2Title').textContent='우리 아이를 소개해 주세요';$('su2Next').textContent='다음';show('su1')};
 function phoneFmt(v){const d=v.replace(/\D/g,'').slice(0,11);return d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4)}
-$('oPhone').addEventListener('input',e=>{e.target.value=phoneFmt(e.target.value)});
+// +82 10-… 은 11자리로 잘리기 전에 010-… 으로 바꿔요 (가입 칸만 · 배송지 칸은 그대로)
+$('oPhone').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'');e.target.value=phoneFmt(/^8210/.test(d)?'0'+d.slice(2):e.target.value)});
 // 주소 검색 (다음 우편번호 서비스, 무료)
 $('addrBtn').onclick=()=>postcode($('postWrap'),(z,a)=>{$('oZip').value=z;$('oAddr').value=a;$('oAddr2').focus()});
 // ---- 가입: 한 번에 하나씩 묻기 (새로 가입할 때만. 정보 수정 땐 한 번에 다 보여요)
@@ -3645,7 +3646,7 @@ $('su1Next').onclick=()=>{
   const o={name:$('oName').value.trim().replace(/[<>"]/g,''),phone:$('oPhone').value.trim(),email:$('oEmail').value.trim(),zip:$('oZip').value.trim(),addr:$('oAddr').value.trim().replace(/[<>"]/g,''),addr2:$('oAddr2').value.trim().replace(/[<>"]/g,'')};
   if(!o.name){toast('이름을 입력해 주세요');return $('oName').focus()}
   // 휴대폰: '010 1234 5678'·'010.1234.5678'·'+82 10-…'도 받아서 010-1234-5678 모양으로 저장
-  {let d=o.phone.replace(/\D/g,'');if(/^8210\d{7,8}$/.test(d))d='0'+d.slice(2);
+  {let d=o.phone.replace(/\D/g,'');if(/^8210\d{8}$/.test(d))d='0'+d.slice(2);
    if(!/^01[016789]\d{7,8}$/.test(d)){toast('휴대폰 번호를 확인해 주세요');return $('oPhone').focus()}
    o.phone=d.length===11?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);$('oPhone').value=o.phone}
   if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email)){toast('이메일 주소를 확인해 주세요');return $('oEmail').focus()}
@@ -3783,7 +3784,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1723"</script>
+<script>window.MANCHELIN_BUILD="0102.1727"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

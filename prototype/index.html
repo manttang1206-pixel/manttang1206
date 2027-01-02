@@ -2300,7 +2300,9 @@ function render(){render.day=today0();render.at=Date.now();
   if(S.dormant){
     const r=REASONS.find(x=>x[0]===S.reason);
     const lo=(S.orders||[]).find(o=>!['refunded','canceled'].includes(o.status)),ld=lo?Math.floor((Date.now()-new Date(lo.at))/DAY):0;
-    bk.innerHTML=(ld>0?'<p>마지막 주문 '+ld+'일 전</p>':'')+'<h3 aria-level="2">'+esc(P.name)+' 사료가 떨어졌을 시기예요.<br>다시 오시면 <b>10,000원</b> 드려요</h3>'+
+    // 많이 사 둬서 아직 사료가 남았으면 '떨어졌을 시기'라고 하지 않아요
+    const ri=runoutInfo(),early=!!(ri&&ri.left>3);
+    bk.innerHTML=(ld>0?'<p>마지막 주문 '+ld+'일 전'+(early?' · 사료 약 '+ri.left+'일분 남음':'')+'</p>':'')+'<h3 aria-level="2">'+(early?'오랜만이에요.<br>다음 주문은 <b>10,000원</b> 할인돼요':esc(P.name)+' 사료가 떨어졌을 시기예요.<br>다시 오시면 <b>10,000원</b> 드려요')+'</h3>'+
       '<p>혹시 주문을 쉬고 계신 이유가 있을까요?</p><div class="chips">'+REASONS.map(x=>'<button data-r="'+x[0]+'" aria-pressed="'+(S.reason===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
       (r?'<div class="reply">'+r[2]+'</div>':'');
     bk.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.reason=b.dataset.r;if(window.MDB)MDB.reason(b.dataset.r);render()});

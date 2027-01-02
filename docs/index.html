@@ -1754,6 +1754,7 @@ html.lx .wrapx :is(.wy,.wn){font-weight:800;letter-spacing:-.03em}
     <div id="postWrap" class="postwrap" hidden></div>
   </div>
   <button class="primary" id="su1Next">다음</button>
+  <button class="ghostbtn" id="su1Pet" type="button" hidden style="padding:14px;margin-top:-6px">아이 정보도 고치기</button>
 </div>
 
 <!-- ===== 가입 2: 우리 아이 ===== -->
@@ -3644,7 +3645,10 @@ function toast(t){const el=$('toast');t=String(t);
   el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,t.length>26?3200:2200)}
 const SCREENS=['su0','su1','su2','su3'];
 const SCR_ORDER=['su0','su1','su2','su3','home'];let SCR_CUR=null;
-function show(id){const back=SCR_CUR&&SCR_ORDER.indexOf(id)<SCR_ORDER.indexOf(SCR_CUR)&&id!=='home';
+function show(id){
+  // 보호자 정보 수정: 바로 저장 (아이 정보는 아래 버튼으로 이어서)
+  if(id==='su1'){$('su1Next').textContent=EDIT?'저장하기':'다음';$('su1Pet').hidden=!EDIT;if(EDIT&&S.pet)$('su1Pet').textContent=S.pet.name+' 정보도 고치기'}
+  const back=SCR_CUR&&SCR_ORDER.indexOf(id)<SCR_ORDER.indexOf(SCR_CUR)&&id!=='home';
   SCREENS.forEach(x=>$(x).hidden=x!==id);document.body.classList.toggle('editing',!!EDIT);const hm=id==='home';$('home').hidden=!hm;$('bar').hidden=!hm;
   if(SCR_CUR!==id){const el=$(id);el.classList.remove('scr-in','scr-back','stagger');void el.offsetWidth;el.classList.add(hm?'stagger':back?'scr-back':'scr-in');
     clearTimeout(show.t);show.t=setTimeout(()=>el.classList.remove('scr-in','scr-back','stagger'),900);setTimeout(()=>shine(hm?$('bar'):el),120)}
@@ -3715,6 +3719,8 @@ $('oPhone').addEventListener('input',()=>{if($('oPhone').value.replace(/\D/g,'')
 ['pName','pBreed'].forEach(i=>$(i).addEventListener('change',()=>stepSoon('su2',200)));
 $('pBirth').addEventListener('change',()=>stepSoon('su2',250));$('pKg').addEventListener('blur',()=>stepSoon('su2',150));
 ['oName','oPhone','pName','pBreed','pKg'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();(i[0]==='o'?$('su1Next'):$('su2Next')).click()}}));
+let su1ToPet=false;
+$('su1Pet').onclick=()=>{su1ToPet=true;$('su1Next').click();su1ToPet=false};
 $('su1Next').onclick=()=>{
   if(!EDIT&&stepShown('su1')<stepMax('su1')){if(stepNext('su1'))return}
   const o={name:$('oName').value.trim().replace(/[<>"]/g,''),phone:$('oPhone').value.trim(),email:$('oEmail').value.trim(),zip:$('oZip').value.trim(),addr:$('oAddr').value.trim().replace(/[<>"]/g,''),addr2:$('oAddr2').value.trim().replace(/[<>"]/g,'')};
@@ -3726,6 +3732,8 @@ $('su1Next').onclick=()=>{
   if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email)){toast('이메일 주소를 확인해 주세요');return $('oEmail').focus()}
   if(!o.addr){toast('배송지 주소를 입력해 주세요');return $('oAddr').focus()}
   S.ownerDraft=o; fillTags();
+  if(EDIT&&!su1ToPet){PETSNAP=null;S.owner=Object.assign(S.owner||{},o);delete S.ownerDraft;EDIT=false;PETONLY=false;petFill.prev=null;$('petDel').hidden=true;sync();show('home');render();return toast('보호자 정보를 저장했어요')}
+  su1ToPet=false;
   // 견생 테스트에서 넣은 아이 이름을 미리 채워요 (비어 있을 때만)
   try{const pn=sessionStorage.getItem('mc_pn');if(pn&&!EDIT&&!$('pName').value){$('pName').value=pn;$('pName').dispatchEvent(new Event('input'))}}catch(e){}
   show('su2');
@@ -3861,7 +3869,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2036"</script>
+<script>window.MANCHELIN_BUILD="0102.2040"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

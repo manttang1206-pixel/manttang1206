@@ -288,6 +288,22 @@ header{display:flex;justify-content:flex-end;align-items:center;margin-bottom:-2
 .addup.g{background:var(--gold-g);color:var(--green-deep)}
 .o-pet{margin:-4px 0 0;text-align:center;font-size:12.5px;color:var(--muted);text-wrap:balance;word-break:keep-all}
 .o-pet b{color:var(--ink);font-weight:600}
+button.o-pet{display:flex;align-items:center;justify-content:center;gap:2px;margin:-10px auto -6px;padding:6px 10px;min-height:32px;background:none;border:0;border-radius:999px;font-family:inherit;cursor:pointer;max-width:100%}
+button.o-pet:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.o-go{display:inline-flex;opacity:.7;flex:none}
+.fgbig{display:flex;flex-direction:column;align-items:center;gap:2px;padding:22px 16px 18px;border-radius:20px;background:var(--raise);text-align:center}
+.fgbig .k{font-size:13px;font-weight:600;color:var(--muted)}
+.fgbig b{font-size:52px;line-height:1.05;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.fgbig b small{font-size:22px;font-weight:700;margin-left:2px}
+.fgbig .s{font-size:13px;color:var(--muted)}
+.fgn{display:flex;flex-direction:column;gap:8px}
+.fgn>span{font-size:14px;font-weight:700}
+.fgm{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.fgm div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.fgm span{font-size:13px;color:var(--muted)}
+.fgm b{font-size:24px;font-weight:800}
+.fgtip{margin:-6px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.fgl{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);line-height:1.5}
 .wtrend{margin:10px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
 .wtrend b{color:var(--ink)}
 #menuBtn{position:relative}#menuBtn::before,button.o-feed::before{content:"";position:absolute;inset:-4px}
@@ -2146,12 +2162,13 @@ function renderOrbit(){
     '<div class="ring'+(intro?' intro':'')+'" role="button" tabindex="0" aria-label="'+esc(lbl+' '+big.replace(/<[^>]+>/g,''))+' · 눌러서 회원 혜택 보기"><svg viewBox="0 0 100 100"><defs><linearGradient id="ringFoil" gradientUnits="userSpaceOnUse" x1="8" y1="92" x2="92" y2="8"><stop offset="0" stop-color="#B8945A"/><stop offset=".45" stop-color="#E9D4A4"/><stop offset=".62" stop-color="#F6E7C3"/><stop offset="1" stop-color="#C9A66B"/></linearGradient></defs>'+segs+'</svg>'+
       '<div class="in"><div class="oav">'+(P.photo?'<img alt="" src="'+esc(P.photo)+'">':pawIco)+'</div><div class="lbl">'+lbl+'</div><div class="big num'+(big.includes('word')?' word':'')+'">'+big+'</div></div></div>'+
     '<p class="o-goal">'+goal+(gain?'<span class="o-new">스탬프 +'+gain+'</span>':'')+'</p>'+(()=>{const q=quote(),dc=q.cpn+q.cb+q.credit;return dc?'<p class="o-cpn">'+icS('tk',15)+'쿠폰 <b>'+won(dc)+'</b> · 다음 주문에 자동 할인</p>':''})()+
-    (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문<span aria-hidden="true"> ›</span></b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div><p class="o-pet">'+(fedPets().length>2?fedPets().length+'마리 합쳐서 하루 <b>'+household().g+'g</b>':fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+'</p>';
+    (hot?'<button class="o-feed hot" id="oFeed"><i></i>'+feedTx+'<b class="ob">바로 주문<span aria-hidden="true"> ›</span></b></button>':'<p class="o-feed"><i></i>'+feedTx+'</p>')+'</div><div class="osw"></div>'+(fedPets().length?'<button type="button" class="o-pet" id="oPet">':'<p class="o-pet">')+(fedPets().length>2?fedPets().length+'마리 합쳐서 하루 <b>'+household().g+'g</b>':fedPets().length>1?fedPets().map(x=>esc(x.name)+' '+feed(x).g+'g').join(' + ')+' = 하루 <b>'+household().g+'g</b>':esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g')+(fedPets().length?'<span class="o-go"><span class="srh">, 급여 가이드 보기</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>':'</p>');
   el.querySelector('.osw').appendChild(sw);
   {const nq=(S.inquiries||[]).some(q=>q.answer&&!(S.seenQ||[]).includes(q.id)),mb=$('menuBtn');if(mb){mb.classList.toggle('dot',nq);mb.setAttribute('aria-label',nq?'메뉴 · 새 답변이 있어요':'메뉴')}}
   requestAnimationFrame(()=>{const on=sw.querySelector('.on,[aria-pressed="true"],[aria-selected="true"]');if(on&&sw.scrollWidth>sw.clientWidth)sw.scrollLeft=on.offsetLeft-(sw.clientWidth-on.offsetWidth)/2;petFade()});
   const rg=el.querySelector('.ring');rg.onclick=stampSheet;rg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stampSheet()}};
   if($('oFeed'))$('oFeed').onclick=()=>{S.qty=Math.max(S.qty,bestQty());renderBar();cartSheet()};
+  if($('oPet'))$('oPet').onclick=()=>feedGuide();
   const qi=(ic)=>'<span class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg></span>';
   $('quick').className='q5';
   if(LIVE()&&!render.bw){render.bw=1;setTimeout(()=>MDB.bowlMe().then(d=>{S.bowl=d;if(!$('home').hidden)render()}).catch(()=>{render.bw=0}),900)}
@@ -2252,6 +2269,24 @@ function renderCare(){
   if($('mixX'))$('mixX').onclick=()=>{S.mixDone=true;save();render();toast('전환 가이드를 닫았어요. 메뉴 → 고객센터에서 다시 볼 수 있어요')};
   if($('mixMore'))$('mixMore').onclick=mixSheet;
   el.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>fitAnswer(b.dataset.fit));
+}
+// ---- 급여 가이드: 하루 몇 g, 한 번에 몇 g (하루 1·2·3번 나눠 주기)
+function feedGuide(pi){const L=fedPets();if(!L.length)return editPet();
+  let P=pi!=null&&L[pi]?L[pi]:L.includes(S.pet)?S.pet:L[0];const F=feed(P),n=[1,2,3].includes(S.meals)?S.meals:2;
+  const names=n===1?['하루 한 번']:n===2?['아침','저녁']:['아침','점심','저녁'],per=i=>Math.floor(F.g/n)+(i<F.g%n?1:0);
+  sheet('<h3>'+esc(P.name)+' 급여 가이드</h3><p class="lead">'+ageTxt(F.months)+' '+F.stage+' · '+P.kg+'kg · 활동량 '+({low:'적음',high:'많음'}[P.act]||'보통')+' 기준으로 계산했어요</p>'+
+    (L.length>1?'<div class="chips2" role="group" aria-label="아이 고르기">'+L.map((x,i)=>'<button data-fp="'+i+'" aria-pressed="'+(x===P)+'">'+esc(x.name)+'</button>').join('')+'</div>':'')+
+    '<div class="fgbig"><span class="k">하루 급여량</span><b class="num">'+F.g+'<small>g</small></b><span class="s">'+F.kcal.toLocaleString()+'kcal · 1봉(1.2kg)으로 약 '+Math.floor(F.dpb)+'일'+(L.length>1?' (혼자 먹을 때)':'')+'</span></div>'+
+    '<div class="fgn"><span id="fgnL">하루 몇 번 주나요?</span><div class="seg" role="group" aria-labelledby="fgnL" style="grid-template-columns:repeat(3,1fr)">'+[1,2,3].map(k=>'<button data-mn="'+k+'" aria-pressed="'+(k===n)+'">'+k+'번</button>').join('')+'</div></div>'+
+    '<div class="fgm" aria-live="polite">'+names.map((x,i)=>'<div><span>'+x+'</span><b class="num">'+per(i)+'g</b></div>').join('')+'</div>'+
+    (F.months<6&&n<3?'<p class="fgtip">어린 강아지는 하루 3~4번 나눠 주는 게 좋아요</p>':'')+
+    '<ul class="fgl"><li>간식을 준 날은 그만큼 사료를 조금 줄여 주세요</li><li>신선한 물은 늘 넉넉하게 두세요</li><li>한 달에 한 번 몸무게를 기록하면 급여량이 자동으로 맞춰져요</li></ul>'+
+    '<button class="primary" id="fgW">'+esc(P.name)+' 몸무게 기록하기</button><button class="sbtn" id="fgMix">'+icS('repeat')+'사료 바꾸는 법 · 7일 전환표</button>','feed');
+  const idx=L.indexOf(P);
+  $('sheet').querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>feedGuide(+b.dataset.fp));
+  $('sheet').querySelectorAll('[data-mn]').forEach(b=>b.onclick=()=>{S.meals=+b.dataset.mn;save();const y=$('sheet').scrollTop;feedGuide(idx);$('sheet').classList.remove('swap');$('sheet').scrollTop=y});
+  $('fgW').onclick=()=>{if(P!==S.pet){S.cur=S.pets.indexOf(P);S.pet=P;render()}weightSheet()};
+  $('fgMix').onclick=mixSheet;
 }
 function mixSheet(){
   const P=S.pet, has=!!(S.owner&&P&&P.kg>0&&P.birth), g=has?feed(P).g:Math.round(70*Math.pow(5,.75)*1.6/KCAL_PER_G), c=has?careInfo():null, cur=c?Math.min(Math.max(0,c.k),6):-1;
@@ -2458,13 +2493,13 @@ function rollWon(el,to){const from=+el.dataset.v;el.dataset.v=to;cancelAnimation
 function syncInert(){const on=['scrim','dscrim','cele','wrapX'].some(id=>{const e=$(id);return e&&!e.hidden});if(syncInert.on===on)return;syncInert.on=on;
   ['su0','su1','su2','su3','home','bar'].forEach(id=>{const e=$(id);if(e)e.inert=on})}
 // LX: 고급 시트(2번째 인자) — 작은 금색 영문 머리표 + 차분한 등장. 결제·장바구니 등은 인자 없이 예전 그대로
-const LXEB={stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE',fit:'FEEDING CHECK',account:'ACCOUNT',room:'MEMBERS ONLY',cart:'YOUR BAG',checkout:'CHECKOUT',card:'PAYMENT',pay:'PAYMENT & ADDRESS',sub:'SUBSCRIPTION',order:'ORDER DETAIL'},LXLITE={product:1};
+const LXEB={feed:'FEEDING GUIDE',stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE',fit:'FEEDING CHECK',account:'ACCOUNT',room:'MEMBERS ONLY',cart:'YOUR BAG',checkout:'CHECKOUT',card:'PAYMENT',pay:'PAYMENT & ADDRESS',sub:'SUBSCRIPTION',order:'ORDER DETAIL'},LXLITE={product:1};
 // 작성 중인 글(1:1 문의·후기)은 창을 실수로 닫아도 7일 동안 남겨 둬요
 const draft={get(k){try{const d=JSON.parse(localStorage.getItem('mc_dr_'+k)||'null');return d&&Date.now()-d.at<7*DAY?d:null}catch(e){return null}},set(k,v){try{if(v&&v.t&&v.t.trim())localStorage.setItem('mc_dr_'+k,JSON.stringify(Object.assign({at:Date.now()},v)));else localStorage.removeItem('mc_dr_'+k)}catch(e){}},del(k){try{localStorage.removeItem('mc_dr_'+k)}catch(e){}}};
 // 불러오는 동안 완성된 화면과 비슷한 뼈대를 보여 줘요 (창 높이가 갑자기 바뀌지 않게)
 const skel=(t,h)=>'<div class="skw" role="status" aria-busy="true"><span class="srh">'+t+'</span>'+h+'</div>';
 // 눈에 보이는 닫기(✕): 결제·장바구니·카드·정기배송·주문 상세는 토스 심사(1월 7~13일)가 끝날 때까지 그대로
-const SHX={stamp:1,orders:1,coupons:1,settings:1,weight:1,bowl:1,rules:1,review:1,help:1,invite:1,mix:1,fit:1,account:1,room:1,product:1};
+const SHX={feed:1,stamp:1,orders:1,coupons:1,settings:1,weight:1,bowl:1,rules:1,review:1,help:1,invite:1,mix:1,fit:1,account:1,room:1,product:1};
 function lxToast(){if(LX)$('toast').classList.toggle('lx',!$('home').hidden&&($('scrim').hidden||$('sheet').classList.contains('lx')))}
 function lxThump(){if(LX&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelector('#sheet[data-lx=stamp] .slot.on .ink'))setTimeout(()=>{if(!$('scrim').hidden&&$('sheet').dataset.lx==='stamp')haptic('m')},840)}
 function sheet(html,lx){const sc=$('scrim'),sh=$('sheet'),was=!sc.hidden,on=!!(LX&&lx&&!$('home').hidden);sh.classList.toggle('lx',on&&!LXLITE[lx]);if(on)sh.dataset.lx=lx;else delete sh.dataset.lx;sh.innerHTML='<div class="grab"></div>'+(on&&SHX[lx]?'<div class="shxw"><button type="button" class="shx" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>':'')+(on&&LXEB[lx]?'<p class="lx-eb" aria-hidden="true">'+LXEB[lx]+'</p>':'')+html;sc.hidden=false;syncInert();lxToast();{const x=sh.querySelector('.shx');if(x)x.onclick=()=>close()}
@@ -3878,7 +3913,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2043"</script>
+<script>window.MANCHELIN_BUILD="0102.2048"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

@@ -1125,6 +1125,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .wchart .halo{fill:var(--wc);opacity:.16;transform-box:fill-box;transform-origin:center;animation:wHalo 2.4s ease-in-out .9s infinite}
 .wchart .tag{fill:var(--wc)}.wchart .lead{stroke:var(--wc);stroke-width:1;stroke-dasharray:2 3;opacity:.5}.wchart .tagt{fill:var(--on-green);font:700 11px var(--body)}
 .wchart text{fill:var(--muted);font:11px var(--body)}
+.wchart.scrub{cursor:crosshair;-webkit-user-select:none;user-select:none}.wchart.scrub .end,.wchart.scrub .halo,.wchart.scrub .tag,.wchart.scrub .tagt,.wchart.scrub .lead{transition:cx .12s,cy .12s,x .12s,x1 .12s,x2 .12s,y2 .12s}
 @keyframes wDraw{from{stroke-dashoffset:1}}
 @keyframes wFade{from{opacity:0}}
 @keyframes wHalo{50%{transform:scale(1.35);opacity:.06}}
@@ -3125,14 +3126,30 @@ function wChart(L){
   let d='M'+P[0][0]+' '+P[0][1];for(let j=1;j<=n;j++){const m=((P[j-1][0]+P[j][0])/2).toFixed(1);d+=' C'+m+' '+P[j-1][1]+' '+m+' '+P[j][1]+' '+P[j][0]+' '+P[j][1]}
   const grid=[0,.5,1].map(f=>{const y=(pt+(H-pt-pb)*f).toFixed(1);return '<line class="gd" x1="'+px+'" x2="'+(W-px)+'" y1="'+y+'" y2="'+y+'"/>'}).join('');
   const last=P[n],lk=L[n].kg+'kg',lw=lk.length*7+14,lx=Math.min(W-px-lw/2,Math.max(px+lw/2,last[0]));
-  return '<svg class="wchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="몸무게 변화 '+L[0].kg+'kg에서 '+L[n].kg+'kg"><defs><linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1"><stop class="g0" offset="0"/><stop class="g1" offset="1"/></linearGradient></defs>'+grid+
+  return '<svg class="wchart" viewBox="0 0 '+W+' '+H+'" role="img" data-pts=\''+JSON.stringify(P.map((q,j)=>[q[0],q[1],L[j].kg,L[j].d.slice(5).replace('-','.')]))+'\' aria-label="몸무게 변화 '+L[0].kg+'kg에서 '+L[n].kg+'kg"><defs><linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1"><stop class="g0" offset="0"/><stop class="g1" offset="1"/></linearGradient></defs>'+grid+
     '<path class="ar" d="'+d+' L'+last[0]+' '+base+' L'+P[0][0]+' '+base+'Z"/><path class="ln2" pathLength="1" d="'+d+'"/>'+
     // 기록이 많으면(13개+) 중간 점은 빼고 선만 — 첫 점·마지막 점만 표시
     P.slice(0,n).map((q,j)=>j&&n>12?'':'<circle class="pt'+(j?' sm':'')+'" cx="'+q[0]+'" cy="'+q[1]+'" r="'+(j?2.6:3.4)+'"/>').join('')+
-    '<circle class="halo" cx="'+last[0]+'" cy="'+last[1]+'" r="9"/><circle class="end" cx="'+last[0]+'" cy="'+last[1]+'" r="4.6"/>'+
+    '<circle class="pt sm" cx="'+last[0]+'" cy="'+last[1]+'" r="2.6"/><circle class="halo" cx="'+last[0]+'" cy="'+last[1]+'" r="9"/><circle class="end" cx="'+last[0]+'" cy="'+last[1]+'" r="4.6"/>'+
     (last[1]-21>8?'<line class="lead" x1="'+last[0]+'" x2="'+last[0]+'" y1="21" y2="'+(last[1]-6).toFixed(1)+'"/>':'')+
     '<rect class="tag" x="'+(lx-lw/2).toFixed(1)+'" y="2" width="'+lw+'" height="19" rx="9.5"/><text class="tagt" x="'+lx.toFixed(1)+'" y="15.5" text-anchor="middle">'+lk+'</text>'+
     '<text x="'+px+'" y="'+(H-4)+'">'+wDay(L[0].d,L[n].d)+'</text><text x="'+(W-px)+'" y="'+(H-4)+'" text-anchor="end">'+wDay(L[n].d,L[0].d)+'</text></svg>';
+}
+// 몸무게 그래프: 손가락으로 좌우로 훑으면 그날 몸무게·날짜가 보여요 (손 떼면 잠시 뒤 마지막 기록으로)
+function wScrub(){const sv=$('sheet').querySelector('svg.wchart[data-pts]');if(!sv||sv.dataset.scrub)return;sv.dataset.scrub='1';
+  let pts;try{pts=JSON.parse(sv.dataset.pts)}catch(e){return}if(pts.length<2)return;
+  const last=pts[pts.length-1],q=c=>sv.querySelector(c),tag=q('.tag'),tt=q('.tagt'),ld=q('.lead'),en=q('.end'),ha=q('.halo');if(!tag||!tt||!en)return;
+  let tm=null,cur=last;
+  const put=(p,lab)=>{const lw=lab.length*7+14,lx=Math.min(320-22-lw/2,Math.max(22+lw/2,p[0]));[en,ha].forEach(e=>{if(e){e.setAttribute('cx',p[0]);e.setAttribute('cy',p[1])}});
+    if(ld){ld.setAttribute('x1',p[0]);ld.setAttribute('x2',p[0]);ld.setAttribute('y2',Math.max(22,p[1]-6).toFixed(1))}
+    tag.setAttribute('x',(lx-lw/2).toFixed(1));tag.setAttribute('width',lw);tt.setAttribute('x',lx.toFixed(1));tt.textContent=lab};
+  const near=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320;let b=pts[0];for(const p of pts)if(Math.abs(p[0]-x)<Math.abs(b[0]-x))b=p;return b};
+  const mv=e=>{const p=near(e);if(p===cur)return;cur=p;put(p,p[2]+'kg · '+p[3]);haptic('l')};
+  const back=()=>{clearTimeout(tm);tm=setTimeout(()=>{cur=last;put(last,last[2]+'kg')},1600)};
+  sv.style.touchAction='pan-y';sv.classList.add('scrub');
+  sv.addEventListener('pointerdown',e=>{clearTimeout(tm);try{sv.setPointerCapture(e.pointerId)}catch(x){}mv(e)});
+  sv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse'){clearTimeout(tm);mv(e)}});
+  ['pointerup','pointercancel','pointerleave'].forEach(v=>sv.addEventListener(v,back));
 }
 function weightSheet(){
   const P=S.pet, L=wList(P);
@@ -3145,7 +3162,7 @@ function weightSheet(){
       (L.length>=2||undo?'<details class="wrec" id="wRec"'+(recOpen?' open':'')+'><summary>기록 '+L.length+'개 · 잘못 적은 기록 지우기</summary>'+
         (undo?'<div class="wundo" role="status"><span>'+undo.rm.d.slice(2).replace(/-/g,'.')+' · '+undo.rm.kg+'kg 기록을 지웠어요</span><button type="button" id="wUndo">되돌리기</button></div>':'')+
         '<ul>'+L.slice().reverse().slice(0,24).map(x=>'<li><span>'+x.d.replace(/-/g,'.')+'</span><b class="num">'+x.kg+'kg</b>'+(L.length>1?'<button type="button" data-wd="'+x.d+'" aria-label="'+x.d.replace(/-/g,'.')+' '+x.kg+'kg 기록 지우기">지우기</button>':'<span></span>')+'</li>').join('')+'</ul></details>':'')+
-      '<button class="primary" id="wSave">오늘 몸무게 저장</button>','weight');
+      '<button class="primary" id="wSave">오늘 몸무게 저장</button>','weight');wScrub();
     const rd=()=>{const v=Math.round((parseFloat($('wIn').value)||0)*10)/10;return v};
     // 그래프 맨 끝(마지막 기록)과 비교해 바로 보여 줘요
     const prevKg=L.length?L[L.length-1].kg:null;
@@ -3185,7 +3202,7 @@ function weightSheet(){
           :bF?'<div class="feedsame">하루 급여량은 그대로 <b>'+aF.g+'g</b>이에요</div>':'')+
         '<p class="lead" style="margin:0;text-align:center">'+feedLine()+'</p>'+
         (()=>{const n=addDays(new Date(),30);return '<p class="wnext">'+icS('yr',15)+'다음 기록은 <b>'+md(n)+'('+dow(n)+')</b>쯤 · 그때 홈에서 알려드려요</p>'})()+subTip+
-        '<button class="'+(subTip?'ghostbtn':'primary')+'" id="wOk"'+(subTip?' style="padding:14px"':'')+'>확인</button>','weight');
+        '<button class="'+(subTip?'ghostbtn':'primary')+'" id="wOk"'+(subTip?' style="padding:14px"':'')+'>확인</button>','weight');wScrub();
       if($('wSub'))$('wSub').onclick=()=>{S.sub.weeks=plan(S.sub.qty).w;sync();render();close();toast('정기배송을 '+S.sub.weeks+'주마다로 바꿨어요')};
       $('wOk').onclick=close;
     };
@@ -3945,7 +3962,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2120"</script>
+<script>window.MANCHELIN_BUILD="0102.2123"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

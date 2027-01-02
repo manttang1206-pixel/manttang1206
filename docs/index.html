@@ -1079,6 +1079,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 .wnext{margin:-4px 0 0;padding:10px 12px;border-radius:12px;background:var(--raise);font-size:13px;color:var(--muted);text-align:center;line-height:1.45;text-wrap:balance}.wnext svg{display:inline-block;vertical-align:-3px;margin-right:5px}.wnext b{color:var(--ink)}
 .qord{display:grid;gap:8px}.qol{margin:0;font-size:14px;font-weight:600;color:var(--ink)}.qol span{font-weight:400;color:var(--muted)}
 .qorl button{font-variant-numeric:tabular-nums}
+.fqk{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}.fqk[hidden]{display:none}.fqk button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px}.fqk button:active{background:var(--raise)}
 .fq0{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center;padding:14px 0 4px;color:var(--muted);font-size:14px}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;padding:16px 28px 16px 0;font-weight:600;font-size:15px;position:relative}
@@ -3016,6 +3017,7 @@ function helpSheet(){
     '<button class="sbtn" id="hMix">'+icS('repeat')+'사료 바꾸는 법 · 7일 전환표</button>'+
     '<div><div class="h2s" style="margin-bottom:4px">자주 묻는 질문</div>'+
       '<label class="fqs">'+icS('search',17)+'<input id="hQ" type="search" maxlength="30" enterkeyhint="search" autocomplete="off" placeholder="검색 (예: 배송, 환불, 쿠폰)" aria-label="자주 묻는 질문 검색"></label>'+
+      '<div class="fqk" id="hKw" role="group" aria-label="자주 찾는 검색어">'+['배송','환불','급여량','쿠폰','정기배송'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div>'+
       '<div class="faq" id="hFaq">'+FAQ.filter(f=>!/정기배송|결제 카드를 바꾸/.test(f[0])||BILL()||S.sub).map(f=>'<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>').join('')+'</div>'+
       '<div class="fq0" id="hNone" hidden><p>딱 맞는 답을 못 찾았어요</p><button class="sbtn" id="hAsk2">'+icS('chat')+'이 내용으로 1:1 문의하기</button></div></div>','help');
   $('hAsk').onclick=()=>inquirySheet('etc',null,helpSheet);
@@ -3031,7 +3033,9 @@ function helpSheet(){
      items.forEach((d,i)=>{d.hidden=!sc[i];if(!toks.length)d.open=false});const vis=items.filter(d=>!d.hidden);
      none.hidden=!(toks.length&&!vis.length);if(toks.length&&vis.length&&sc[items.indexOf(vis[0])]>(vis[1]?sc[items.indexOf(vis[1])]:0))vis[0].open=true;
      if(!toks.length)items.forEach(d=>box.appendChild(d))};
-   q.oninput=run;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur()}};
+   const kw=$('hKw'),kwShow=()=>{kw.hidden=!!q.value.trim()};
+   q.oninput=()=>{run();kwShow()};q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();q.blur()}};
+   kw.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{q.value=b.dataset.k;run();kwShow();const v=box.querySelector('details[open]:not([hidden])')||box.querySelector('details:not([hidden])');if(v)v.querySelector('summary').focus({preventScroll:true});q.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
    $('hAsk2').onclick=()=>{const v=q.value.trim();inquirySheet('etc',null,helpSheet);const b=$('qBody');if(b&&v&&!b.value.trim()){b.value=v+' ';b.focus()}}}
   if($('hKakao'))$('hKakao').onclick=()=>openOut(cfg().kakaoChannel);
   if($('hCall'))$('hCall').onclick=()=>{location.href='tel:'+cfg().csPhone.replace(/[^\d+]/g,'')};
@@ -3962,7 +3966,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2125"</script>
+<script>window.MANCHELIN_BUILD="0102.2126"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

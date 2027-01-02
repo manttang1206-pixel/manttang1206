@@ -57,6 +57,7 @@
     if (st.source && st.source.ref && !st.refClaimed) {
       await sb.rpc('claim_referral', { code: st.source.ref });
       st.refClaimed = true;
+      setTimeout(refresh, 300); // 확인 결과(코드가 맞는지)를 바로 화면 할인에 반영
     }
     if (st.source && st.source.coupon && !st.couponClaimed) {
       var cc = await sb.rpc('claim_coupon', { code: st.source.coupon });
@@ -146,7 +147,9 @@
         st.first = c.first_order_at || null; st.couponUntil = c.coupon_expires_at || null;
         // 할인은 결제 서버(quote_for)와 같은 규칙으로 맞춰요: 친구 할인은 초대가 확인되고 아직 첫 주문 전일 때만,
         // 다시 오면 할인은 마지막 주문이 30일 넘었을 때
-        st.friendDisc = c.referred_by && !c.friend_discount_used && !c.last_order_at ? 10000 : 0;
+        // (가입 직후 초대 코드 확인이 아직 안 끝났으면 기다려요)
+        var refPending = st.source && st.source.ref && !st.refClaimed;
+        st.friendDisc = (c.referred_by || refPending) && !c.friend_discount_used && !c.last_order_at ? 10000 : 0;
         st.comeback = c.last_order_at && Date.now() - new Date(c.last_order_at).getTime() > 30 * 864e5 ? 10000 : 0;
         if (st.stamped) for (var i = 0; i < 3; i++) if (i < c.stamps && !st.stamped[i]) st.stamped[i] = '✓';
       }

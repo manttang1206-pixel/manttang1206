@@ -2654,7 +2654,7 @@ async function payReturn(){
   const st=QS.get('pay'), inApp=!!S.owner, oid=QS.get('orderId');
   history.replaceState(null,'',location.pathname);
   if(st==='fail'){if(window.MDB&&oid)MDB.abandon(oid);const m=QS.get('message')||'결제가 취소됐어요';
-    if(inApp){show('home');render();if(!/취소/.test(m))toast(m)}else billScreen('!','결제를 마치지 못했어요',m+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');return}
+    if(inApp){show('home');render();if(!/취소/.test(m))toast(m)}else billScreen('!','결제를 마치지 못했어요',esc(m)+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');return}
   if(!window.MDB){inApp?(show('home'),render()):su0();return}
   const was=member(),before=S.bags;
   if(inApp){show('home');render();sheet('<h3>결제를 확인하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>',LXPAY&&'checkout')}
@@ -2663,7 +2663,7 @@ async function payReturn(){
     if(inApp){const qty=d.order.qty;S.orders.unshift({at:new Date().toISOString(),qty,pay:d.order.amount,status:'paid'});for(let i=before;i<Math.min(S.bags,GOAL);i++)S.stamped[i]=md(new Date());paidUI(was,before,qty,'')}
     else billScreen('✓','결제가 완료됐어요',won(d.order.amount)+' 결제가 끝났어요. 스탬프 '+d.order.qty+'개가 찍혔어요.<br><b>이 창을 닫고 홈 화면의 맨슐랭 앱으로 돌아가 주세요.</b>',
       '<button class="primary" onclick="window.close()">이 창 닫기</button><p class="sub" style="text-align:center;margin:0">창이 안 닫히면 위쪽의 <b>완료</b>나 <b>×</b>를 눌러주세요</p>');
-  }catch(e){if(inApp){close();toast(e.message||'결제 승인에 실패했어요')}else billScreen('!','결제를 마치지 못했어요',(e.message||'')+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.')}
+  }catch(e){if(inApp){close();toast(e.message||'결제 승인에 실패했어요')}else billScreen('!','결제를 마치지 못했어요',esc(e.message||'')+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.')}
 }
 // 진짜 결제: 서버가 계산하고 토스로 결제해요
 async function payLive(){
@@ -2718,7 +2718,7 @@ async function billingReturn(){
   history.replaceState(null,'',location.pathname);
   if(st==='fail'){const m=QS.get('message')||'카드 등록이 취소됐어요';
     if(inApp){show('home');render();if(!/취소/.test(m))toast(m)}
-    else billScreen('!','카드 등록을 마치지 못했어요',m+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');
+    else billScreen('!','카드 등록을 마치지 못했어요',esc(m)+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');
     return}
   if(!window.MDB){if(inApp){show('home');render()}else su0();return}
   if(inApp){show('home');render();sheet('<h3>카드를 등록하고 있어요</h3><div class="loading"><span></span>잠시만 기다려 주세요</div>',LXPAY&&'card')}
@@ -2732,7 +2732,7 @@ async function billingReturn(){
       '<button class="primary" onclick="window.close()">이 창 닫기</button><p class="sub" style="text-align:center;margin:0">창이 안 닫히면 위쪽의 <b>완료</b>나 <b>×</b>를 눌러주세요</p>');
   }catch(e){
     if(inApp){close();toast(e.message||'카드 등록에 실패했어요')}
-    else billScreen('!','카드 등록을 마치지 못했어요',(e.message||'')+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');
+    else billScreen('!','카드 등록을 마치지 못했어요',esc(e.message||'')+'<br>맨슐랭 앱으로 돌아가서 다시 시도해 주세요.');
   }
 }
 function inviteSheet(){

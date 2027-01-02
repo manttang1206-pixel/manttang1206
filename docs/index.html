@@ -1588,6 +1588,9 @@ html.lx .sheet.lx[data-lx=room] .bigcode{background:var(--lx-card);border:0!impo
 /* 메뉴 오른쪽 꼬리표는 한 줄로, 좁은 폰에선 단톡방 줄에 자물쇠만 (줄 이름에 이미 '회원 전용'이 있어요) */
 html.lx #drawer .mi .rt{white-space:nowrap;flex:none}
 @media (max-width:359px){html.lx #drawer .mi[data-m=room] .rt{font-size:0;gap:0}html.lx #drawer .nx{display:none}}
+/* 메뉴 맨 아래 작은 글자 버튼: 모습은 그대로, 누르는 영역만 위아래로 넓게 */
+html.lx #drawer .dr-foot button{position:relative}
+html.lx #drawer .dr-foot button::after{content:'';position:absolute;inset:-12px -8px}
 /* 비어 있는 목록엔 장부 윗줄을 빼요 (안내 상자에 줄이 붙어 보이지 않게) */
 html.lx .sheet.lx .olist:has(> .empty:only-child){border-top:0}
 /* 줄바꿈 다듬기 (지원하는 폰만, 나머지는 그대로) */
@@ -3749,7 +3752,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1614"</script>
+<script>window.MANCHELIN_BUILD="0102.1620"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

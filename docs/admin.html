@@ -293,6 +293,7 @@ const cfg=window.MANCHELIN_CONFIG||{};
 const PAYLABEL={SAVED_CARD:'등록 카드',SUBSCRIPTION:'정기 자동결제',KAKAOPAY:'카카오페이',NAVERPAY:'네이버페이',TOSSPAY:'토스페이',CARD:'카드'};
 const payLabel=o=>PAYLABEL[(o.discounts||{}).method]||(o.payment_key?'카드':'');
 const SHIPPABLE=['paid','preparing','shipped','delivered'];
+const isTestO=o=>!!(o&&(o.discounts||{}).test); // 스토어·토스 심사용 계정의 시험 결제 (실제로 보내지 않아요)
 const STATUS={pending:'결제 대기',paid:'결제 완료',preparing:'배송 준비',shipped:'배송 중',delivered:'배송 완료',canceled:'취소',refunded:'환불'};
 const COURIERS=['CJ대한통운','우체국택배','롯데택배','한진택배','로젠택배'];
 // 엑셀에 적힌 택배사 이름을 목록 이름으로 ('CJ대한통운(주)', '우체국' 등)
@@ -379,7 +380,7 @@ $('logout').onclick=async()=>{if(sb)await sb.auth.signOut();location.href=locati
 function show(){$('app').hidden=false;$('login').hidden=true;renderKpis();renderChips();renderCustomers();renderOrders();renderDormant();renderInq();renderMetrics()}
 function renderKpis(){
   const week=Date.now()-7*DAY, mem=C.filter(c=>c.stamps>=3).length, paid=O.filter(o=>!['canceled','refunded','pending'].includes(o.status));
-  const todo=O.filter(o=>['paid','preparing'].includes(o.status)).length, subN=C.filter(c=>c.subscription&&c.subscription.active).length;
+  const todo=O.filter(o=>['paid','preparing'].includes(o.status)&&!isTestO(o)).length, subN=C.filter(c=>c.subscription&&c.subscription.active).length;
   const k=[['보낼 주문',todo+'건',todo?'눌러서 보내기 →':'모두 보냈어요','orders'],['전체 가입',C.length+'명','이번 주 +'+C.filter(c=>new Date(c.created_at)>week).length],
     ['회원 (3봉 이상)',mem+'명',C.length?Math.round(mem/C.length*100)+'% 전환':''],
     ['첫 주문 전',C.filter(c=>!c.order_count).length+'명','주문 유도 필요'],
@@ -397,7 +398,7 @@ function renderChips(){
   chipSet('stage',[['none','첫 주문 전'],['stamp','스탬프 중'],['member','회원']]);
   chipSet('mkt',[['y','동의'],['n','미동의']]);
   chipSet('worry',WORRY.map(w=>[w,w+' '+C.filter(c=>(c.pets||[]).some(p=>(p.worries||[]).includes(w))).length]));
-  chipSet('ostatus',[['todo','보낼 주문 '+O.filter(o=>['paid','preparing'].includes(o.status)).length]].concat(Object.entries(STATUS).filter(([k])=>k!=='pending')));
+  chipSet('ostatus',[['todo','보낼 주문 '+O.filter(o=>['paid','preparing'].includes(o.status)&&!isTestO(o)).length]].concat(Object.entries(STATUS).filter(([k])=>k!=='pending')));
 }
 function filtered(){
   const q=$('q').value.trim().toLowerCase();
@@ -469,10 +470,10 @@ function renderFails(){
 function renderOrders(){renderBdays();renderFails();
   const byId=Object.fromEntries(C.map(c=>[c.id,c]));
   // 결제 실패·처리 중인 시도는 기본으로 숨겨요 (상태 필터로 골라 볼 수 있어요)
-  const L=O.filter(o=>F.ostatus==='todo'?['paid','preparing'].includes(o.status):F.ostatus?o.status===F.ostatus:!['pending','canceled'].includes(o.status));
+  const L=O.filter(o=>F.ostatus==='todo'?['paid','preparing'].includes(o.status)&&!isTestO(o):F.ostatus?o.status===F.ostatus:!['pending','canceled'].includes(o.status));
   if(F.ostatus==='todo')L.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   $('oCnt').textContent=O.filter(o=>['paid','preparing'].includes(o.status)).length||'';
-  $('oBody').innerHTML=L.length?L.map(o=>{const c=byId[o.customer_id]||{},a=o.addr_snapshot||c;return '<tr class="ordrow" data-id="'+o.id+'"><td class="num">'+ymd(o.created_at)+'</td><td><b>'+esc(a.name||c.name||'-')+'</b><br><span class="num" style="color:var(--muted);font-size:12px">'+esc(a.phone||'')+'</span></td><td class="num">'+o.qty+'봉</td><td class="num">'+won(o.amount)+'</td><td class="wrap2">'+esc((a.addr||'')+' '+(a.addr2||''))+'</td><td>'+(o.is_subscription?'<span class="pill ok">정기</span>':'일반')+'<br><span style="font-size:12px;color:var(--muted)">'+payLabel(o)+'</span></td>'+
+  $('oBody').innerHTML=L.length?L.map(o=>{const c=byId[o.customer_id]||{},a=o.addr_snapshot||c;return '<tr class="ordrow" data-id="'+o.id+'"><td class="num">'+ymd(o.created_at)+'</td><td><b>'+esc(a.name||c.name||'-')+'</b>'+(isTestO(o)?' <span class="pill warn" title="스토어·토스 심사용 계정의 시험 결제예요">심사 시험 · 보내지 마세요</span>':'')+'<br><span class="num" style="color:var(--muted);font-size:12px">'+esc(a.phone||'')+'</span></td><td class="num">'+o.qty+'봉</td><td class="num">'+won(o.amount)+'</td><td class="wrap2">'+esc((a.addr||'')+' '+(a.addr2||''))+'</td><td>'+(o.is_subscription?'<span class="pill ok">정기</span>':'일반')+'<br><span style="font-size:12px;color:var(--muted)">'+payLabel(o)+'</span></td>'+
     (SHIPPABLE.includes(o.status)?'<td><select data-k="status">'+SHIPPABLE.map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STATUS[k]+'</option>').join('')+'</select></td>'
       :'<td><span class="pill '+(o.status==='refunded'?'warn':'')+'">'+STATUS[o.status]+'</span>'+(o.refund_reason?'<br><span style="font-size:12px;color:var(--muted)">'+esc(o.refund_reason)+'</span>':'')+'</td>')+
     '<td><select data-k="courier"><option value="">택배사</option>'+(o.courier&&!COURIERS.includes(o.courier)?'<option selected>'+esc(o.courier)+'</option>':'')+COURIERS.map(x=>'<option'+(o.courier===x?' selected':'')+'>'+x+'</option>').join('')+'</select> <input data-k="tracking_no" placeholder="송장번호" value="'+esc(o.tracking_no||'')+'" inputmode="numeric"></td>'+
@@ -714,7 +715,7 @@ $('csv').onclick=()=>download('맨슐랭_고객_'+today()+'.csv',[['가입일','
 // → 3PL에 파일을 넘긴 뒤 고객이 앱에서 취소·배송지 변경을 못 해요 (앱은 '결제 완료'일 때만 허용). 두 번 받아도 같은 주문이 다시 안 들어가요
 $('ocsv').onclick=async()=>{const byId=Object.fromEntries(C.map(c=>[c.id,c])),b=$('ocsv');
   // 심사용 계정의 시험 주문(discounts.test)은 실제로 보내지 않으니 빼요 (심사자가 앱에서 취소를 시험할 수 있게 '결제 완료'로 둬요)
-  const real=o=>!(o.discounts||{}).test;
+  const real=o=>!isTestO(o);
   let L=O.filter(o=>o.status==='paid'&&real(o)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),again=false,gone=0;
   if(!L.length){const P=O.filter(o=>o.status==='preparing'&&real(o));if(!P.length)return toast('보낼 새 주문이 없어요');
     if(!confirm('새 주문이 없어요.\n이미 받은 배송 준비 주문 '+P.length+'건을 다시 받을까요?'))return;L=P;again=true}

@@ -2411,6 +2411,7 @@ function homeLock(){fitOrder();
     if(!pe){pe=document.createElement('div');pe.id='ptr';pe.setAttribute('aria-hidden','true');pe.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>';document.body.appendChild(pe)}
     pe.style.opacity=String(Math.min(1,d/PT));pe.style.transform='translate(-50%,0) rotate('+Math.round(Math.min(d,PT)/PT*300)+'deg)';pe.classList.toggle('ready',d>=PT)};
   const end=()=>{if(y0===null)return;y0=null;const el=h();el.classList.add('spring');el.style.transform='';
+    if(pe&&!busy&&dy>=PT&&!horiz&&can()&&navigator.onLine===false){pe.style.opacity='0';pe.classList.remove('ready');toast('인터넷 연결을 확인해 주세요');return}
     if(pe&&!busy){if(dy>=PT&&!horiz&&can()){busy=true;haptic('l');pe.classList.add('spin');const t0=Date.now();
         Promise.resolve(MDB.refresh()).catch(()=>{}).then(()=>setTimeout(()=>{busy=false;pe.classList.remove('spin','ready');pe.style.opacity='0'},Math.max(0,700-(Date.now()-t0))))}
       else{pe.style.opacity='0';pe.classList.remove('ready')}}};
@@ -3987,7 +3988,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2211"</script>
+<script>window.MANCHELIN_BUILD="0102.2213"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

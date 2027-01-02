@@ -2270,7 +2270,7 @@ function feedGuide(pi){const L=fedPets();if(!L.length)return editPet();
   $('fgShare').onclick=()=>shareTxt('[맨슐랭] '+P.name+' 급여량\n하루 '+F.g+'g · '+names.map((x,i)=>x+' '+per(i)+'g').join(' / ')+'\n간식 준 날은 사료를 조금 줄여 주세요','가족에게 보내기','급여량을 복사했어요. 가족 단톡방에 붙여넣어 주세요');
 }
 function mixSheet(){
-  const P=S.pet, has=!!(S.owner&&P&&P.kg>0&&P.birth), g=has?feed(P).g:Math.round(70*Math.pow(5,.75)*1.6/KCAL_PER_G), c=has?careInfo():null, cur=c?Math.min(Math.max(0,c.k),6):-1;
+  const P=S.pet, has=!!(S.owner&&P&&P.kg>0&&P.birth), g=has?feed(P).g:Math.round(70*Math.pow(5,.75)*1.6/KCAL_PER_G), c=has?careInfo():null, cur=c&&c.k<=6?Math.max(0,c.k):-1; // 전환 7일이 지나면 '오늘' 표시 없음
   sheet('<h3>사료 바꾸는 7일</h3><p class="lead">'+(has?esc(P.name)+' 하루 급여량':'5kg 성견 예시 · 하루 급여량')+' <b>'+g+'g</b> 기준이에요. 기존 사료는 평소 양에서 줄여 주세요.</p>'+
     '<div class="mixt">'+MIX.map((p,i)=>'<div class="'+(i===cur?'on':'')+'"><span>'+(i+1)+'일 차'+(i===cur?' · 오늘':'')+'</span><span class="bar2"><i style="width:'+p+'%"></i></span><span class="g">'+(p===100?g+'g · 전부':Math.round(g*p/100)+'g · '+p+'%')+'</span></div>').join('')+'</div>'+
     '<ul class="tips"><li>변이 묽어지면 <b>이전 단계로 하루 더</b> 머물러요</li><li>잘 안 먹으면 <b>전자레인지에 10초</b> 데워 향을 살려 주세요 (뜨겁지 않은지 꼭 확인)</li><li><b>제한급식</b>: 정해진 시간에 주고 15분 뒤 치워요. 전환 기간엔 간식을 줄여요</li><li>개봉 후에는 <b>지퍼를 꼭 닫아</b> 서늘한 곳에 보관해요</li></ul>'+

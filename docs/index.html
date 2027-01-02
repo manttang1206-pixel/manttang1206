@@ -1868,6 +1868,8 @@ const LX=!/[?&]classic(=|&|$)/.test(location.search);document.documentElement.cl
 const LXPAY=LX&&/[?&]lxpay(=|&|$)/.test(location.search);
 try{if(QS.get('from'))sessionStorage.setItem('mc_from',(QS.get('from')+':'+(QS.get('t')||'')).slice(0,40))}catch(e){}
 try{const pn=(QS.get('pn')||'').replace(/[<>"\u0000-\u001F]/g,'').trim().slice(0,12);if(pn)sessionStorage.setItem('mc_pn',pn)}catch(e){}
+// 저장했으니 주소창에서는 지워요 (주소를 공유해도 아이 이름이 안 따라가게 · 다른 값은 그대로)
+try{if(QS.has('pn')||QS.has('from')){const u=new URL(location.href);['pn','from','t'].forEach(k=>u.searchParams.delete(k));history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 const newPet=()=>({name:'',breed:'',photo:null,birth:'',kg:'',sex:'',neut:'',body:'ok',act:'mid',worry:[],allergy:[]});
 const init=()=>({pets:[],cur:0,owner:null,consent:null,source:{},first:null,orders:[],friends:[],myCode:null,
   bags:0,tickets:0,credit:0,useCredit:false,qty:3,card:null,freeBags:0,stamped:[null,null,null],
@@ -3788,7 +3790,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1737"</script>
+<script>window.MANCHELIN_BUILD="0102.1742"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

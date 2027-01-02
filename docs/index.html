@@ -2495,9 +2495,9 @@ function syncInert(){const on=['scrim','dscrim','cele','wrapX'].some(id=>{const 
 // LX: 고급 시트(2번째 인자) — 작은 금색 영문 머리표 + 차분한 등장. 결제·장바구니 등은 인자 없이 예전 그대로
 const LXEB={feed:'FEEDING GUIDE',stamp:'MEMBERSHIP',orders:'ORDER LEDGER',coupons:'COUPONS',settings:'SETTINGS',weight:'WEIGHT LOG',bowl:'THE DAILY BOWL',rules:'HOUSE RULES',review:'A NOTE FROM YOU',help:'CONCIERGE',invite:'INVITATION',mix:'TRANSITION GUIDE',fit:'FEEDING CHECK',account:'ACCOUNT',room:'MEMBERS ONLY',cart:'YOUR BAG',checkout:'CHECKOUT',card:'PAYMENT',pay:'PAYMENT & ADDRESS',sub:'SUBSCRIPTION',order:'ORDER DETAIL'},LXLITE={product:1};
 // 작성 중인 글(1:1 문의·후기)은 창을 실수로 닫아도 7일 동안 남겨 둬요
-const draft={get(k){try{const d=JSON.parse(localStorage.getItem('mc_dr_'+k)||'null');return d&&Date.now()-d.at<7*DAY?d:null}catch(e){return null}},set(k,v){try{if(v&&v.t&&v.t.trim())localStorage.setItem('mc_dr_'+k,JSON.stringify(Object.assign({at:Date.now()},v)));else localStorage.removeItem('mc_dr_'+k)}catch(e){}},del(k){try{localStorage.removeItem('mc_dr_'+k)}catch(e){}}};
+const draft={get(k){try{const d=JSON.parse(localStorage.getItem('mc_dr_'+k)||'null');return d&&Date.now()-d.at<7*DAY?d:null}catch(e){return null}},set(k,v){try{if(v&&v.t&&v.t.trim())localStorage.setItem('mc_dr_'+k,JSON.stringify(Object.assign({at:Date.now()},v)));else localStorage.removeItem('mc_dr_'+k)}catch(e){}},del(k){try{localStorage.removeItem('mc_dr_'+k)}catch(e){}},clear(){try{Object.keys(localStorage).filter(k=>k.indexOf('mc_dr_')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}}};
 // 불러오는 동안 완성된 화면과 비슷한 뼈대를 보여 줘요 (창 높이가 갑자기 바뀌지 않게)
-const skel=(t,h)=>'<div class="skw" role="status" aria-busy="true"><span class="srh">'+t+'</span>'+h+'</div>';
+const skel=(t,h)=>'<div class="skw" role="status"><span class="srh">'+t+'</span>'+h+'</div>';
 // 눈에 보이는 닫기(✕): 결제·장바구니·카드·정기배송·주문 상세는 토스 심사(1월 7~13일)가 끝날 때까지 그대로
 const SHX={feed:1,stamp:1,orders:1,coupons:1,settings:1,weight:1,bowl:1,rules:1,review:1,help:1,invite:1,mix:1,fit:1,account:1,room:1,product:1};
 function lxToast(){if(LX)$('toast').classList.toggle('lx',!$('home').hidden&&($('scrim').hidden||$('sheet').classList.contains('lx')))}
@@ -2820,9 +2820,9 @@ function openMenu(){
     '<button class="primary" id="delNo">계속 이용할게요</button><button class="danger" id="delYes">탈퇴하기</button>','account');
     $('delNo').onclick=close;
     $('delYes').onclick=async()=>{const b=$('delYes');b.disabled=true;b.textContent='탈퇴하고 있어요…';
-      try{if(window.MDB)await MDB.deleteAccount();try{localStorage.removeItem(STORE)}catch(e){};draft.del('q');draft.del('rv');location.href=location.pathname}
+      try{if(window.MDB)await MDB.deleteAccount();try{localStorage.removeItem(STORE)}catch(e){};draft.clear();location.href=location.pathname}
       catch(e){b.disabled=false;b.textContent='탈퇴하기';toast('탈퇴하지 못했어요. 고객센터로 문의해 주세요')}}};
-  $('drOut').onclick=()=>{closeMenu();sheet('<h3>로그아웃할까요?</h3><p class="lead">이 폰에 저장된 정보가 지워지고 처음 화면으로 돌아가요.</p><button class="primary" id="outNo">취소</button><button class="danger" id="outYes">로그아웃</button>','account');$('outNo').onclick=close;$('outYes').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){};draft.del('q');draft.del('rv');location.href=location.pathname}};
+  $('drOut').onclick=()=>{closeMenu();sheet('<h3>로그아웃할까요?</h3><p class="lead">이 폰에 저장된 정보가 지워지고 처음 화면으로 돌아가요.</p><button class="primary" id="outNo">취소</button><button class="danger" id="outYes">로그아웃</button>','account');$('outNo').onclick=close;$('outYes').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){};draft.clear();location.href=location.pathname}};
   $('drawer').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>menuGo(b.dataset.m));
   requestAnimationFrame(fitUI);
 }
@@ -2832,6 +2832,7 @@ async function roomSheet(){
   let r={url:'https://open.kakao.com/',code:'0000'};
   if(LIVE()){sheet('<div class="loading"><span></span>단톡방 정보를 불러오고 있어요</div>','room');
     try{r=await MDB.memberRoom()}catch(e){r=null}
+    if($('scrim').hidden||!$('sheet').querySelector('.loading'))return;
     if(!r){close();return toast('단톡방 정보를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요')}}
   sheet('<h3>맨슐랭 회원 전용 단톡방</h3><p class="lead">입장할 때 아래 <b>참여코드</b>를 넣어 주세요. 회원끼리만 쓰는 코드라 다른 분께는 알려주지 마세요.</p>'+
     '<div class="bigcode" aria-label="참여코드">'+esc(r.code)+'</div>'+
@@ -3029,10 +3030,10 @@ function inqShrink(im){const k=Math.min(1,1280/Math.max(im.width,im.height)),c=d
   const t=document.createElement('canvas'),kt=Math.min(1,200/Math.max(im.width,im.height));t.width=Math.round(im.width*kt);t.height=Math.round(im.height*kt);t.getContext('2d').drawImage(im,0,0,t.width,t.height);
   return {d,t:t.toDataURL('image/jpeg',.7)}}
 function inquirySheet(cat,oid,back){
-  let c=cat||'etc';const ph=[];const dr=draft.get('q');let dk=dr&&(dr.o||null)===(oid||null)?dr:null;if(dk&&(!cat||cat==='etc')&&dk.c)c=dk.c;
+  let c=cat||'etc';const ph=[];const qk='q'+(oid?':'+oid:'');let dk=draft.get(qk);if(dk&&(!cat||cat==='etc')&&dk.c)c=dk.c;
   const o=oid?S.orders.find(x=>x.id===oid):null;
   let first=true;
-  const draw=()=>{const v=!first&&$('qBody')?$('qBody').value:'';first=false;
+  const draw=()=>{const fst=first,v=!first&&$('qBody')?$('qBody').value:'';first=false;
     sheet('<h3>1:1 문의하기</h3><p class="lead">보통 하루 안에 답해 드려요. 답변이 오면 [고객센터 → 내 문의 내역]에서 볼 수 있어요.</p>'+
       '<div class="chips2" role="group" aria-label="문의 종류">'+QCAT.map(x=>'<button data-c="'+x[0]+'" aria-pressed="'+(x[0]===c)+'">'+x[1]+'</button>').join('')+'</div>'+
       (o?'<div class="box2"><span class="k">문의할 주문</span><span class="v">'+ymd(new Date(o.at))+' · '+PRODUCT+' × '+o.qty+' · '+won(o.pay||0)+'</span></div>':'')+
@@ -3040,17 +3041,17 @@ function inquirySheet(cat,oid,back){
       '<div class="qph" role="group" aria-label="사진 첨부 (최대 3장)">'+ph.map((x,i)=>'<span class="qth"><img alt="첨부한 사진 '+(i+1)+'" src="'+esc(x.d)+'"><button type="button" data-x="'+i+'" aria-label="사진 '+(i+1)+' 빼기">×</button></span>').join('')+
         (ph.length<3?'<label class="qadd" for="qPh">'+icS('cam')+'<span>사진 '+ph.length+'/3</span></label>':'')+'<input id="qPh" type="file" accept="image/*" hidden></div>'+
       '<button class="primary" id="qSend">보내기</button><button class="ghostbtn" id="qBack" style="padding:14px">돌아가기</button>','help');
-    $('qBody').value=v||(dk?dk.t:'');
-    if(dk&&!v&&$('qBody').value){const n=document.createElement('p');n.className='qdr';n.innerHTML='작성하던 내용을 불러왔어요 · <button type="button" class="linkbtn" id="qDrX">지우기</button>';$('qBody').after(n);$('qDrX').onclick=()=>{draft.del('q');dk=null;$('qBody').value='';n.remove();$('qBody').focus()}}
-    $('qBody').oninput=()=>draft.set('q',{t:$('qBody').value,c,o:oid||null});
-    $('sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c=b.dataset.c;draft.set('q',{t:$('qBody').value,c,o:oid||null});draw()});
+    $('qBody').value=fst&&dk?dk.t:v;
+    if(fst&&dk&&$('qBody').value){const n=document.createElement('p');n.className='qdr';n.innerHTML='작성하던 내용을 불러왔어요 · <button type="button" class="linkbtn" id="qDrX">지우기</button>';$('qBody').after(n);$('qDrX').onclick=()=>{draft.del(qk);dk=null;$('qBody').value='';n.remove();$('qBody').focus()}}
+    $('qBody').oninput=()=>draft.set(qk,{t:$('qBody').value,c});
+    $('sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{c=b.dataset.c;draft.set(qk,{t:$('qBody').value,c});draw()});
     $('sheet').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ph.splice(+b.dataset.x,1);draw()});
     $('qPh').onchange=e=>{const f=e.target.files[0];e.target.value='';openImg(f,im=>{if(ph.length<3){ph.push(inqShrink(im));draw()}})};
     $('qBack').onclick=back||helpSheet;
     $('qSend').onclick=async()=>{const t=$('qBody').value.trim();if(t.length<2){toast('문의 내용을 적어 주세요');return $('qBody').focus()}
       const b=$('qSend');b.disabled=true;b.textContent='보내고 있어요…';
-      if(!LIVE()){(S.inquiries=S.inquiries||[]).unshift({id:String(Date.now()),category:c,order_id:oid,body:t,created_at:new Date().toISOString(),thumbs:ph.map(x=>x.t)});save();draft.del('q');toast('문의를 보냈어요 (연습 모드)');return myInquiries()}
-      try{await MDB.ask(c,t,oid,ph.map(x=>x.d));draft.del('q');toast('문의를 보냈어요. 답변이 오면 알려드릴게요');myInquiries()}catch(e){b.disabled=false;b.textContent='보내기';toast(e.message||'보내지 못했어요')}};
+      if(!LIVE()){(S.inquiries=S.inquiries||[]).unshift({id:String(Date.now()),category:c,order_id:oid,body:t,created_at:new Date().toISOString(),thumbs:ph.map(x=>x.t)});save();draft.del(qk);toast('문의를 보냈어요 (연습 모드)');return myInquiries()}
+      try{await MDB.ask(c,t,oid,ph.map(x=>x.d));draft.del(qk);toast('문의를 보냈어요. 답변이 오면 알려드릴게요');myInquiries()}catch(e){b.disabled=false;b.textContent='보내기';toast(e.message||'보내지 못했어요')}};
   };
   draw();
 }
@@ -3117,14 +3118,14 @@ function wChart(L){
 function weightSheet(){
   const P=S.pet, L=wList(P);
   let kg=+P.kg||5;
-  let recOpen=false,undo=null,typed=false;
+  let recOpen=false,undo=null,typed=false;const gone=new Set();let dbq=Promise.resolve();const db=f=>{dbq=dbq.then(f).catch(()=>{})};
   const draw=()=>{
     sheet('<h3>'+esc(P.name)+' 몸무게 기록</h3><p class="lead">한 달에 한 번 재면 급여량을 정확하게 맞춰 드려요</p>'+
       '<div class="wbig"><button id="wM" aria-label="0.1kg 빼기">−</button><input id="wIn" inputmode="decimal" value="'+kg+'" aria-label="몸무게" maxlength="5" enterkeyhint="done"><small>kg</small><button id="wP" aria-label="0.1kg 더하기">+</button></div><p class="wdelta" id="wDelta" aria-live="polite"></p>'+
       '<div class="box2">'+wChart(L)+(L.length>1?(()=>{const f=L[0],l=L[L.length-1],dk=Math.round((l.kg-f.kg)*10)/10,mo=Math.max(1,Math.round((new Date(l.d)-new Date(f.d))/DAY/30));return '<p class="wtrend">'+mo+'개월 동안 <b>'+(dk>0?'+':dk<0?'−':'')+Math.abs(dk)+'kg</b> ('+f.kg+' → '+l.kg+'kg) · 지금 하루 <b>'+feed(P).g+'g</b></p>'})():'')+'</div>'+
       (L.length>=2||undo?'<details class="wrec" id="wRec"'+(recOpen?' open':'')+'><summary>기록 '+L.length+'개 · 잘못 적은 기록 지우기</summary>'+
         (undo?'<div class="wundo" role="status"><span>'+undo.rm.d.slice(2).replace(/-/g,'.')+' · '+undo.rm.kg+'kg 기록을 지웠어요</span><button type="button" id="wUndo">되돌리기</button></div>':'')+
-        '<ul>'+L.slice().reverse().slice(0,24).map(x=>'<li><span>'+x.d.replace(/-/g,'.')+'</span><b class="num">'+x.kg+'kg</b><button type="button" data-wd="'+x.d+'" aria-label="'+x.d.replace(/-/g,'.')+' '+x.kg+'kg 기록 지우기">지우기</button></li>').join('')+'</ul></details>':'')+
+        '<ul>'+L.slice().reverse().slice(0,24).map(x=>'<li><span>'+x.d.replace(/-/g,'.')+'</span><b class="num">'+x.kg+'kg</b>'+(L.length>1?'<button type="button" data-wd="'+x.d+'" aria-label="'+x.d.replace(/-/g,'.')+' '+x.kg+'kg 기록 지우기">지우기</button>':'<span></span>')+'</li>').join('')+'</ul></details>':'')+
       '<button class="primary" id="wSave">오늘 몸무게 저장</button>','weight');
     const rd=()=>{const v=Math.round((parseFloat($('wIn').value)||0)*10)/10;return v};
     // 그래프 맨 끝(마지막 기록)과 비교해 바로 보여 줘요
@@ -3137,8 +3138,8 @@ function weightSheet(){
     if($('wRec')){$('wRec').ontoggle=()=>{recOpen=$('wRec').open};
       $('sheet').querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const d=b.dataset.wd,i=L.findIndex(x=>x.d===d);if(i<0)return;
         const rm=L.splice(i,1)[0],oldKg=P.kg;if(i===L.length&&L.length){P.kg=L[L.length-1].kg;kg=P.kg}
-        sync();if(LIVE())MDB.unweigh(P,d);render();haptic('tap');recOpen=true;undo={rm,oldKg};clearTimeout(weightSheet.ut);weightSheet.ut=setTimeout(()=>{if(undo&&undo.rm===rm&&$('wUndo')){undo=null;const u=$('sheet').querySelector('.wundo');if(u)u.remove()}},8000);redraw()});
-      if($('wUndo'))$('wUndo').onclick=()=>{if(!undo)return;const {rm,oldKg}=undo;undo=null;if(!L.some(x=>x.d===rm.d)){L.push(rm);L.sort((a,b)=>a.d<b.d?-1:1)}P.kg=oldKg;kg=+oldKg||kg;sync();if(LIVE())MDB.weigh(P,rm.kg,rm.d);render();toast(rm.d.slice(5).replace('-','.')+' 기록을 되돌렸어요');redraw()}}
+        gone.add(d);sync();if(LIVE())db(()=>MDB.unweigh(P,d));render();haptic('tap');recOpen=true;undo={rm,oldKg};clearTimeout(weightSheet.ut);const hide=()=>{const u=$('wUndo');if(!(undo&&undo.rm===rm&&u))return;if(document.activeElement===u){weightSheet.ut=setTimeout(hide,3000);return}undo=null;u.parentNode.remove()};weightSheet.ut=setTimeout(hide,8000);redraw();if($('wUndo'))$('wUndo').focus()});
+      if($('wUndo'))$('wUndo').onclick=()=>{if(!undo)return;const {rm,oldKg}=undo;undo=null;gone.delete(rm.d);if(!L.some(x=>x.d===rm.d)){L.push(rm);L.sort((a,b)=>a.d<b.d?-1:1)}P.kg=oldKg;kg=+oldKg||kg;sync();if(LIVE())db(()=>MDB.weigh(P,rm.kg,rm.d));render();toast(rm.d.slice(5).replace('-','.')+' 기록을 되돌렸어요');redraw();const s2=$('wRec')&&$('wRec').querySelector('summary');if(s2)s2.focus()}}
     $('wM').onclick=()=>{kg=Math.max(.5,Math.round((rd()-.1)*10)/10);$('wIn').value=kg;upd()};
     $('wP').onclick=()=>{kg=Math.min(99,Math.round((rd()+.1)*10)/10);$('wIn').value=kg;upd()};
     $('wIn').addEventListener('input',()=>{typed=true;wSaveOk=0;$('wSave').textContent='오늘 몸무게 저장'});
@@ -3165,7 +3166,7 @@ function weightSheet(){
   };
   draw();
   // 서버에 있는 기록과 합치기 (다른 폰에서 잰 기록 포함)
-  if(LIVE()&&P.dbId)MDB.weights(P).then(r=>{if(!r||!r.length)return;const m={};L.concat(r).forEach(x=>m[x.d]=x.kg);
+  if(LIVE()&&P.dbId)MDB.weights(P).then(r=>{if(!r||!r.length)return;const m={};L.concat(r).forEach(x=>{if(!gone.has(x.d))m[x.d]=x.kg});
     P.weights=Object.keys(m).sort().map(d=>({d,kg:m[d]}));save();if(!$('scrim').hidden&&$('wIn')){const keep=$('wIn').value;L.length=0;P.weights.forEach(x=>L.push(x));P.weights=L;draw();$('wIn').value=keep}}).catch(()=>{});
 }
 // =====================================================================
@@ -3341,7 +3342,8 @@ async function bowlSheet(){
   let me=S.bowl||bwLocalMe(),items=[],end=false;
   if(LIVE()){sheet('<h3>완밥 인증</h3><p class="lead">빈 밥그릇만 올라오는 회원 피드예요. 하루 한 번, 다 먹은 그릇을 찍어 주세요.</p>'+skel('완밥 피드를 불러오고 있어요','<i class="sk" style="height:176px;border-radius:20px"></i><i class="sk" style="height:12px;width:64%;margin:0 auto"></i><div class="skg"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>'),'bowl');
     try{const r=await Promise.all([MDB.bowlMe(),MDB.bowlFeed()]);me=r[0];items=r[1];S.bowl=me;end=items.length<20}
-    catch(e){close();return toast('피드를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요')}}
+    catch(e){if($('scrim').hidden||!$('sheet').querySelector('.skw'))return;close();return toast('피드를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요')}
+    if($('scrim').hidden||!$('sheet').querySelector('.skw'))return}
   else{me=bwLocalMe();const ds=new Set((S.bowlLocal||[]).map(x=>x.day)),dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),stk=day=>{let n=0,d=new Date(day+'T12:00:00');while(ds.has(dk(d))){n++;d=new Date(d-DAY)}return n};
     items=(S.bowlLocal||[]).slice().reverse().map(x=>({id:x.id,pet_name:x.pet,pet_breed:x.breed,src:x.photo,caption:x.cap,created_at:x.at,mine:true,streak:stk(x.day),cheers:0,cheered:false}));end=true}
   const src=it=>it.src||(it.photo_path&&window.MDB?MDB.bowlUrl(it.photo_path):'');
@@ -3581,7 +3583,7 @@ const starRow=n=>'<span class="rst" aria-label="별 '+n+'개">'+'★★★★★
 const RVL=['','별로예요','아쉬워요','보통이에요','좋아요','최고예요'];
 async function reviewSheet(back){
   const P=S.pet;let cur=null;
-  if(LIVE()){sheet(skel('후기를 불러오고 있어요','<i class="sk" style="height:28px;width:42%"></i><i class="sk" style="height:13px;width:92%;margin-top:-4px"></i><i class="sk" style="height:13px;width:40%;margin-top:-8px"></i><div class="skst"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><i class="sk" style="height:130px"></i><i class="sk" style="height:48px"></i><i class="sk" style="height:58px;border-radius:16px"></i>'),'review');try{cur=await MDB.myReview()}catch(e){}}else cur=S.myReview||null;
+  if(LIVE()){sheet('<h3 class="srh">후기 남기기</h3>'+skel('후기를 불러오고 있어요','<i class="sk" style="height:28px;width:42%"></i><i class="sk" style="height:13px;width:92%;margin-top:-4px"></i><i class="sk" style="height:13px;width:40%;margin-top:-8px"></i><div class="skst"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div><i class="sk" style="height:130px"></i><i class="sk" style="height:48px"></i><i class="sk" style="height:58px;border-radius:16px"></i>'),'review');try{cur=await MDB.myReview()}catch(e){}if($('scrim').hidden||!$('sheet').querySelector('.skw'))return}else cur=S.myReview||null;
   let rating=cur?cur.rating:5, photo=cur?cur.photo:null;
   const rdr=draft.get('rv');
   let first=true;
@@ -3780,7 +3782,7 @@ $('su1Next').onclick=()=>{
   if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email)){toast('이메일 주소를 확인해 주세요');return $('oEmail').focus()}
   if(!o.addr){toast('배송지 주소를 입력해 주세요');return $('oAddr').focus()}
   S.ownerDraft=o; fillTags();
-  if(EDIT&&!su1ToPet){PETSNAP=null;S.owner=Object.assign(S.owner||{},o);delete S.ownerDraft;EDIT=false;PETONLY=false;petFill.prev=null;$('petDel').hidden=true;sync();show('home');render();return toast('보호자 정보를 저장했어요')}
+  if(EDIT&&!su1ToPet){petRestore();S.owner=Object.assign(S.owner||{},o);delete S.ownerDraft;EDIT=false;PETONLY=false;petFill.prev=null;$('petDel').hidden=true;sync();show('home');render();return toast('보호자 정보를 저장했어요')}
   su1ToPet=false;
   // 견생 테스트에서 넣은 아이 이름을 미리 채워요 (비어 있을 때만)
   try{const pn=sessionStorage.getItem('mc_pn');if(pn&&!EDIT&&!$('pName').value){$('pName').value=pn;$('pName').dispatchEvent(new Event('input'))}}catch(e){}
@@ -3917,7 +3919,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2051"</script>
+<script>window.MANCHELIN_BUILD="0102.2053"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

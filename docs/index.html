@@ -1076,6 +1076,7 @@ html:has(.onb:not([hidden])),body:has(.onb:not([hidden])){background:var(--surfa
 #sheet .qcard.qnew{border-color:color-mix(in srgb,var(--gold,#B08D4A) 70%,transparent);box-shadow:inset 3px 0 0 var(--gold,#B08D4A)}
 .qnb{font-size:12px;font-weight:700;color:#fff;background:var(--gold-d,#8A6A2E);padding:3px 8px;border-radius:999px}
 .qnt{color:var(--gold-t,var(--ink));font-weight:700}
+#sheet .qwait{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
 #sheet .csnow{display:flex;align-items:center;gap:7px;margin:-6px 0 16px;font-size:13px;color:var(--muted)}#sheet .csnow i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5;flex:none}#sheet .csnow.on{color:var(--ink)}#sheet .csnow.on i{background:#3f9d5c;opacity:1;box-shadow:0 0 0 3px rgba(63,157,92,.18)}
 .wfg{align-self:center;margin:-10px 0 0;font-size:14px;font-weight:600;color:var(--ink);padding:6px 10px}
 .wnext{margin:-4px 0 0;padding:10px 12px;border-radius:12px;background:var(--raise);font-size:13px;color:var(--muted);text-align:center;line-height:1.45;text-wrap:balance}.wnext svg{display:inline-block;vertical-align:-3px;margin-right:5px}.wnext b{color:var(--ink)}
@@ -3115,6 +3116,7 @@ function viewImg(src,alt){if(!src)return;const from=document.activeElement;
 function myInquiries(){
   const qs=S.inquiries||[],seen0=S.seenQ||[],isNew=q=>q.answer&&!seen0.includes(q.id);S.seenQ=qs.filter(q=>q.answer).map(q=>q.id);save();const cl=Object.fromEntries(QCAT);
   sheet('<h3>내 문의 내역</h3><div class="olist">'+(qs.length?qs.map(q=>'<div class="qcard'+(isNew(q)?' qnew':'')+'"><div class="qh"><span>'+(cl[q.category]||'기타')+' · '+ymd(new Date(q.created_at))+'</span>'+(isNew(q)?'<span class="qnb">새 답변</span>':'<span class="st '+(q.answer?'go':'off')+'">'+(q.answer?'답변 완료':'답변 대기')+'</span>')+'</div><div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
+    (!q.answer&&Date.now()-new Date(q.created_at)<36e5*48?'<p class="qwait">'+qEta()+'</p>':'')+
     ((q.thumbs||q.photos||[]).length?'<div class="qph">'+(q.thumbs||q.photos).map((x,i)=>'<span class="qth"><button type="button" aria-label="첨부한 사진 '+(i+1)+' 크게 보기"><img alt=""'+(q.thumbs?' src="'+esc(x)+'"':' data-p="'+esc(x)+'"')+'></button></span>').join('')+'</div>':'')+
     (q.answer?'<div class="a"><b>맨땅이 답변</b>'+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'')+'</div>').join(''):'<div class="empty">'+well('chat','big')+'아직 문의가 없어요<small>궁금한 점은 언제든 물어봐 주세요<br>보통 하루 안에 답해 드려요</small></div>')+'</div>'+
     '<button class="primary" id="qNew">새로 문의하기</button><button class="ghostbtn" id="qHelp" style="padding:14px">고객센터</button>','help');
@@ -3999,7 +4001,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.2228"</script>
+<script>window.MANCHELIN_BUILD="0102.2229"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

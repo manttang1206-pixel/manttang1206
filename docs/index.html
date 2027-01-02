@@ -1882,9 +1882,13 @@ function load(){try{const t=localStorage.getItem(STORE);if(!t)return;const d=JSO
   if(S.owner!=null&&!O(S.owner))S.owner=null;if(S.owner&&S.owner.name!=null)S.owner.name=String(S.owner.name).replace(/[<>"]/g,'');if(S.sub!=null&&!O(S.sub))S.sub=null;if(S.card!=null&&!O(S.card))S.card=null;
   S.orders=S.orders.filter(o=>O(o)&&!isNaN(new Date(o.at)));S.friends=S.friends.filter(O);
   const ps=Array.isArray(d.pets)&&d.pets.length?d.pets:(O(d.pet)?[d.pet]:[]);
-  S.pets=ps.filter(O).map(x=>{const P=Object.assign(newPet(),x);P.name=String(P.name||'').replace(/[<>"]/g,'');P.breed=String(P.breed||'').replace(/[<>"]/g,'');const k=parseFloat(P.kg);P.kg=k>0&&k<100?k:'';if(P.birth&&isNaN(new Date(P.birth)))P.birth='';['worry','allergy'].forEach(f=>{if(!Array.isArray(P[f]))P[f]=[]});if(P.weights&&!Array.isArray(P.weights))delete P.weights;return P});
+  S.pets=ps.filter(O).map(x=>{const P=Object.assign(newPet(),x);P.name=String(P.name||'').replace(/[<>"]/g,'');P.breed=String(P.breed||'').replace(/[<>"]/g,'');const k=parseFloat(P.kg);P.kg=k>0&&k<100?k:'';if(typeof P.birth!=='string'||(P.birth&&isNaN(new Date(P.birth))))P.birth='';if(P.weights&&Array.isArray(P.weights))P.weights=P.weights.filter(w=>O(w)&&typeof w.d==='string'&&+w.kg>0);['worry','allergy'].forEach(f=>{if(!Array.isArray(P[f]))P[f]=[]});if(P.weights&&!Array.isArray(P.weights))delete P.weights;return P});
   S.cur=Math.min(Math.max(0,S.cur|0),Math.max(0,S.pets.length-1));
-  S.pet=S.pets[S.cur]||newPet();if(S.sub&&S.sub.next)S.sub.next=new Date(S.sub.next)}catch(e){}}
+  S.pet=S.pets[S.cur]||newPet();
+  // 저장된 값이 깨져 있어도 홈이 멈추지 않게: 날짜가 없거나 이상한 정기배송·첫 주문일, 배열이 아닌 목록은 비워요
+  if(S.sub&&(!S.sub.next||isNaN(new Date(S.sub.next))))S.sub=null;if(S.sub)S.sub.next=new Date(S.sub.next);
+  if(S.first&&isNaN(new Date(S.first)))S.first=null;
+  ['inquiries','seenQ','bowlLocal','removedPets'].forEach(k=>{if(S[k]!=null&&!Array.isArray(S[k]))delete S[k]})}catch(e){}}
 function firstDate(){return S.first?new Date(S.first):null}
 // 서버로 보낼 고객 정보 (DB 한 줄)
 function customerRecord(){const P=S.pet,F=P.kg>0?feed(P):null;return {
@@ -1951,7 +1955,8 @@ function labelG(rows,kg){ // 몸무게 사이는 곡선으로 이어서, 표 밖
 function feed(P){
   const kg=Math.max(.5,+P.kg||0), size=sizeOf(P);
   const b=new Date(P.birth||'2022-01-01'), now=new Date();
-  const months=(now.getFullYear()-b.getFullYear())*12+(now.getMonth()-b.getMonth());
+  // 만 나이(개월): 이번 달 생일 날짜가 아직 안 지났으면 한 달 빼요 (6월 30일생은 1월 2일에 6개월)
+  let months=(now.getFullYear()-b.getFullYear())*12+(now.getMonth()-b.getMonth());if(now.getDate()<b.getDate())months--;months=Math.max(0,months);
   const adultAt=size==='large'?18:12, seniorAt=size==='large'?72:size==='medium'?84:96;
   let stage,f;
   if(months<4){stage='4개월 미만 아기';f=3.0}
@@ -2036,10 +2041,12 @@ function subSheet(){
   };
 }
 function addrShort(){if(!S.owner||!S.owner.addr)return '-';const a=S.owner.addr.split(' ');return a.slice(0,3).join(' ')}
+// 명함 쿠폰: 남은 장수가 있고 기한(가입 60일) 안일 때만 — 결제 서버도 같은 규칙
+const cpnOk=()=>!!S.tickets&&!(S.couponUntil&&new Date(S.couponUntil)<Date.now());
 function quote(){
   const unit=member()?MEMBER:PRICE, q=S.qty, sub=unit*q;
   const free=S.freeBags?unit:0;
-  const cpn=S.tickets?CPN:0;
+  const cpn=cpnOk()?CPN:0;
   const cb=S.comeback+S.friendDisc;
   const ship=q>=FREE_SHIP?0:SHIP;
   const before=sub-free-cpn-cb;
@@ -2058,7 +2065,7 @@ function renderPets(){
   $('petAdd').onclick=addPet;
 }
 // 마지막 주문 + 하루 급여량(여러 마리 합산)으로 사료가 떨어지는 날 계산
-function runoutInfo(){const o=S.orders[0];if(!o||!fedPets().length)return null;const H=household();
+function runoutInfo(){const o=(S.orders||[]).find(x=>!['refunded','canceled'].includes(x.status));if(!o||!fedPets().length)return null;const H=household();
   const end=addDays(new Date(o.at),Math.floor(o.qty*H.dpb));const t=new Date();t.setHours(0,0,0,0);
   return {end,left:Math.ceil((new Date(end.getFullYear(),end.getMonth(),end.getDate())-t)/DAY)}}
 // ---------- 홈 v2: 남은 사료 링 + 스탬프 한 줄 + 바로가기 ----------
@@ -2329,11 +2336,13 @@ function render(){render.day=today0();render.at=Date.now();
   const FD=firstDate(); const dplus=FD?Math.round((today-new Date(FD.getFullYear(),FD.getMonth(),FD.getDate()))/DAY)+1:0;
   $('petLine').innerHTML=esc(P.breed)+' · '+P.kg+'kg · 하루 '+feed(P).g+'g<span id="feedLeft"></span>';
   $('dday').innerHTML=!FD?'첫 주문으로 <b>D+1</b>을 시작해요':P.name+josa(P.name,'과','와')+' 맨슐랭 <b class="num">D+'+dplus+'</b>';
-  const m6=new Date(FD||today);m6.setMonth(m6.getMonth()+6);
-  const y1=new Date(FD||today);y1.setFullYear(y1.getFullYear()+1);
-  const nx=today<m6?['6개월 차 선물',m6]:['1년 차 선물',y1];
-  $('milestone').hidden=!FD;
-  $('milestone').innerHTML='<span>'+nx[0]+(member()?'':' (회원 혜택)')+'</span><span><b class="num">D-'+Math.round((nx[1]-today)/DAY)+'</b> · '+md(nx[1])+'</span>';
+  // 첫 주문 날(자정 기준)에서 6개월·1년 뒤. 8월 31일 + 6개월 = 2월 말일. 1년이 지나면 숨겨요 (D-가 음수로 안 가게)
+  const F0=FD?new Date(FD.getFullYear(),FD.getMonth(),FD.getDate()):today;
+  const addM=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth()+n,1);x.setDate(Math.min(d.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x};
+  const m6=addM(F0,6),y1=addM(F0,12);
+  const nx=+today<=+m6?['6개월 차 선물',m6]:['1년 차 선물',y1];
+  $('milestone').hidden=!FD||today>y1;
+  $('milestone').innerHTML='<span>'+nx[0]+(member()?'':' (회원 혜택)')+'</span><span><b class="num">'+(today<+nx[1]?'D-'+Math.round((nx[1]-today)/DAY):'D-DAY')+'</b> · '+md(nx[1])+'</span>';
 
   renderWRow(); applyBig(); renderOrbit();
   if(member()&&!S.celebrated&&$('cele').hidden&&$('scrim').hidden)setTimeout(()=>{if(member()&&!S.celebrated&&$('scrim').hidden)celebrate()},400);
@@ -2693,7 +2702,7 @@ const icS=(k,s)=>'<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 
 const well=(k,c)=>'<span class="well'+(c?' '+c:'')+'">'+icS(k,21)+'</span>';
 const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg>';
 function openMenu(){
-  const P=S.pet, cpns=(S.tickets?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0)+(S.freeBags?1:0);
+  const P=S.pet, cpns=(cpnOk()?1:0)+(S.credit?1:0)+((S.comeback||S.friendDisc)?1:0)+(S.freeBags?1:0);
   const item=(id,ic,lb,rt,lock)=>'<button class="mi'+(lock?' lock':'')+'" data-m="'+id+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[ic]+'</svg><span class="lb">'+lb+'</span><span class="rt">'+(rt||'')+(lock?lockIco:chev)+'</span></button>';
   $('drawer').innerHTML='<div class="dr-top">'+(LX?'<span class="lx-mast" aria-hidden="true">MANCHELIN</span>':'')+'<button id="drClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<div class="me greencard" id="meCard" role="button" tabindex="0"><div class="av">'+(P.photo?'<img alt="" src="'+P.photo+'">':pawIco)+'</div><div class="tx"><b>'+(S.owner?S.owner.name:'')+'님 <span class="badge">'+(member()?'회원':'스탬프 '+S.bags+'/3')+'</span></b><span class="mesub"><i class="pn">'+esc(P.name)+'</i><em>보호자 · 정보 수정<span aria-hidden="true"> ›</span></em></span></div></div>'+
@@ -2713,7 +2722,7 @@ function openMenu(){
   $('drTerms').onclick=()=>{closeMenu();location.href='terms.html'};
   $('drDel').onclick=()=>{closeMenu();sheet('<h3>정말 탈퇴할까요?</h3><p class="lead">탈퇴하면 아래 정보가 지워지고 되돌릴 수 없어요.</p>'+
     '<ul class="rules"><li>보호자 정보와 우리 아이 정보, 사진</li><li>스탬프, 남은 쿠폰, 초대 쿠폰</li><li>등록한 카드와 정기배송</li><li>완밥 인증 사진·응원, 내가 쓴 후기, 문의에 붙인 사진</li></ul>'+
-    '<p class="lead" style="margin:0">'+((S.orders||[]).some(o=>o.status==='paid'||o.status==='shipped')?'<b>아직 받지 않은 주문은 탈퇴해도 그대로 배송돼요.</b> ':'')+'주문·결제 기록(5년)과 1:1 문의 글(3년)은 전자상거래법에 따라 보관한 뒤 지워요.</p>'+
+    '<p class="lead" style="margin:0">'+((S.orders||[]).some(o=>['paid','preparing','shipped'].includes(o.status||'paid'))?'<b>아직 받지 않은 주문은 탈퇴해도 그대로 배송돼요.</b> ':'')+'주문·결제 기록(5년)과 1:1 문의 글(3년)은 전자상거래법에 따라 보관한 뒤 지워요.</p>'+
     '<button class="primary" id="delNo">계속 이용할게요</button><button class="danger" id="delYes">탈퇴하기</button>','account');
     $('delNo').onclick=close;
     $('delYes').onclick=async()=>{const b=$('delYes');b.disabled=true;b.textContent='탈퇴하고 있어요…';
@@ -3649,10 +3658,11 @@ $('su2Next').onclick=()=>{
   if(!P.name){toast('아이 이름을 입력해 주세요');return $('pName').focus()}
   if(!P.breed){toast('견종을 입력해 주세요 (모르면 믹스견)');return $('pBreed').focus()}
   if(!P.birth){toast('생일을 입력해 주세요 (대략이어도 괜찮아요)');return $('pBirth').focus()}
+  if(P.birth>today0()||P.birth<'1995-01-01'){toast('생일을 다시 확인해 주세요');return $('pBirth').focus()}
   if(!(P.kg>0&&P.kg<100)){toast('몸무게를 확인해 주세요');return $('pKg').focus()}
   if(!P.sex)return toast('성별을 골라주세요');
   if(!P.neut)return toast('중성화 여부를 골라주세요');
-  if(ADD){ADD=false;S.pets.push(S.pet);S.cur=S.pets.length-1;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast(P.name+josa(P.name,'이','')+'를 추가했어요. 정기배송 추천도 '+S.pets.length+'마리 기준으로 바뀌어요')}
+  if(ADD){ADD=false;if(!(S.pet.weights&&S.pet.weights.length)&&S.pet.kg>0)S.pet.weights=[{d:today0(),kg:+S.pet.kg}];S.pets.push(S.pet);S.cur=S.pets.length-1;document.querySelector('#su2 .stepdots').hidden=false;sync();show('home');render();return toast(P.name+josa(P.name,'이','')+'를 추가했어요. 정기배송 추천도 '+S.pets.length+'마리 기준으로 바뀌어요')}
   if(EDIT&&P.weights&&P.weights.length){const L=P.weights,lst=L[L.length-1];
     // 지난 기록과 30% 넘게 다르면 한 번 더 확인 (9.5 → 95 같은 오타)
     if(lst.kg>0&&Math.abs(P.kg-lst.kg)/lst.kg>.3&&$('su2Next').dataset.ok!==String(P.kg)){$('su2Next').dataset.ok=String(P.kg);toast('지난 몸무게('+lst.kg+'kg)와 차이가 커요. 맞으면 한 번 더 눌러 주세요');return $('pKg').focus()}
@@ -3752,7 +3762,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(d!==render.day||now-(render.at||0)>30*60e3){render.bw=0;if(!$('home').hidden)render()}});
 </script>
 
-<script>window.MANCHELIN_BUILD="0102.1620"</script>
+<script>window.MANCHELIN_BUILD="0102.1627"</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script src="install.js"></script>

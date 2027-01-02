@@ -98,7 +98,7 @@
     // (서버가 결제 실패로 멈춘 정기배송을 옛 화면이 다시 켜지 않게)
     // upsert는 칼럼 권한 때문에 막혀요 → 있으면 고치고, 없으면 새로 만들어요
     if (st.sub && subKey(st.sub) !== st.subSynced) {
-      var sv = { weeks: st.sub.weeks, qty: st.sub.qty, next_at: new Date(st.sub.next).toISOString().slice(0, 10), active: true };
+      var sv = { weeks: st.sub.weeks, qty: st.sub.qty, next_at: ymdL(st.sub.next), active: true };
       var su = await sb.from('subscriptions').update(sv).eq('customer_id', uid).select('customer_id');
       if (su.error) throw su.error;
       if (!su.data || !su.data.length) {
@@ -114,7 +114,9 @@
     window.App.save();
   }
 
-  function subKey(x) { return x.weeks + '/' + x.qty + '/' + new Date(x.next).toISOString().slice(0, 10); }
+  // 폰 날짜 그대로 'YYYY-MM-DD' (toISOString은 세계 표준시라 한국 오전 9시 전·자정 날짜가 전날로 바뀌어요)
+  function ymdL(v) { var d = new Date(v); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function subKey(x) { return x.weeks + '/' + x.qty + '/' + ymdL(x.next); }
 
   // 여러 번 불려도 한 번에 하나씩, 끝나고 한 번 더
   function push() {
@@ -132,7 +134,7 @@
       await ready();
       var st = S(); if (!st || !st.owner) return;
       var r = await Promise.all([
-        sb.from('customers').select('stamps,tickets,credit,free_bags,first_order_at,last_order_at,coupon_expires_at').eq('id', uid).maybeSingle(),
+        sb.from('customers').select('stamps,tickets,credit,free_bags,first_order_at,last_order_at,coupon_expires_at,referred_by,friend_discount_used').eq('id', uid).maybeSingle(),
         sb.rpc('my_card'),
         sb.from('subscriptions').select('weeks,qty,next_at,active,fail_count,updated_at').eq('customer_id', uid).maybeSingle(),
         sb.from('orders').select('id,created_at,updated_at,qty,unit_price,shipping,discounts,amount,is_subscription,status,courier,tracking_no,addr_snapshot,refund_reason,refunded_at').eq('customer_id', uid).neq('status', 'pending').order('created_at', { ascending: false }).limit(50),
@@ -142,6 +144,10 @@
       if (c) {
         st.bags = c.stamps; st.tickets = c.tickets; st.credit = c.credit; st.freeBags = c.free_bags;
         st.first = c.first_order_at || null; st.couponUntil = c.coupon_expires_at || null;
+        // 할인은 결제 서버(quote_for)와 같은 규칙으로 맞춰요: 친구 할인은 초대가 확인되고 아직 첫 주문 전일 때만,
+        // 다시 오면 할인은 마지막 주문이 30일 넘었을 때
+        st.friendDisc = c.referred_by && !c.friend_discount_used && !c.last_order_at ? 10000 : 0;
+        st.comeback = c.last_order_at && Date.now() - new Date(c.last_order_at).getTime() > 30 * 864e5 ? 10000 : 0;
         if (st.stamped) for (var i = 0; i < 3; i++) if (i < c.stamps && !st.stamped[i]) st.stamped[i] = '✓';
       }
       var card = r[1].data && r[1].data[0];
@@ -149,6 +155,7 @@
       var s = r[2].data;
       st.sub = s && s.active ? { weeks: s.weeks, qty: s.qty, next: new Date(s.next_at) } : null;
       st.subWasOn = !!st.sub; st.subSynced = st.sub ? subKey(st.sub) : null;
+      if (c) { var away = st.comeback > 0 && !st.sub; if (away !== !!st.dormant) { st.dormant = away; if (!away) st.reason = null; } }
       // 정기배송 결제 실패: 1~2번이면 다시 시도 중, 3번이면 멈춤
       st.subFail = s && s.fail_count > 0 ? { n: s.fail_count, stopped: !s.active && s.fail_count >= 3 } : null;
       // 멈춘 지 2주가 지나면 더 이상 경고하지 않아요 (고객이 일부러 안 켠 것으로 봐요)

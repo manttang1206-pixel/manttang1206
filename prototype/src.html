@@ -3318,7 +3318,7 @@ function wrapData(){
   const t0=ok.length?Math.min(...ok.map(o=>+new Date(o.at))):(S.consent&&S.consent.at?+new Date(S.consent.at):Date.now());
   const T0=new Date(t0),days=Math.max(1,Math.round((new Date(new Date().toDateString())-new Date(T0.getFullYear(),T0.getMonth(),T0.getDate()))/DAY)+1),g=fedPets().length?household().g:0,meal=g?Math.round(bags*BAG_G/g):0;
   const W=wList(P).filter(w=>inY(w.d)).slice().sort((a,b)=>a.d<b.d?-1:1);
-  let bday=null;if(P.birth){const b=new Date(P.birth),age=Y-b.getFullYear(),t=new Date(Y,b.getMonth(),b.getDate());if(age>=1&&t<=new Date())bday={md:(b.getMonth()+1)+'월 '+b.getDate()+'일',age}}
+  let bday=null;if(P.birth){const b=new Date(P.birth),age=Y-b.getFullYear(),t=new Date(Y,b.getMonth(),b.getDate());if(age>=1&&t<=new Date())bday={md:(b.getMonth()+1)+'월 '+b.getDate()+'일',age,met:+t>=new Date(new Date(t0).toDateString())}}
   return {Y,P,who:many?'우리 아이들':P.name,bags,kg,orders:yo.length,t0:new Date(t0),days,meal,g,W,bday,bowl:S.bowl||null,stamps:S.bags,mem:member()};
 }
 function wrapSlides(d){
@@ -3333,7 +3333,7 @@ function wrapSlides(d){
   if(d.bowl&&d.bowl.year_total)sl.push({c:'w4',h:'<p class="wk">빈 밥그릇 인증</p><div class="wn"><span class="cu" data-n="'+d.bowl.year_total+'">'+d.bowl.year_total+'</span><small>번</small></div><p class="ws">최고 '+d.bowl.best+'일 연속 완밥 🔥'+(d.bowl.cheers?' · 받은 응원 👏 '+d.bowl.cheers:'')+'</p>'});
   sl.push(d.mem?{c:'w5',h:'<p class="wk">'+d.Y+'년, 맨슐랭</p><div class="wn md">★★★ 회원</div><p class="ws">스탬프 '+d.stamps+'개 · '+YR('내년에도','올해도')+' 회원가로 만나요</p>'}
     :{c:'w5',h:'<p class="wk">스탬프</p><div class="wn"><span class="cu" data-n="'+d.stamps+'">'+d.stamps+'</span><small>/'+GOAL+'</small></div><div class="wst" aria-hidden="true">'+Array.from({length:GOAL},(_,j)=>'<i class="'+(j<d.stamps?'on':'')+'" style="--j:'+j+'"></i>').join('')+'</div><p class="ws">'+(GOAL-d.stamps)+'봉만 더 모으면 맨슐랭 회원이에요</p>'});
-  if(d.bday)sl.push({c:'w6',h:'<div class="wemo">🎂</div><p class="wk">'+d.bday.md+'</p><div class="wt">'+esc(d.P.name)+'의<br>'+d.bday.age+'번째 생일</div><p class="ws">'+YR('올해도','지난해에도')+' 함께 축하했어요</p>'});
+  if(d.bday)sl.push({c:'w6',h:'<div class="wemo">🎂</div><p class="wk">'+d.bday.md+'</p><div class="wt">'+esc(d.P.name)+'의<br>'+d.bday.age+'번째 생일</div><p class="ws">'+(d.bday.met?YR('올해도','지난해에도')+' 함께 축하했어요':'다음 생일은 맨슐랭이 함께 축하할게요')+'</p>'});
   sl.push({c:'w7',end:1,h:'<p class="wk">'+n+'의 '+d.Y+'</p><div class="wsum">'+wrapStats(d).map(s=>'<div><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join('')+'</div>'+
     '<button class="primary" id="wrSh">결산 이미지 저장·공유</button><button class="ghostbtn" id="wrX2">닫기</button>'});
   return sl;

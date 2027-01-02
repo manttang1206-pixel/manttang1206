@@ -540,7 +540,7 @@ function renderInq(){
   const sorted=[...Q].sort((a,b)=>(!!a.answer-!!b.answer)||new Date(b.created_at)-new Date(a.created_at));
   $('qList').innerHTML=sorted.length?sorted.map(q=>'<div class="qi"><div class="h"><span>'+(QCAT[q.category]||'기타')+' · '+cn(q.customer_id)+' · '+ymd(q.created_at)+'</span><span class="pill '+(q.answer?'ok':'warn')+'">'+(q.answer?'답변 완료':'답변 대기 · '+qWait(q.created_at))+'</span></div>'+(q.order_id?(()=>{const o=O.find(x=>x.id===q.order_id);return '<div class="qo">문의한 주문: '+(o?ymd(o.created_at)+' · '+o.qty+'봉 · '+won(o.amount||0)+' · '+(STATUS[o.status]||o.status)+(o.tracking_no?' · 송장 '+esc(o.tracking_no):''):'(목록에 없는 주문)')+'</div>'})():'')+'<div>'+esc(q.body).replace(/\n/g,'<br>')+'</div>'+
     ((q.photos||[]).length?'<div class="ph">'+q.photos.map((x,i)=>'<a target="_blank" rel="noopener" data-p="'+esc(x)+'" aria-label="첨부 사진 '+(i+1)+' 크게 보기"><img alt="첨부 사진 '+(i+1)+'"></a>').join('')+'</div>':'')+
-    (q.answer?'<div class="ans"><b>답변</b> '+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'<div class="tpl" aria-label="자주 쓰는 답변">'+QTPL.map((t,i)=>'<button type="button" data-tq="'+q.id+'" data-ti="'+i+'">'+t[0]+'</button>').join('')+'</div><textarea data-q="'+q.id+'" placeholder="답변을 적어 주세요. 고객 앱의 [내 문의 내역]에 보여요"></textarea><div><button class="btn sm" data-qs="'+q.id+'">답변 보내기</button></div>')+'</div>').join('')
+    (q.answer?'<div class="ans"><b>답변</b> '+esc(q.answer).replace(/\n/g,'<br>')+'</div>':'<div class="tpl" aria-label="자주 쓰는 답변">'+QTPL.map((t,i)=>'<button type="button" data-tq="'+q.id+'" data-ti="'+i+'">'+t[0]+'</button>').join('')+'</div><textarea data-q="'+q.id+'" placeholder="답변을 적어 주세요. 고객 앱의 [내 문의 내역]에 보여요"></textarea><div><button class="btn sm" data-qs="'+q.id+'" title="Ctrl(⌘)+Enter로도 보낼 수 있어요">답변 보내기</button></div>')+'</div>').join('')
     :'<p class="empty">아직 문의가 없어요</p>';
   $('qList').querySelectorAll('[data-qs]').forEach(b=>b.onclick=async()=>{const id=b.dataset.qs,t=document.querySelector('textarea[data-q="'+id+'"]').value.trim();if(!t)return toast('답변을 적어 주세요');
     const v={answer:t,answered_at:new Date().toISOString()};
@@ -548,7 +548,9 @@ function renderInq(){
     Object.assign(Q.find(x=>x.id===id),v);renderInq();toast('답변을 보냈어요')});
   $('qList').querySelectorAll('[data-tq]').forEach(b=>b.onclick=()=>{const q=Q.find(x=>x.id===b.dataset.tq),c=C.find(x=>x.id===(q&&q.customer_id)),ta=document.querySelector('textarea[data-q="'+b.dataset.tq+'"]');if(!ta)return;
     const t=QTPL[+b.dataset.ti][1]((c&&c.name&&c.name!=='탈퇴 회원')?c.name:'고객',q&&q.order_id?O.find(x=>x.id===q.order_id):null);ta.value=ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n'+t:t;ta.dataset.dirty='1';qGrow(ta);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)});
-  $('qList').querySelectorAll('textarea[data-q]').forEach(t=>{t.addEventListener('input',()=>qGrow(t));if(t.value)qGrow(t)});
+  $('qList').querySelectorAll('textarea[data-q]').forEach(t=>{t.addEventListener('input',()=>qGrow(t));if(t.value)qGrow(t);
+    // Ctrl(⌘)+Enter로 바로 보내기
+    t.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();const b=document.querySelector('[data-qs="'+t.dataset.q+'"]');if(b&&!b.disabled)b.click()}})});
   // 첨부 사진: 비공개 저장소라 1시간짜리 임시 주소로 보여줘요
   const ph=[...$('qList').querySelectorAll('a[data-p]')];
   if(ph.length&&!MOCK)sb.storage.from('inquiry-photos').createSignedUrls(ph.map(a=>a.dataset.p),3600).then(r=>{const m={};(r.data||[]).forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl});

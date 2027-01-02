@@ -3464,7 +3464,7 @@ async function settingsSheet(){
       :perm==='denied'?'<div class="box2"><span class="v"><b>알림이 꺼져 있어요</b></span><span class="k">'+(window.Capacitor.getPlatform()==='ios'?'<b>설정 → 앱 → 맨슐랭 → 알림</b>':'휴대폰 <b>설정 → 애플리케이션 → 맨슐랭 → 알림</b>')+'에서 켤 수 있어요.</span></div><button class="sbtn" id="stOpenSet" style="margin-top:8px;width:100%">휴대폰 설정 열기</button>'
       :'<button class="primary" id="stPush">알림 켜기</button>')
     :inApp()?'<div class="box2"><span class="v"><b>앱을 업데이트하면 알림을 받을 수 있어요</b></span><span class="k">새 버전 앱을 설치해 주세요</span></div>'
-    :'<div class="box2"><span class="v"><b>알림은 맨슐랭 앱에서 받을 수 있어요</b></span><span class="k">앱을 설치하면 배송·사료 알림을 받아요 (앱스토어·플레이스토어 출시 준비 중)</span></div>';
+    :'<div class="box2"><span class="v"><b>알림은 맨슐랭 앱에서 받을 수 있어요</b></span><span class="k">앱을 설치하면 배송·사료 알림을 받아요</span></div>';
   const sw=(id,t,d,on)=>'<label class="mi swi" style="border-top:1px solid var(--line)"><span class="lb" style="flex:1">'+t+'<small style="display:block;font-size:12px;color:var(--muted);font-weight:400">'+d+'</small></span><input type="checkbox" data-n="'+id+'"'+(on?' checked':'')+'></label>';
   sheet('<h3>설정</h3>'+
     '<div><div class="h2s" style="margin-bottom:8px">알림</div>'+permRow+'</div>'+
